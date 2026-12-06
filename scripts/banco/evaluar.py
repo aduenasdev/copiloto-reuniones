@@ -182,6 +182,9 @@ class _ErrorCounter:
     def on_error(self, message: str) -> None:
         self.errors += 1
 
+    def on_warning(self, message: str) -> None:
+        pass  # el clip «silencio» es silencio absoluto a propósito: el aviso no es un fallo
+
 
 @dataclass(frozen=True, slots=True)
 class ClipResult:
