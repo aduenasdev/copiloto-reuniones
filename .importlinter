@@ -1,11 +1,32 @@
 [importlinter]
 root_package = meeting_copilot
 
+# Arquitectura hexagonal (ADR 0005). Las librerías externas (core solo con stdlib y numpy, PySide6 solo en ui)
+# se comprueban en tests/test_architecture.py, porque import-linter solo ve los paquetes instalados.
+
 [importlinter:contract:capas]
-name = Capas: la interfaz arriba, el núcleo abajo; captura y transcripción no se conocen
+name = Capas: bootstrap une; interfaz y adaptadores no se conocen; los casos de uso solo ven el núcleo
 type = layers
 layers =
-    meeting_copilot.ui
+    meeting_copilot.bootstrap
+    meeting_copilot.ui | meeting_copilot.adapters
     meeting_copilot.app
-    meeting_copilot.audio | meeting_copilot.transcription
     meeting_copilot.core
+
+[importlinter:contract:adaptadores-sin-casos-de-uso]
+name = Los adaptadores solo implementan puertos: no importan los casos de uso
+type = forbidden
+source_modules =
+    meeting_copilot.adapters
+forbidden_modules =
+    meeting_copilot.app
+
+[importlinter:contract:adaptadores-independientes]
+name = Cada familia de adaptadores es independiente de las demás
+type = independence
+modules =
+    meeting_copilot.adapters.audio
+    meeting_copilot.adapters.vad
+    meeting_copilot.adapters.asr
+    meeting_copilot.adapters.llm
+    meeting_copilot.adapters.storage

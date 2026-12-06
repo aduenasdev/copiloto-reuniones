@@ -1,1 +1,1 @@
-"""Une captura, transcripción e interfaz."""
+"""Casos de uso. Solo conocen `core`: reciben los adaptadores ya construidos, por los puertos."""
