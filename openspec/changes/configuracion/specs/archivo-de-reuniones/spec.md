@@ -22,8 +22,8 @@ Cancelar, al pulsar Parar, al empezar otra reunión y al elegir Salir. Cancelar 
 
 ### Requirement: Markdown con cabecera
 Cada reunión SHALL guardarse como un Markdown en la carpeta de la configuración. SHALL llevar una cabecera con
-título, inicio, duración, dispositivos, motores y número de frases, y una línea por frase con su hora, su hablante y
-su texto. El nombre del fichero SHALL llevar la fecha, la hora y el título.
+claves fijas en inglés (título, inicio, duración, dispositivos, motores, frases, idioma y etiquetas de los
+hablantes) y una línea por frase con su hora, su hablante y su texto, en el idioma de la interfaz al guardar. El nombre del fichero SHALL llevar la fecha, la hora y el título.
 
 #### Scenario: Guardar
 - **WHEN** se guarda la reunión «Revisión» empezada el 6-dic-2026 a las 10:30 con dos frases

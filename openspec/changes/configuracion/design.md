@@ -72,7 +72,7 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Configuración mínima** (`Settings`), siete campos:
+- **Configuración mínima** (`Settings`), ocho campos:
 
   | Campo | Por defecto |
   |---|---|
@@ -82,6 +82,7 @@
   | Motor de voz | el primero disponible |
   | Carpeta | `Documentos\Copiloto de reuniones` |
   | Tema | Como Windows (también Oscuro o Claro) |
+  | Idioma | Como el sistema (también cada idioma con módulo; inglés si Windows usa uno que no está) |
   | Siempre encima | sí |
 
   El orden de los registros pone delante los reales: `silero` y `parakeet-v3` cuando existan, y después `fake`.
@@ -244,14 +245,17 @@
 
 ```markdown
 ---
-titulo: Revisión de presupuesto
-inicio: 2026-12-06T10:30:05+01:00
-duracion_s: 2530
-microfono: Varios micrófonos (Realtek(R) Audio)
-salida: Altavoces (Realtek(R) Audio)
+title: Revisión de presupuesto
+start: 2026-12-06T10:30:05+01:00
+duration_s: 2530
+microphone: Varios micrófonos (Realtek(R) Audio)
+output: Altavoces (Realtek(R) Audio)
 detector: silero
-motor_de_voz: parakeet-v3
-frases: 212
+recognizer: parakeet-v3
+phrases: 212
+language: es
+label_me: Yo
+label_others: Otros
 ---
 
 # Revisión de presupuesto
@@ -262,6 +266,9 @@ frases: 212
 - **[10:30:18] Yo:** Perfecto, ¿revisamos el presupuesto?
 ```
 
+- Las claves de la cabecera son fijas y en inglés (ADR 0008), para leer una reunión guardada en cualquier idioma.
+  El cuerpo va en el idioma de la interfaz al guardar. `label_me` y `label_others` dicen qué etiqueta es cada
+  hablante, y así la lectura no depende de las traducciones.
 - La cabecera es `clave: valor`, una por línea. La lee y la escribe el adaptador, sin YAML. Un valor con saltos de
   línea o con `---` se limpia antes de escribirlo.
 - La lectura de una reunión vuelve a construir las frases desde las líneas `- **[hh:mm:ss] Hablante:** texto`. Que
@@ -287,6 +294,61 @@ frases: 212
 - Las familias nuevas `adapters/settings` y `adapters/storage` entran en el contrato de independencia de
   `.importlinter` y en `tests/test_architecture.py`.
 - `meeting_copilot/__main__.py` llama a `bootstrap.run_panel()`, que lo construye todo y abre la ventana.
+
+### 8. Idiomas (ADR 0008)
+
+```python
+# ui/i18n/texts.py
+@dataclass(frozen=True, slots=True)
+class Texts:
+    language_name: str          # su propio nombre: "English", "Español"
+    start: str                  # "Start"
+    stop: str                   # "Stop"
+    listening: str              # "Listening"
+    transcribing: str           # "transcribing ({seconds} s)"
+    me: str                     # "Me"
+    others: str                 # "Others"
+    phrases_one: str            # "{n} phrase"
+    phrases_other: str          # "{n} phrases"
+    notice_source_silent: str   # "{speaker} only delivers absolute silence: …"
+    ...                         # unos 150 en total
+
+# ui/i18n/es.py
+TEXTS = Texts(language_name="Español", start="Empezar", stop="Parar", listening="Escuchando", ...)
+```
+
+- **Descubrimiento:** `ui/i18n/__init__.py` recorre los módulos del paquete (`pkgutil.iter_modules`) y registra
+  cada `TEXTS` por el nombre del módulo, que es el código del idioma (`en`, `es`). No hay ninguna lista que
+  mantener.
+- **Elección:**
+  - la de la configuración;
+  - con «Como el sistema», el primero de `QLocale.system().uiLanguages()` que tenga módulo, comparando el código
+    de idioma (`es-ES` → `es`);
+  - si no hay ninguno, `en`.
+- **Uso en la interfaz:**
+  - los widgets reciben un objeto `Texts` y escriben `t.start`;
+  - al cambiar de idioma en la configuración, cada vista vuelve a poner sus textos (`retranslate()`), sin
+    reiniciar;
+  - plurales con `plural(n, t.phrases_one, t.phrases_other)`;
+  - fechas y horas con `QLocale` del idioma activo, por ejemplo «06-dic-2026» en español y «Dec 6, 2026» en
+    inglés.
+- **Avisos del dominio:**
+  - `core` define `NoticeCode` (por ejemplo, `SOURCE_SILENT`, `ENGINE_FAILED`, `DEVICE_MISSING`,
+    `ENGINE_UNAVAILABLE`) y `Notice(code, params)`;
+  - `on_warning` y `on_error` reciben un `Notice`, y `AudioDeviceError` y los problemas de `SessionSetup` también
+    lo llevan;
+  - `ui/i18n/notices.py` casa cada código con su campo de `Texts`, y una prueba recorre `NoticeCode` para que
+    ninguno se quede sin texto;
+  - los logs siguen en español y sin datos de la reunión.
+- **Pruebas:**
+  - pyright comprueba que cada idioma da todos los campos y que la interfaz solo usa campos que existen;
+  - pruebas de `just check`:
+    - cada texto de cada idioma tiene los mismos parámetros `{...}` que el inglés;
+    - ninguno está vacío;
+    - se elige bien el idioma del sistema, con su caída a inglés;
+    - un widget de ejemplo cambia de idioma en vivo;
+  - una prueba busca cadenas escritas a mano en `setText`, `setToolTip` y similares dentro de `ui/`, para que
+    ningún texto visible se salte `Texts`.
 
 ## Riesgos
 

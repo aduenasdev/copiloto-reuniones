@@ -5,7 +5,7 @@
 
 ## 1. Núcleo y casos de uso
 
-- [ ] 1.1 `Settings`, `Meeting`, `MeetingSummary`, `EngineOption` y los puertos `EngineCatalog`, `SettingsStore` y `MeetingArchive` (sustituye a `TranscriptSink`) (se comprueba con `just test -k model` y `just arch`)
+- [ ] 1.1 `Notice` y `NoticeCode` (los avisos de `LiveSession`, `AudioDeviceError` y `SessionSetup` pasan a llevar código), `Settings`, `Meeting`, `MeetingSummary`, `EngineOption` y los puertos `EngineCatalog`, `SettingsStore` y `MeetingArchive` (sustituye a `TranscriptSink`) (se comprueba con `just test -k model` y `just arch`)
 - [ ] 1.2 `LiveSession`: `started_at`, `on_pending` y `on_settled` (se comprueba con `just test -k live_session`: orden de avisos con texto, vacío y fallo)
 - [ ] 1.3 `SessionSetup`: opciones, valores por defecto y validación (se comprueba con `just test -k setup`: primera vez, micrófono desconectado, motor no disponible)
 
@@ -24,7 +24,8 @@
 - [ ] 3.5 Bandeja del sistema: cerrar esconde, icono parado y escuchando, menú de clic derecho, Salir con pregunta, notificaciones sin texto y una sola instancia (se comprueba con `just test -k bandeja` y `qtbot`)
 - [ ] 3.6 Tema: `ui/theme.py` con las paletas noche y día del sitio, seguir a Windows con `colorSchemeChanged`, forzar desde la configuración y fuentes Sora y Atkinson Hyperlegible Next dentro del paquete (se comprueba con `just test -k tema`: cambio de esquema simulado, forzar claro y contrastes de al menos 4,5:1)
 - [ ] 3.7 Iconos SVG propios en `ui/icons/`, incluidos en el paquete (se comprueba con `just test -k iconos`: todos existen y cargan)
-- [ ] 3.8 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
+- [ ] 3.8 Idiomas: `ui/i18n/` con `Texts`, `en.py` y `es.py`, descubrimiento de módulos, elección por el sistema con caída a inglés, cambio en vivo, `NoticeCode` traducidos y fechas con `QLocale` (se comprueba con `just test -k idiomas`: parámetros iguales al inglés, ningún texto vacío, `es-ES` → español, `de-DE` → inglés, un `fr.py` de prueba aparece solo, cada código tiene texto y no hay textos escritos a mano en `ui/`)
+- [ ] 3.9 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
 
 ## 4. Composición y prueba real
 

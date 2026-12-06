@@ -72,8 +72,14 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   nunca lo que se dijo.
 - **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
   busca y no se modifica: el gancho del agente lo bloquea.
-- **Idioma:** todo en español (docs, specs, commits, interfaz, comentarios y mensajes de error). En inglés solo los
-  identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+- **Idioma:** todo en español (docs, specs, commits, comentarios, logs y mensajes de las órdenes de desarrollo). En
+  inglés solo los identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+  **La interfaz del panel es multidioma** (ADR 0008):
+  - sus textos están en `ui/i18n/`, en una dataclass `Texts` con un módulo por idioma; inglés por defecto e idioma de
+    Windows si hay módulo;
+  - ningún texto visible va escrito en un widget: se añade a `Texts` y a todos los idiomas;
+  - un idioma nuevo es copiar `es.py` y traducirlo;
+  - `core` y `app` no traducen: dan códigos (`NoticeCode`) y la interfaz los convierte en texto.
 - **Arquitectura hexagonal** (ADR 0005; `.importlinter` y `tests/test_architecture.py`):
   - `core` tiene el dominio y los puertos (`Protocol`), con solo la librería estándar y numpy;
   - `app` (casos de uso) solo conoce `core`;

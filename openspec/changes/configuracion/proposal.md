@@ -22,8 +22,9 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
 ## What Changes
 
 - **Dominio y puertos (`core`):**
-  - `Settings`, la configuración mínima: micrófono, salida, detector, motor de voz, carpeta de guardado, tema y
-    siempre encima;
+  - `Settings`, la configuración mínima: micrófono, salida, detector, motor de voz, carpeta de guardado, tema,
+    idioma y siempre encima;
+  - `Notice` y `NoticeCode`: los avisos y errores llevan un código y la interfaz los traduce;
   - `Meeting` y `MeetingSummary`: una transcripción con su fecha de inicio, título, dispositivos y motores;
   - puertos:
     - `EngineCatalog`: motores registrados, con su información y si están disponibles;
@@ -48,6 +49,8 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
     carpeta y Salir;
   - **notificaciones** de Windows con el estado, nunca con texto de la reunión;
   - **iconos** SVG propios y una sola instancia del programa;
+  - **multidioma** (ADR 0008): inglés por defecto, el idioma de Windows si hay traducción, y por ahora inglés y
+    español, en una dataclass `Texts` con un módulo por idioma. Un idioma nuevo es copiar `es.py` y traducirlo;
   - **tema claro y oscuro** que sigue al de Windows, o forzado en la configuración, con la paleta y las fuentes de
     alejandroduenasreal.me;
   - puente de hilos: los avisos de la sesión llegan a la interfaz por señales de Qt.
@@ -64,6 +67,7 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
 - `configuracion`: qué se configura, sus valores por defecto, la validación y dónde se guarda.
 - `panel`: la vista en vivo y el paso de los avisos de la sesión a la interfaz.
 - `archivo-de-reuniones`: cómo se guardan, listan, abren y borran las transcripciones.
+- `idiomas`: idioma de la interfaz, textos tipados y completos, idiomas nuevos y avisos con código.
 
 ### Modified Capabilities
 
@@ -77,7 +81,9 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
   desactivado, con «fase 2».
 - **Notas propias durante la reunión** (la alternativa B): se puede añadir más adelante.
 - **Editar el texto de una reunión guardada, buscar entre reuniones y exportar a otros formatos.**
-- **Idioma de la interfaz distinto del español, otras paletas de color y opacidad de la ventana.**
+- **Otros idiomas además de inglés y español, otras paletas de color y opacidad de la ventana.**
+- **Traducir las órdenes de desarrollo** (`just modelos`, `just captura`, `just banco`) y los logs: siguen en
+  español.
 - **Elegir dispositivos por un identificador del sistema** cuando dos tienen el mismo nombre (riesgo de `captura`).
 - **Instalador:** se abre con `just panel` (decisión 49).
 
@@ -85,6 +91,7 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
 
 - Ficheros nuevos en `src/meeting_copilot/ui/`, `adapters/settings/` y `adapters/storage/`, con sus pruebas.
 - Cambian `core/model.py`, `core/ports.py`, `app/live_session.py`, `bootstrap.py` y la batería de contratos.
+- `AGENTS.md` cambia la regla de idioma para la interfaz (ADR 0008).
 - `pyproject.toml`, `uv.lock`, `justfile` y `.importlinter` son configuración de las barreras: el gancho del agente
   pide confirmación.
 - PySide6 pesa unos cientos de MB en el entorno (ADR 0003).
