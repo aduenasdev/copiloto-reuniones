@@ -118,6 +118,8 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `src/meeting_copilot/` | La aplicación, hexagonal: `core` (dominio y puertos), `app`, `adapters`, `ui` y `bootstrap.py` |
 | `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/` |
 | `tests/audio/` | Banco de audio: WAV sintéticos, `banco.toml` (generado, con hashes) y `umbrales.toml` por combinación de motores |
+| `src/meeting_copilot/adapters/audio/` | Fuentes de audio: WASAPI con PyAudioWPatch (`wasapi.py`), remuestreo a 16 kHz (`resample.py`), WAV y falsas |
+| `typings/` | Stubs de tipos de librerías que no traen los suyos (PyAudioWPatch) |
 | `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
 | `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
@@ -139,6 +141,7 @@ just check                              # todo; termina en verde o dice qué fal
 just test -k nombre                     # una prueba
 just banco --vad fake --asr fake        # métricas de un detector y un motor con el banco de audio
 just banco-generar                      # regenera el banco (necesita las voces Sabina y Raúl)
+just captura                            # micrófonos y salidas; `--segundos 5` mide niveles en vivo (no guarda audio)
 just modelos                            # estado de los modelos locales; `descargar <id>|todos` (red) y `verificar`
 just fmt                                # arregla formato y lint automático
 just audit                              # vulnerabilidades en dependencias (necesita red)
@@ -150,9 +153,12 @@ just openspec validate --all --strict   # specs
 - **Captura *loopback* de WASAPI:**
   - solo entrega datos mientras suena algo, así que una lectura bloqueante se cuelga: hay que leer siempre en modo
     *callback*;
-  - si el dispositivo de salida está silenciado, llega silencio: hay que dejar elegir la salida y avisar.
+  - si el dispositivo de salida está silenciado, llega silencio absoluto (ceros): `LiveSession` avisa con
+    `on_warning` a los 3 s;
+  - `wasapi.py` ya lo resuelve: *callback*, elección por nombre (el índice de PortAudio cambia al enchufar) y hora
+    del reloj de la sesión, no por cuenta de muestras.
 - **WASAPI compartido** solo acepta el formato del dispositivo (aquí, 48 kHz estéreo). Los modelos piden 16 kHz mono:
-  hay que remuestrear.
+  `Resampler` lo convierte. El micrófono tarda alrededor de 1 s en entregar el primer bloque.
 - **Whisper alucina con el silencio** («Gracias.»). A ningún motor se le manda un trozo sin voz: para eso está el VAD.
 - **Rendimiento en CPU** (Core 5 120U, sin gráfica dedicada):
   - Parakeet v3 int8 tarda 2,3 s en 8,2 s de audio; Whisper small, 10,5 s;

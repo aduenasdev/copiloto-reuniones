@@ -5,9 +5,15 @@ from __future__ import annotations
 import pytest
 from tests.synth import silence, tone
 
-from meeting_copilot.adapters.audio.fake import FakeAudioSource
+from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
+from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
-from meeting_copilot.bootstrap import EngineChoice, build_live_session, build_text_generator
+from meeting_copilot.bootstrap import (
+    EngineChoice,
+    build_audio_devices,
+    build_live_session,
+    build_text_generator,
+)
 from meeting_copilot.core.model import AudioLevel, Speaker, Utterance
 
 
@@ -19,6 +25,9 @@ class Quiet:
         pass
 
     def on_error(self, message: str) -> None:  # pragma: no cover - no hay errores aquí
+        pass
+
+    def on_warning(self, message: str) -> None:  # pragma: no cover - no hay avisos aquí
         pass
 
 
@@ -50,3 +59,10 @@ def test_bootstrap_nombre_desconocido(choice: EngineChoice, kind: str) -> None:
 def test_bootstrap_modelo_de_texto_desconocido() -> None:
     with pytest.raises(ValueError, match="«gpt-nube»"):
         build_text_generator(EngineChoice(llm="gpt-nube"))
+
+
+def test_bootstrap_dispositivos_de_audio() -> None:
+    assert isinstance(build_audio_devices(), FakeAudioDevices)
+    assert isinstance(build_audio_devices(EngineChoice(audio="wasapi")), WasapiDevices)
+    with pytest.raises(ValueError, match=r"sistema de audio.*fake, wasapi"):
+        build_audio_devices(EngineChoice(audio="alsa"))

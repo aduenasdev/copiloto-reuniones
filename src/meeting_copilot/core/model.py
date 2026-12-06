@@ -22,6 +22,37 @@ class Speaker(StrEnum):
     OTROS = "otros"
 
 
+class DeviceKind(StrEnum):
+    """Tipo de dispositivo de audio: de él sale el hablante de su fuente."""
+
+    MICROFONO = "micrófono"
+    SALIDA = "salida"
+
+    @property
+    def with_article(self) -> str:
+        """«el micrófono» o «la salida», para los mensajes."""
+        return "el micrófono" if self is DeviceKind.MICROFONO else "la salida"
+
+    @property
+    def default_label(self) -> str:
+        """«predeterminado» o «predeterminada», según el género."""
+        return "predeterminado" if self is DeviceKind.MICROFONO else "predeterminada"
+
+
+def speaker_for(kind: DeviceKind) -> Speaker:
+    """El micrófono es Yo; lo que suena por la salida, Otros."""
+    return Speaker.YO if kind is DeviceKind.MICROFONO else Speaker.OTROS
+
+
+@dataclass(frozen=True, slots=True)
+class AudioDevice:
+    """Un micrófono o una salida. Lo identifica el nombre: el índice cambia al enchufar."""
+
+    name: str
+    kind: DeviceKind
+    is_default: bool = False
+
+
 def _check_samples(samples: Samples) -> None:
     if samples.ndim != 1 or samples.dtype != np.float32:
         msg = (

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Protocol
 
 from meeting_copilot.core.model import (
+    AudioDevice,
     AudioFrame,
     AudioLevel,
     ChatMessage,
@@ -39,6 +40,21 @@ class AudioSource(Protocol):
 
     def stop(self) -> None:
         """Deja de entregar trozos. Al volver, no habrá más llamadas a `on_frame`."""
+        ...
+
+
+class AudioDevices(Protocol):
+    """Los micrófonos y salidas del equipo, y la fuente de cada uno."""
+
+    def devices(self) -> list[AudioDevice]:
+        """Micrófonos y salidas, con como mucho un predeterminado de cada tipo."""
+        ...
+
+    def open(self, device: AudioDevice) -> AudioSource:
+        """Fuente del dispositivo, con el hablante de su tipo (`speaker_for`).
+
+        Busca el dispositivo por tipo y nombre al abrirlo; si ya no está, lanza `AudioDeviceError`.
+        """
         ...
 
 
@@ -94,4 +110,8 @@ class SessionListener(Protocol):
 
     def on_error(self, message: str) -> None:
         """Error sin datos de la reunión: nunca lleva texto ni audio."""
+        ...
+
+    def on_warning(self, message: str) -> None:
+        """Aviso sin datos de la reunión (por ejemplo, una fuente silenciada). No es un fallo."""
         ...

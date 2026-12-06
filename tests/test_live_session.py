@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
 
+import numpy as np
 import pytest
 from tests.synth import silence, tone
 
@@ -16,6 +18,7 @@ from meeting_copilot.core.model import (
     AudioFrame,
     AudioLevel,
     EngineInfo,
+    Samples,
     Speaker,
     SpeechSegment,
     Utterance,
@@ -30,6 +33,7 @@ class Recorder:
         self.utterances: list[Utterance] = []
         self.levels: list[AudioLevel] = []
         self.errors: list[str] = []
+        self.warnings: list[str] = []
 
     def on_utterance(self, utterance: Utterance) -> None:
         self.utterances.append(utterance)
@@ -39,6 +43,9 @@ class Recorder:
 
     def on_error(self, message: str) -> None:
         self.errors.append(message)
+
+    def on_warning(self, message: str) -> None:
+        self.warnings.append(message)
 
 
 class FailingOnce:
@@ -319,3 +326,64 @@ def test_live_session_dos_paradas_a_la_vez_y_rearranque() -> None:
     session.start()  # sin marcas de fin huérfanas: la segunda vuelta también transcribe
     session.stop()
     assert len(session.transcript) == 2
+
+
+# ------------------------------------------------------------------ aviso de fuente silenciada
+
+
+def chunks(seconds: float, samples: Callable[[float], Samples] = silence) -> list[Samples]:
+    """Trozos de 100 ms, como los de la captura."""
+    return [samples(0.1) for _ in range(round(seconds * 10))]
+
+
+def faint_noise(seconds: float) -> Samples:
+    rng = np.random.default_rng(7)
+    return (rng.standard_normal(round(seconds * 16_000)) * 1e-5).astype(np.float32)
+
+
+def test_live_session_silenciada_avisa_una_vez() -> None:
+    _, recorder = run([FakeAudioSource(Speaker.OTROS, chunks(4.0))])
+    assert len(recorder.warnings) == 1
+    assert "Otros" in recorder.warnings[0]
+    assert "silenciada" in recorder.warnings[0]
+    assert recorder.errors == []
+
+
+def test_live_session_silencio_que_se_rompe_no_avisa() -> None:
+    audio = [*chunks(2.0), tone(0.1), *chunks(2.0)]
+    _, recorder = run([FakeAudioSource(Speaker.YO, audio)])
+    assert recorder.warnings == []
+
+
+def test_live_session_silencio_que_vuelve_avisa_otra_vez() -> None:
+    audio = [*chunks(3.0), tone(0.1), *chunks(3.0)]
+    _, recorder = run([FakeAudioSource(Speaker.YO, audio)])
+    assert len(recorder.warnings) == 2
+    assert all("Yo" in w for w in recorder.warnings)
+
+
+def test_live_session_ruido_de_sala_no_avisa() -> None:
+    _, recorder = run([FakeAudioSource(Speaker.YO, chunks(5.0, faint_noise))])
+    assert recorder.warnings == []
+
+
+def test_live_session_silencio_cuenta_por_fuente() -> None:
+    otros = FakeAudioSource(Speaker.OTROS, chunks(2.0))
+    yo = FakeAudioSource(Speaker.YO, [*chunks(1.5), np.zeros(0, dtype=np.float32), *chunks(1.5)])
+    _, recorder = run([otros, yo])
+    assert len(recorder.warnings) == 1
+    assert "Yo" in recorder.warnings[0]
+
+
+def test_live_session_silencio_justo_por_debajo_del_umbral() -> None:
+    audio = [*chunks(2.9), np.zeros(1599, dtype=np.float32)]  # una muestra menos de 3 s
+    _, recorder = run([FakeAudioSource(Speaker.YO, audio)])
+    assert recorder.warnings == []
+
+
+def test_live_session_loopback_sin_sonido_no_avisa() -> None:
+    empty = np.zeros(0, dtype=np.float32)
+    _, recorder = run(
+        [FakeAudioSource(Speaker.OTROS, []), FakeAudioSource(Speaker.YO, [empty] * 50)]
+    )
+    assert recorder.warnings == []
