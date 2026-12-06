@@ -21,4 +21,4 @@
 ## 4. Documentación
 
 - [x] 4.1 ADR 0006 en «aceptada», `docs/licencias.md`, `AGENTS.md` (mapa, órdenes y regla de red) y `docs/plan.md` (se comprueba leyendo los ficheros)
-- [ ] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
+- [x] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
