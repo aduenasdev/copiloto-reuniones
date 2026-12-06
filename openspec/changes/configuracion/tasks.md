@@ -31,9 +31,9 @@
 
 - [x] 4.1 `bootstrap.py`: `EngineCatalog`, registros de configuración y archivo, fábrica de sesiones y `run_panel()`; `__main__.py` y `just panel` (se comprueba con `just test -k bootstrap`)
 - [ ] 4.2 Prueba a mano con `just panel`: elegir dispositivos, empezar con una voz por los altavoces, ver filas con hora y «transcribiendo», cerrar a la bandeja y seguir escuchando, parar y guardar desde el menú, abrir la reunión en la lista y salir (se comprueba a mano, con capturas en el PR)
-- [ ] 4.3 Captura de la vista en vivo en `docs/img/panel.png`, enlazada en `README.md` (se comprueba abriendo el README)
+- [x] 4.3 Captura de la vista en vivo en `docs/img/panel-oscuro.png` y `panel-claro.png`, enlazada en `README.md` (se comprueba abriendo el README)
 
 ## 5. Documentación y cierre
 
-- [ ] 5.1 ADR 0007 en «aceptada», `README.md` al día (estado, instalación y órdenes), `docs/licencias.md` (pytest-qt, Sora y Atkinson Hyperlegible Next con SIL OFL 1.1), `AGENTS.md` (mapa y `just panel`) y `docs/plan.md` (se comprueba leyendo los ficheros)
+- [x] 5.1 ADR 0007 en «aceptada», `README.md` al día (estado, instalación y órdenes), `docs/licencias.md` (pytest-qt, Sora y Atkinson Hyperlegible Next con SIL OFL 1.1), `AGENTS.md` (mapa y `just panel`) y `docs/plan.md` (se comprueba leyendo los ficheros)
 - [ ] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)

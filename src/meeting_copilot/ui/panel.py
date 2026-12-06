@@ -211,7 +211,9 @@ class Panel(QObject):
         return m is not None and not m.dismissed and self.phrases > m.saved_phrases
 
     def icon(self, which: Icon) -> QIcon:
-        color = self.theme.palette.text
+        return self._colored(which, self.theme.palette.text)
+
+    def _colored(self, which: Icon, color: str) -> QIcon:
         key = (which, color)
         if key not in self._icons:
             self._icons[key] = make_icon(which, color)
@@ -221,6 +223,7 @@ class Panel(QObject):
         """Vuelve a poner textos, iconos y estado: al cambiar de idioma, de tema o de estado."""
         t = self.t
         self.window.retranslate(t, self.icon)
+        self.window.set_dot(self._colored(Icon.DOT, self.theme.palette.danger))
         self.window.setWindowIcon(self.icon(Icon.APP_LISTENING if self.listening else Icon.APP))
         self.window.settings_button.setEnabled(not self.listening)
         self.window.save_button.setEnabled(self.phrases > 0)

@@ -24,11 +24,11 @@ Cada punto es un cambio de OpenSpec, en este orden:
      `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
 3. **`captura`:** hecho (PR #5). Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
    remuestreo a 16 kHz mono, aviso de fuente silenciada y `just captura`.
-4. **`configuracion`:** en curso (ADR 0007, pendiente de aprobar). Es el producto mínimo A, elegido el
-   6-dic-2026 frente a dos alternativas, con notas propias o con resumen (estudio en `docs/estudio.md`, apartado 4):
-   - panel PySide6: vista en vivo con la hora de cada frase y la fila «transcribiendo», configuración mínima con
-     selectores salidos de los puertos, guardado en Markdown al pulsar Guardar y lista de reuniones;
-   - maqueta: `docs/diseno/panel.html`;
+4. **`configuracion`:** hecho en su PR (ADR 0007 y 0008). Es el producto mínimo A, elegido el 6-dic-2026 frente a
+   dos alternativas (estudio en `docs/estudio.md`, apartado 4):
+   - panel PySide6 (`just panel`): vista en vivo con la hora de cada frase y la fila «transcribiendo», configuración
+     de ocho campos con selectores salidos de los puertos, guardado en Markdown solo a petición, lista de reuniones,
+     bandeja del sistema, tema claro y oscuro, e interfaz en inglés y español;
    - funciona ya con la captura real y los motores falsos.
 5. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
    los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.

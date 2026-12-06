@@ -167,7 +167,8 @@ class TranscriptDelegate(QStyledItemDelegate):
     def _text(self, row: Row) -> str:
         if row.text is not None:
             return row.text
-        return self._texts().transcribing.format(seconds=f"{row.duration:.1f}")
+        t = self._texts()
+        return t.transcribing.format(seconds=f"{row.duration:.1f}".replace(".", t.decimal_point))
 
     def _text_rect(self, font: QFont, width: int) -> QRect:
         time_w, speaker_w = self._columns(font)

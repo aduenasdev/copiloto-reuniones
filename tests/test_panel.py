@@ -79,7 +79,7 @@ def test_panel_transcribiendo_se_ve_en_la_vista(kit: Kit, qtbot: QtBot) -> None:
     kit.panel.bridge.on_pending(Speaker.OTROS, 2.0, 6.2)
     qtbot.waitUntil(lambda: window.model.rowCount() == 1)
     delegate = window.view.itemDelegate()
-    assert "transcribing (6.2 s)" in delegate._text(window.model.rows[0])  # type: ignore[attr-defined]
+    assert "transcribing… (6.2 s)" in delegate._text(window.model.rows[0])  # type: ignore[attr-defined]
     window.view.grab()  # se dibuja sin fallar
     kit.panel.bridge.on_settled(Speaker.OTROS, 2.0)
     qtbot.waitUntil(lambda: window.model.rowCount() == 0)
@@ -94,7 +94,8 @@ def test_panel_empezar_y_parar(kit: Kit, qtbot: QtBot) -> None:
     assert window.status.text() == "Stopped"
     panel.toggle()
     assert panel.listening
-    assert window.status.text() == "● Listening"
+    assert window.status.text() == "Listening"
+    assert window.status_dot.isVisible()
     assert window.timer_label.isVisible()
     assert window.start_button.text() == "Stop"
     wait_phrases(qtbot, kit)
@@ -308,7 +309,7 @@ def test_panel_desplazamiento_automatico(kit: Kit, qtbot: QtBot) -> None:
     qtbot.wait(20)
     assert bar.value() == 0
     assert not window.new_phrases.isHidden()
-    assert window.new_phrases.text() == "↓ New phrases"
+    assert window.new_phrases.text() == "New phrases"
     window.new_phrases.click()
     qtbot.waitUntil(lambda: bar.value() == bar.maximum())
     assert window.new_phrases.isHidden()

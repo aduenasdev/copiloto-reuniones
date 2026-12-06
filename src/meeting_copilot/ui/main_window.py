@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QCloseEvent, QColor, QPainter, QPaintEvent
+from PySide6.QtGui import QCloseEvent, QColor, QIcon, QPainter, QPaintEvent
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
@@ -229,6 +229,8 @@ class MainWindow(QMainWindow):
         grid.setContentsMargins(12, 10, 12, 10)
         self.start_button = QPushButton(bar)
         self.start_button.setObjectName("primary")
+        self.status_dot = QLabel(bar)
+        self.status_dot.hide()
         self.status = QLabel(bar)
         self.timer_label = QLabel(bar)
         self.timer_label.setObjectName("muted")
@@ -236,7 +238,7 @@ class MainWindow(QMainWindow):
         self.settings_button = QToolButton(bar)
         self.meetings_button = QToolButton(bar)
         top = QHBoxLayout()
-        for widget in (self.start_button, self.status, self.timer_label):
+        for widget in (self.start_button, self.status_dot, self.status, self.timer_label):
             top.addWidget(widget)
         top.addStretch(1)
         for widget in (self.save_button, self.settings_button, self.meetings_button):
@@ -296,7 +298,7 @@ class MainWindow(QMainWindow):
         self._keeping_bottom(lambda: self.model.add_utterance(utterance))
 
     def _keeping_bottom(self, change: Callable[[], None]) -> None:
-        """Baja con la fila nueva solo si ya estaba abajo; si no, avisa con «↓ Nuevas frases»."""
+        """Baja con la fila nueva solo si ya estaba abajo; si no, avisa con «Nuevas frases»."""
         was_bottom = at_bottom(self.view)
         change()
         if was_bottom:
@@ -317,6 +319,10 @@ class MainWindow(QMainWindow):
 
     # --- estado ----------------------------------------------------------------------------
 
+    def set_dot(self, dot: QIcon) -> None:
+        """El punto rojo de «Escuchando», del color de peligro del tema."""
+        self.status_dot.setPixmap(dot.pixmap(12, 12))
+
     def set_listening(self, listening: bool) -> None:
         self.listening = listening
         self.start_button.setProperty("listening", listening)
@@ -326,6 +332,7 @@ class MainWindow(QMainWindow):
         self.status.style().unpolish(self.status)
         self.status.style().polish(self.status)
         self.timer_label.setVisible(listening)
+        self.status_dot.setVisible(listening)
         if not listening:
             self.me_meter.reset()
             self.others_meter.reset()
@@ -345,7 +352,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(t.app_name)
         self.start_button.setText(t.stop if self.listening else t.start)
         self.start_button.setIcon(icon(Icon.STOP if self.listening else Icon.START))
-        self.status.setText("● " + t.listening if self.listening else t.stopped)
+        self.status.setText(t.listening if self.listening else t.stopped)
         self.save_button.setText(t.save)
         self.save_button.setIcon(icon(Icon.SAVE))
         self.settings_button.setToolTip(t.settings)
@@ -358,6 +365,7 @@ class MainWindow(QMainWindow):
         self.others_label.setText(t.level_others)
         self.hint.setText(t.empty_hint)
         self.new_phrases.setText(t.new_phrases)
+        self.new_phrases.setIcon(icon(Icon.DOWN))
         self.notices.retranslate(t, icon)
         self.view.doItemsLayout()
         self.view.viewport().update()
