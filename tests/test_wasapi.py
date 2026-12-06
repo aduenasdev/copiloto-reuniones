@@ -57,12 +57,17 @@ class FakeStream:
         self.callback = callback
         self.settings = settings
         self.started = self.stopped = self.closed = False
+        self.fail_start = self.fail_stop = False
 
     def start_stream(self) -> None:
+        if self.fail_start:
+            raise OSError("[Errno -9999] Unanticipated host error")
         self.started = True
 
     def stop_stream(self) -> None:
         self.stopped = True
+        if self.fail_stop:
+            raise OSError("[Errno -9988] Stream is stopped")
 
     def close(self) -> None:
         self.closed = True
@@ -125,6 +130,7 @@ class FakePyAudio:
             "start": start,
         }
         stream = FakeStream(stream_callback, settings)
+        stream.fail_start = stream.fail_stop = self.world.stream_fails
         self.world.streams.append(stream)
         return stream
 
@@ -137,6 +143,7 @@ class World:
         self.no_wasapi = False
         self.no_default_loopback = False
         self.open_fails = False
+        self.stream_fails = False
 
     def backend(self) -> Backend:
         def factory() -> FakePyAudio:
@@ -388,3 +395,13 @@ def test_wasapi_backend_por_defecto_es_pyaudiowpatch() -> None:
         pyaudiowpatch.paContinue,
     )
     assert WasapiDevices().backend == backend
+
+
+def test_wasapi_fallo_al_arrancar_y_al_cerrar(world: World) -> None:
+    devices = WasapiDevices(world.backend())
+    source = devices.open(device(devices, DeviceKind.MICROFONO, MIC))
+    world.stream_fails = True
+    with pytest.raises(AudioDeviceError, match=r"No se pudo abrir el micrófono .* \(OSError\)"):
+        source.start(ignore, Clock())
+    assert world.streams[-1].closed
+    assert world.all_released()
