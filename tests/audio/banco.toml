@@ -1,0 +1,83 @@
+# Generado por `just banco-generar`. No se edita a mano: se regenera.
+# Voz sintética de Windows (Sabina y Raúl, es-MX) con textos inventados; sin personas reales.
+
+[[grabacion]]
+id = "limpio-sabina"
+fichero = "limpio-sabina.wav"
+tipo = "limpio"
+voces = ["Sabina"]
+duracion = 7.93
+referencia = "Buenos días a todos. Hoy revisamos el estado del proyecto y las tareas pendientes de esta semana."
+sha256 = "79fc08f1b77eb9c92113f45b6c6ca5009c4fad6f687eb52690647c5a5a4816fa"
+
+[[grabacion]]
+id = "limpio-raul"
+fichero = "limpio-raul.wav"
+tipo = "limpio"
+voces = ["Raul"]
+duracion = 7.50
+referencia = "Yo he terminado la integración con el sistema de facturación, pero faltan las pruebas de rendimiento."
+sha256 = "bdd04484216c38b28063a28398618fabde71e404e77a010d5cad2b52f6d0b099"
+
+[[grabacion]]
+id = "pausas"
+fichero = "pausas.wav"
+tipo = "limpio"
+voces = ["Sabina", "Raul"]
+duracion = 14.84
+referencia = "¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto. Propongo que lo revisemos el jueves por la tarde, cuando tengamos los datos del cliente."
+sha256 = "e62609118614fa8dba3168e54976ad28466f8ca87e99497098b2dccad658d6d0"
+
+[[grabacion]]
+id = "largo"
+fichero = "largo.wav"
+tipo = "limpio"
+voces = ["Sabina"]
+duracion = 21.42
+referencia = "Buenos días a todos. Hoy revisamos el estado del proyecto y las tareas pendientes de esta semana. ¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto. De acuerdo. Entonces queda pendiente la revisión del presupuesto y la reunión con el equipo de diseño."
+sha256 = "8ca23f6213aaba0e6529ecdbb04a1c7cc1938ac712ea634f5ed25e63a279eb05"
+
+[[grabacion]]
+id = "voz-con-ruido"
+fichero = "voz-con-ruido.wav"
+tipo = "dificil"
+voces = ["Raul"]
+duracion = 6.92
+referencia = "Propongo que lo revisemos el jueves por la tarde, cuando tengamos los datos del cliente."
+sha256 = "8de2ee0f0f435e22f15abea58258ef233e41a7aa2b5443376370d1488b4e0e55"
+
+[[grabacion]]
+id = "solapado"
+fichero = "solapado.wav"
+tipo = "dificil"
+voces = ["Sabina", "Raul"]
+duracion = 13.58
+referencia = "De acuerdo. Entonces queda pendiente la revisión del presupuesto y la reunión con el equipo de diseño. Yo he terminado la integración con el sistema de facturación, pero faltan las pruebas de rendimiento."
+sha256 = "7b44b4d826c3cc650f95ffb23462ee401d5628cf29850e1d9a13dc2d71916760"
+
+[[grabacion]]
+id = "voz-baja"
+fichero = "voz-baja.wav"
+tipo = "dificil"
+voces = ["Sabina"]
+duracion = 7.42
+referencia = "¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto."
+sha256 = "194e8e6e4784a98bc67fb52157595488b91e3beb8d53a8dfdd55d573e294783d"
+
+[[grabacion]]
+id = "silencio"
+fichero = "silencio.wav"
+tipo = "sin-voz"
+voces = []
+duracion = 8.00
+referencia = ""
+sha256 = "190415015d40eef0cd797e1b59ffe00846b01873050b12d44b3a216de3faa2a9"
+
+[[grabacion]]
+id = "ruido"
+fichero = "ruido.wav"
+tipo = "sin-voz"
+voces = []
+duracion = 8.00
+referencia = ""
+sha256 = "3edd751ce30772d848d1e4080409d522994a52417948b19b9ab8c842f5a9c897"
