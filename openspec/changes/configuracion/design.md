@@ -72,7 +72,7 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Configuración mínima** (`Settings`), seis campos:
+- **Configuración mínima** (`Settings`), siete campos:
 
   | Campo | Por defecto |
   |---|---|
@@ -81,6 +81,7 @@
   | Detector de voz | el primero disponible |
   | Motor de voz | el primero disponible |
   | Carpeta | `Documentos\Copiloto de reuniones` |
+  | Tema | Como Windows (también Oscuro o Claro) |
   | Siempre encima | sí |
 
   El orden de los registros pone delante los reales: `silero` y `parakeet-v3` cuando existan, y después `fake`.
@@ -112,7 +113,42 @@
 - Al elegir una reunión, abajo sale su texto, solo para leer.
 - Borrar pide confirmación y borra el fichero.
 
-### 4. Bandeja del sistema, iconos y notificaciones
+### 4. Tema claro y oscuro con la paleta de alejandroduenasreal.me
+
+- **Por defecto sigue al tema de Windows:**
+  - Qt da el esquema con `QStyleHints.colorScheme()` y avisa del cambio con `colorSchemeChanged`, por ejemplo al
+    pasar Windows de claro a oscuro;
+  - el panel cambia en ese momento, sin reiniciarse.
+- **«Oscuro» o «Claro» en Configuración** lo fuerzan. Volver a «Como Windows» quita la elección
+  (`unsetColorScheme()`).
+- **Paleta**, la del sitio: noche para oscuro y día para claro, con el acento verde menta. La aplica un solo módulo,
+  `ui/theme.py`, que monta la paleta de Qt y una hoja de estilos corta. Los widgets no tienen colores propios.
+
+  | Papel | Oscuro («noche») | Claro («día») |
+  |---|---|---|
+  | Fondo | `#1b1d1c` | `#fdfdfd` |
+  | Fondo 2 (barras) | `#212322` | `#f4f5f4` |
+  | Tarjeta | `#202221` | `#ffffff` |
+  | Borde | `#343736` | `#dcdddc` |
+  | Texto | `#edefee` | `#030303` |
+  | Texto 2 | `#bcbdbc` | `#464646` |
+  | Texto 3 (horas, apagado) | `#989a99` | `#696969` |
+  | Acento (botón principal, selección, medidor de Yo) | `#3fcf8e` | `#3fcf8e`, y `#0e7e4e` para texto |
+  | Yo | `#3fcf8e` | `#0e7e4e` |
+  | Otros | `#edefee` | `#030303` |
+  | Escuchando y error (no está en el sitio) | `#ff6b6b` | `#c62828` |
+  | Aviso (no está en el sitio) | `#e8c547` | `#7a5d00` |
+
+  Yo y Otros se distinguen por color y también por la etiqueta, así que se leen sin color. Los contrastes de texto
+  cumplen WCAG AA, comprobados en una prueba.
+- **Fuentes del sitio:**
+  - Sora para títulos y Atkinson Hyperlegible Next para el texto, las dos con licencia SIL OFL 1.1;
+  - van dentro del paquete en `ui/fonts/` y se cargan con `QFontDatabase`;
+  - si una falta, se usa Segoe UI;
+  - se anotan en `docs/licencias.md`.
+- **Iconos:** se pintan con el color de texto del tema activo y se repintan al cambiar el tema.
+
+### 5. Bandeja del sistema, iconos y notificaciones
 
 ```
                                    ┌──────────────────────────────┐

@@ -1,14 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: Configuración mínima
-La configuración SHALL tener seis campos: micrófono, salida, detector de voz, motor de voz, carpeta de guardado y
-siempre encima. Sin configuración guardada, SHALL usar los valores por defecto: los dispositivos predeterminados de
-Windows, el primer detector y el primer motor disponibles, `Documentos\Copiloto de reuniones` y siempre encima.
+La configuración SHALL tener siete campos: micrófono, salida, detector de voz, motor de voz, carpeta de guardado,
+tema y siempre encima. Sin configuración guardada, SHALL usar los valores por defecto: los dispositivos
+predeterminados de Windows, el primer detector y motor disponibles, `Documentos\Copiloto de reuniones`, el tema de
+Windows y siempre encima.
 
 #### Scenario: Primera vez
 - **WHEN** se abre el panel sin configuración guardada
 - **THEN** la configuración tiene los dispositivos predeterminados, el primer detector y motor disponibles, la carpeta
-  por defecto y siempre encima activado
+  por defecto, el tema «Como Windows» y siempre encima activado
 
 ### Requirement: Selectores desde los puertos
 Las opciones de cada selector SHALL salir de los puertos: los dispositivos de `AudioDevices` y los motores de

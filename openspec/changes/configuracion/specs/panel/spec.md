@@ -122,3 +122,20 @@ el color del tema, para empezar, parar, guardar, configuración, reuniones, carp
 #### Scenario: Iconos presentes
 - **WHEN** se abre el panel
 - **THEN** la ventana, la bandeja y cada botón tienen su icono, y ninguno falta del paquete
+
+### Requirement: Tema claro y oscuro
+El panel SHALL seguir por defecto el tema claro u oscuro de Windows y SHALL cambiar en cuanto Windows cambia, sin
+reiniciarse. La configuración SHALL poder forzar Oscuro o Claro. Los colores SHALL ser los de la paleta de
+alejandroduenasreal.me (noche y día, acento menta), aplicados desde un solo módulo de tema.
+
+#### Scenario: Windows cambia de tema
+- **WHEN** el tema es «Como Windows» y Windows pasa de claro a oscuro
+- **THEN** el panel pasa a la paleta oscura en ese momento, y los iconos se repintan
+
+#### Scenario: Forzar claro
+- **WHEN** se elige «Claro» en la configuración con Windows en oscuro
+- **THEN** el panel usa la paleta clara y no cambia aunque Windows cambie
+
+#### Scenario: Contraste
+- **WHEN** se comprueba cada par de texto y fondo de las dos paletas
+- **THEN** todos tienen un contraste de al menos 4,5:1

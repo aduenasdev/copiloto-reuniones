@@ -4,25 +4,43 @@
 <meta charset="utf-8">
 <title>Copiloto de reuniones · maqueta del panel (cambio configuracion)</title>
 <style>
-  :root {
-    --bg: #1e1f22; --panel: #2b2d31; --raised: #313338; --line: #3f4147;
-    --text: #e6e6e8; --muted: #9a9ca3; --accent: #4f8cff;
-    --yo: #5ec27a; --otros: #f0a35e; --rec: #ef4b4b; --warn: #e8c547; --bad: #ef6b6b;
-  }
+  /* Paleta de alejandroduenasreal.me: «noche» (oscuro) y «día» (claro), acento verde menta.
+     Por defecto sigue al sistema; data-theme en <html> la fuerza, como hará la opción Tema del panel. */
+  :root { --page:#121413; --bg:#1b1d1c; --panel:#212322; --raised:#2a2c2b; --line:#343736;
+    --text:#edefee; --text2:#bcbdbc; --muted:#989a99; --accent:#3fcf8e; --on-accent:#1b1d1c;
+    --yo:#3fcf8e; --otros:#edefee; --otros-bar:#bcbdbc; --rec:#ff6b6b; --bad:#ff7a7a;
+    --warn:#e8c547; --warn-bg:#2a2818; --warn-line:#4d4520; --titlebar:#161817; --hover:#242625;
+    --sel:#1f3a2d; --reader:#181a19; --rowline:#262827; --shadow:var(--shadow); --menu:#212322;
+    --menu-line:#3d403f; --off:#6b6d6c; --desk1:#1f2a25; --desk2:#151917; --taskbar:rgba(22,24,23,.96); }
+  @media (prefers-color-scheme: light) { :root:not([data-theme=noche]) { --page:#e9eae9; --bg:#fdfdfd; --panel:#f4f5f4; --raised:var(--on-accent)fff; --line:#dcdddc;
+    --text:#030303; --text2:#464646; --muted:#696969; --accent:#3fcf8e; --on-accent:#030303;
+    --yo:#0e7e4e; --otros:#030303; --otros-bar:#696969; --rec:#c62828; --bad:#c62828;
+    --warn:#7a5d00; --warn-bg:var(--on-accent)6d1; --warn-line:#ecd98a; --titlebar:#eeefee; --hover:#f0f1f0;
+    --sel:#d9f5e7; --reader:#fafafa; --rowline:#ececec; --shadow:rgba(0,0,0,.18); --menu:var(--on-accent)fff;
+    --menu-line:#dcdddc; --off:#a0a0a0; --desk1:#cfe9dc; --desk2:#e9eef0; --taskbar:rgba(243,244,243,.96); } }
+  :root[data-theme=dia] { --page:#e9eae9; --bg:#fdfdfd; --panel:#f4f5f4; --raised:var(--on-accent)fff; --line:#dcdddc;
+    --text:#030303; --text2:#464646; --muted:#696969; --accent:#3fcf8e; --on-accent:#030303;
+    --yo:#0e7e4e; --otros:#030303; --otros-bar:#696969; --rec:#c62828; --bad:#c62828;
+    --warn:#7a5d00; --warn-bg:var(--on-accent)6d1; --warn-line:#ecd98a; --titlebar:#eeefee; --hover:#f0f1f0;
+    --sel:#d9f5e7; --reader:#fafafa; --rowline:#ececec; --shadow:rgba(0,0,0,.18); --menu:var(--on-accent)fff;
+    --menu-line:#dcdddc; --off:#a0a0a0; --desk1:#cfe9dc; --desk2:#e9eef0; --taskbar:rgba(243,244,243,.96); }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 32px; background: #121316; color: var(--text);
-         font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
-  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  body { margin: 0; padding: 32px; background: var(--page); color: var(--text);
+         font: 13px/1.45 "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif; }
+  h1 { font: 600 20px/1.3 Sora, "Segoe UI", sans-serif; margin: 0 0 4px; }
+  .ask .q, .section, th { font-family: Sora, "Segoe UI", sans-serif; }
+  .themes { display: flex; gap: 6px; margin: 0 0 22px; }
+  .themes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .intro { color: var(--muted); margin: 0 0 28px; max-width: 900px; }
   .grid { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
   .caption { color: var(--muted); font-size: 12px; margin: 10px 2px 0; max-width: 560px; }
   .caption b { color: var(--text); font-weight: 600; }
 
   /* Ventana de Windows */
-  .win { background: var(--bg); border: 1px solid #000; border-radius: 8px; overflow: hidden;
-         box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+  .win { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+         box-shadow: 0 12px 40px var(--shadow); }
   .titlebar { display: flex; align-items: center; height: 32px; padding: 0 0 0 12px;
-              background: #191a1d; font-size: 12px; color: var(--muted); }
+              background: var(--titlebar); font-size: 12px; color: var(--muted); }
   .titlebar .t { flex: 1; }
   .titlebar .pin { color: var(--accent); margin-right: 10px; font-size: 11px; }
   .titlebar .ctl { width: 44px; text-align: center; line-height: 32px; }
@@ -30,7 +48,7 @@
 
   button, .btn { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line);
                  border-radius: 6px; padding: 6px 12px; cursor: default; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .btn.stop { background: var(--rec); border-color: var(--rec); color: #fff; }
   .btn.icon { padding: 6px 9px; }
   .btn[disabled] { opacity: .45; }
@@ -55,23 +73,23 @@
   .who.yo { color: var(--yo); } .who.otros { color: var(--otros); }
   .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 4px; }
-  .bar.yo i { background: var(--yo); } .bar.otros i { background: var(--otros); }
+  .bar.yo i { background: var(--yo); } .bar.otros i { background: var(--otros-bar); }
   .dev { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .transcript { height: 300px; overflow: hidden; position: relative; padding: 6px 0; }
   .row { display: grid; grid-template-columns: 70px 46px 1fr; gap: 8px; padding: 5px 12px; }
-  .row:hover { background: #26282c; }
+  .row:hover { background: var(--hover); }
   .time { color: var(--muted); font-variant-numeric: tabular-nums; }
   .row.pending .txt { color: var(--muted); font-style: italic; }
   .spin { display: inline-block; letter-spacing: 1px; animation: dots 1.2s infinite; }
   @keyframes dots { 50% { opacity: .3; } }
-  .newbtn { position: absolute; right: 14px; bottom: 10px; background: var(--accent); color: #fff;
-            border-radius: 14px; padding: 4px 12px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .newbtn { position: absolute; right: 14px; bottom: 10px; background: var(--accent); color: var(--on-accent);
+            border-radius: 14px; padding: 4px 12px; font-size: 12px; box-shadow: 0 2px 8px var(--shadow); }
 
-  .banner { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; background: #3a3420;
-            color: var(--warn); border-top: 1px solid #5a4f22; }
+  .banner { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; background: var(--warn-bg);
+            color: var(--warn); border-top: 1px solid var(--warn-line); }
   .banner .close { margin-left: auto; color: var(--muted); }
-  .status { display: flex; gap: 14px; padding: 6px 12px; background: #191a1d; color: var(--muted); font-size: 12px; }
+  .status { display: flex; gap: 14px; padding: 6px 12px; background: var(--titlebar); color: var(--muted); font-size: 12px; }
   .status .unsaved { color: var(--warn); }
 
   /* Diálogo de configuración */
@@ -89,7 +107,7 @@
   .hint code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
                color: var(--text); font-family: Consolas, monospace; font-size: 11.5px; }
   .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-  .box { width: 15px; height: 15px; border-radius: 3px; background: var(--accent); color: #fff;
+  .box { width: 15px; height: 15px; border-radius: 3px; background: var(--accent); color: var(--on-accent);
          font-size: 11px; line-height: 15px; text-align: center; }
   .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: var(--panel);
             border-top: 1px solid var(--line); margin-top: 10px; }
@@ -101,35 +119,35 @@
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 12px;
        background: var(--panel); border-bottom: 1px solid var(--line); }
-  td { padding: 7px 12px; border-bottom: 1px solid #2a2c30; }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--rowline); }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   th.num { text-align: right; }
-  tr.sel td { background: #2c3b57; }
+  tr.sel td { background: var(--sel); }
   tr.broken td { color: var(--bad); }
-  .reader { height: 170px; overflow: hidden; border-top: 1px solid var(--line); background: #1a1b1e; padding: 6px 0; }
+  .reader { height: 170px; overflow: hidden; border-top: 1px solid var(--line); background: var(--reader); padding: 6px 0; }
 
   /* Bandeja del sistema */
   .desk { width: 560px; height: 330px; position: relative; border-radius: 8px; overflow: hidden;
-          background: linear-gradient(135deg, #24324a, #1b2333 60%, #2a2238); box-shadow: 0 12px 40px rgba(0,0,0,.55); }
-  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgba(28,28,32,.96);
-             border-top: 1px solid #000; display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+          background: linear-gradient(135deg, var(--desk1), var(--desk2)); box-shadow: 0 12px 40px var(--shadow); }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: var(--taskbar);
+             border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 14px;
              padding: 0 12px; color: var(--muted); font-size: 12px; }
-  .tray { position: relative; width: 26px; height: 26px; border-radius: 5px; background: #3a3d44;
+  .tray { position: relative; width: 26px; height: 26px; border-radius: 5px; background: var(--raised);
           display: grid; place-items: center; outline: 1px solid var(--accent); }
   .tray svg { width: 18px; height: 18px; }
   .tray .live { position: absolute; right: 2px; bottom: 2px; width: 8px; height: 8px; border-radius: 50%;
-                background: var(--rec); border: 1.5px solid #1c1c20; }
-  .tip { position: absolute; right: 70px; bottom: 48px; background: #2b2d31; border: 1px solid var(--line);
+                background: var(--rec); border: 1.5px solid var(--titlebar); }
+  .tip { position: absolute; right: 292px; bottom: 48px; background: var(--menu); border: 1px solid var(--line);
          border-radius: 4px; padding: 3px 8px; font-size: 12px; color: var(--text); }
-  .menu { position: absolute; right: 44px; bottom: 46px; width: 230px; background: #2b2d31; border: 1px solid #45474e;
-          border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .menu { position: absolute; right: 44px; bottom: 46px; width: 230px; background: var(--menu); border: 1px solid var(--menu-line);
+          border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px var(--shadow); }
   .menu div { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 5px; }
-  .menu div.hl { background: var(--accent); color: #fff; }
-  .menu div.off { color: #6b6d74; }
+  .menu div.hl { background: var(--accent); color: var(--on-accent); }
+  .menu div.off { color: var(--off); }
   .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
   .menu .k { margin-left: auto; color: var(--muted); font-size: 11px; }
-  .toast { position: absolute; left: 14px; top: 14px; width: 300px; background: #2b2d31; border: 1px solid #45474e;
-           border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .toast { position: absolute; left: 14px; top: 14px; width: 300px; background: var(--menu); border: 1px solid var(--menu-line);
+           border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px var(--shadow); }
   .toast .h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .toast .m { font-weight: 600; } .toast .s { color: var(--muted); font-size: 12px; }
   .icons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; width: 560px; }
@@ -150,7 +168,17 @@
 <h1>Copiloto de reuniones: maqueta del panel</h1>
 <p class="intro">Cambio <b>configuracion</b>, producto mínimo A: vista en vivo, configuración mínima, guardado en Markdown y
 lista de reuniones. Es una maqueta estática en HTML, para decidir el diseño. El panel real se hará con PySide6
-(ADR 0003) y un tema oscuro propio. Los textos y los colores son los previstos.</p>
+(ADR 0003). Los colores son los de alejandroduenasreal.me: modo oscuro («noche») y claro («día») con el
+acento verde menta. Las fuentes son Sora (títulos) y Atkinson Hyperlegible Next (texto); si no están instaladas, se ve
+Segoe UI. Por defecto sigue el tema de Windows, y se puede forzar en Configuración → Tema.</p>
+<div class="themes"><button class="on" data-t="">Como el sistema</button><button data-t="noche">Oscuro</button><button data-t="dia">Claro</button></div>
+<script>
+  document.querySelectorAll('.themes button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.themes button').forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.t) document.documentElement.setAttribute('data-theme', b.dataset.t);
+    else document.documentElement.removeAttribute('data-theme');
+  });
+</script>
 
 <div class="grid">
 
@@ -215,12 +243,13 @@ La configuración se bloquea mientras graba.</p>
     <div class="field"><label>Carpeta</label><span class="select" style="padding-right:8px">C:\Users\…\Documentos\Copiloto de reuniones</span><span class="btn" style="text-align:center">📁 Elegir</span></div>
 
     <div class="section">PANEL</div>
+    <div class="field"><label>Tema</label><span class="select">Como Windows (ahora: oscuro)</span><span class="gray">claro · oscuro</span></div>
     <div class="check"><span class="box">✓</span>Siempre encima de las demás ventanas</div>
   </div>
   <div class="footer"><span class="note">Se guarda en %APPDATA%\meeting-copilot\config.toml</span>
     <span class="btn">Cancelar</span><span class="btn primary" style="opacity:.45" title="Hay un motor no disponible">Guardar</span></div>
 </div>
-<p class="caption"><b>2. Configuración: el mínimo, seis campos.</b> Los desplegables salen de los puertos
+<p class="caption"><b>2. Configuración: el mínimo, siete campos.</b> Los desplegables salen de los puertos
 (<code>AudioDevices</code> y <code>EngineCatalog</code>): un motor nuevo registrado en <code>bootstrap.py</code> aparece solo.
 Los medidores se mueven mientras eliges, para comprobar que es el dispositivo bueno. Con un motor no disponible no se
 puede guardar, y el panel dice cómo arreglarlo.</p>
@@ -293,7 +322,7 @@ cualquier editor y se borra como cualquier fichero.</p>
 <div>
 <div class="desk">
   <div class="toast"><div class="h">
-    <svg viewBox="0 0 24 24" width="14" height="14" style="stroke:#e6e6e8;fill:none;stroke-width:1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <svg viewBox="0 0 24 24" width="14" height="14" style="stroke:var(--text);fill:none;stroke-width:1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     Copiloto de reuniones · ahora</div>
     <div class="m">El copiloto sigue escuchando en la bandeja</div>
     <div class="s">Para salir: clic derecho en el icono → Salir.</div></div>
@@ -308,9 +337,9 @@ cualquier editor y se borra como cualquier fichero.</p>
     <hr>
     <div>✕ Salir</div>
   </div>
-  <div class="tip">Copiloto: escuchando 00:12:41</div>
+  <div class="tip">Copiloto: escuchando 00:12:41<br><span style="color:var(--muted);font-size:11px">(al pasar el ratón, con el menú cerrado)</span></div>
   <div class="taskbar"><span>^</span>
-    <span class="tray"><svg viewBox="0 0 24 24" style="stroke:#e6e6e8;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i class="live"></i></span>
+    <span class="tray"><svg viewBox="0 0 24 24" style="stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i class="live"></i></span>
     <span>ESP</span><span>10:43<br>06/12/2026</span></div>
 </div>
 <p class="caption"><b>5. Bandeja del sistema.</b> Cerrar la ventana (✕) la esconde aquí, siempre, y la reunión

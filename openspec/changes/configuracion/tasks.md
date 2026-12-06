@@ -22,8 +22,9 @@
 - [ ] 3.3 Diálogo de configuración: selectores desde los puertos, estado de motores, medidores de prueba y bloqueo mientras graba (se comprueba con `just test -k config_dialog`)
 - [ ] 3.4 Vista de reuniones: lista, lectura y borrar con confirmación (se comprueba con `just test -k reuniones`)
 - [ ] 3.5 Bandeja del sistema: cerrar esconde, icono parado y escuchando, menú de clic derecho, Salir con pregunta, notificaciones sin texto y una sola instancia (se comprueba con `just test -k bandeja` y `qtbot`)
-- [ ] 3.6 Iconos SVG propios en `ui/icons/`, incluidos en el paquete (se comprueba con `just test -k iconos`: todos existen y cargan)
-- [ ] 3.7 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
+- [ ] 3.6 Tema: `ui/theme.py` con las paletas noche y día del sitio, seguir a Windows con `colorSchemeChanged`, forzar desde la configuración y fuentes Sora y Atkinson Hyperlegible Next dentro del paquete (se comprueba con `just test -k tema`: cambio de esquema simulado, forzar claro y contrastes de al menos 4,5:1)
+- [ ] 3.7 Iconos SVG propios en `ui/icons/`, incluidos en el paquete (se comprueba con `just test -k iconos`: todos existen y cargan)
+- [ ] 3.8 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
 
 ## 4. Composición y prueba real
 
@@ -32,5 +33,5 @@
 
 ## 5. Documentación y cierre
 
-- [ ] 5.1 ADR 0007 en «aceptada», `README.md` al día (estado, instalación y órdenes), `docs/licencias.md` (pytest-qt), `AGENTS.md` (mapa y `just panel`) y `docs/plan.md` (se comprueba leyendo los ficheros)
+- [ ] 5.1 ADR 0007 en «aceptada», `README.md` al día (estado, instalación y órdenes), `docs/licencias.md` (pytest-qt, Sora y Atkinson Hyperlegible Next con SIL OFL 1.1), `AGENTS.md` (mapa y `just panel`) y `docs/plan.md` (se comprueba leyendo los ficheros)
 - [ ] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
