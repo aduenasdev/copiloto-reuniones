@@ -301,7 +301,15 @@ def test_evaluar_orden_motor_no_disponible(
 
 def test_umbral_superado() -> None:
     clip = ev.Clip("c", "c.wav", "limpio", (), 1.0, "uno dos tres cuatro cinco", "")
-    report = ev.Report("v", "a", (ev.ClipResult(clip, "uno dos tres cuatro seis", (0.1,)),))
+    hard = ev.Clip("d", "d.wav", "dificil", (), 1.0, "hola", "")
+    report = ev.Report(
+        "v",
+        "a",
+        (
+            ev.ClipResult(clip, "uno dos tres cuatro seis", (0.1,)),
+            ev.ClipResult(hard, "hola", (0.1,)),
+        ),
+    )
     assert report.wer_limpio == pytest.approx(0.2)
     assert ev.check(report, limits("v", "a", wer_limpio_max=0.15)) == [
         "v+a: WER de voz limpia 0,20 > 0,15"
@@ -340,3 +348,101 @@ def test_umbrales_se_leen(tmp_path: Path) -> None:
 def test_banco_umbrales(combination: ev.Thresholds) -> None:
     report = evaluate_or_skip(combination)
     assert ev.check(report, combination) == []
+
+
+def test_umbral_sin_medir_falla() -> None:
+    clip = ev.Clip("c", "c.wav", "limpio", (), 1.0, "hola", "")
+    report = ev.Report("v", "a", (ev.ClipResult(clip, "hola", ()),))
+    failures = ev.check(report, limits("v", "a"))
+    assert "v+a: WER de voz difícil sin medir (no hay grabaciones o trozos)" in failures
+    assert "v+a: latencia p95 (s) sin medir (no hay grabaciones o trozos)" in failures
+
+
+class AlwaysFails:
+    def info(self) -> EngineInfo:
+        return EngineInfo("Falla", "MIT")
+
+    def transcribe(self, segment: SpeechSegment) -> str:
+        raise RuntimeError("fallo")
+
+
+def test_evaluar_errores_del_motor_cuentan(tmp_path: Path) -> None:
+    clips = small_bank(
+        tmp_path,
+        [("voz", "limpio", "hola", tone(1)), ("silencio", "sin-voz", "", silence(1))],
+    )
+    report = ev.evaluate(clips, tmp_path, Everything, AlwaysFails())
+    assert report.errores == 2
+    assert report.inventadas == 0  # sin contar errores, esto pasaría por bueno
+    assert "v+a: 2 errores del detector o del motor" in ev.check(
+        dataclasses.replace(report, vad="v", asr="a"), limits("v", "a", wer_limpio_max=1.0)
+    )
+    assert "Errores:             2" in ev.format_report(report)
+
+
+def test_evaluar_orden_falla_con_errores(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    registry = cast(dict[str, Callable[[], SpeechRecognizer]], RECOGNIZERS)
+    monkeypatch.setitem(registry, "roto", AlwaysFails)
+    assert ev.main(["--asr", "roto"]) == 1
+    assert "errores del detector o del motor" in capsys.readouterr().err
+
+
+def test_evaluar_motor_se_carga_una_vez(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[int] = []
+
+    def counted() -> SpeechRecognizer:
+        calls.append(1)
+        return ByLoudness("")
+
+    registry = cast(dict[str, Callable[[], SpeechRecognizer]], RECOGNIZERS)
+    monkeypatch.setitem(registry, "contado", counted)
+    report = ev.evaluate_by_name("fake", "contado", AUDIO)
+    assert len(report.results) == len(CLIPS)
+    assert calls == [1]
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ('[[combinaciones]]\nvad = "x"\n', "claves desconocidas"),
+        ('[combinacion]\nvad = "x"\n', "lista de tablas"),
+        ('[[combinacion]]\nvad = "silero"\nasr = "p"\n', "faltan"),
+    ],
+    ids=["clave-mal-escrita", "tabla-simple", "faltan-campos"],
+)
+def test_umbrales_mal_escritos_fallan(tmp_path: Path, content: str, message: str) -> None:
+    path = tmp_path / "umbrales.toml"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        ev.load_thresholds(path)
+
+
+def test_banco_tipo_cambiado_cuenta_como_caso_que_falta() -> None:
+    changed = [
+        dataclasses.replace(c, tipo="limpio") if c.id == "voz-con-ruido" else c for c in CLIPS
+    ]
+    assert ev.missing_cases(changed) == ["voz con ruido"]
+
+
+def test_banco_duplicados_y_referencia_vacia(tmp_path: Path) -> None:
+    gen.write_wav(tmp_path / "a.wav", tone(0.2))
+    digest = gen.sha256(tmp_path / "a.wav")
+    entries = [
+        gen.Entry("a", "a.wav", "limpio", (), 0.2, "¿?", digest),
+        gen.Entry("a", "a.wav", "limpio", (), 0.2, "hola", digest),
+    ]
+    (tmp_path / "banco.toml").write_text(gen.render_manifest(entries), encoding="utf-8")
+    problems = ev.integrity_problems(tmp_path)
+    assert "a: falta la referencia" in problems
+    assert "a: id repetido en el manifiesto" in problems
+    assert "a.wav: fichero repetido en el manifiesto" in problems
+
+
+def test_manifiesto_escapa_las_cadenas(tmp_path: Path) -> None:
+    tricky = 'dijo "hola" ' + chr(92) + " y" + chr(9) + "tabuló " + chr(127) + " fin"
+    entry = gen.Entry("x", "x.wav", "limpio", ("Sabina",), 1.0, tricky, "0")
+    (tmp_path / "banco.toml").write_text(gen.render_manifest([entry]), encoding="utf-8")
+    (clip,) = ev.load_manifest(tmp_path)
+    assert clip.referencia == tricky

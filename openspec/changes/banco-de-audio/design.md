@@ -31,7 +31,8 @@ Cada grabación lleva 0,5 s de silencio al principio y al final, como en una lla
 | `silencio` | sin-voz | 8 s de ceros |
 | `ruido` | sin-voz | 8 s de ruido rosa a −40 dBFS (valor eficaz) |
 
-La referencia de `solapado` son las dos frases en orden de inicio. El ruido rosa se genera con numpy (ruido blanco con
+La referencia de `solapado` son las dos frases en orden de inicio. La relación señal-ruido de `voz-con-ruido` se mide
+sobre la voz, sin los silencios de los bordes. El ruido rosa se genera con numpy (ruido blanco con
 semilla fija, filtrado por FFT), así que no hay grabaciones de terceros ni licencias de ruido. Los textos son de
 reunión y no llevan cifras, para que «quince» frente a «15» no cuente como error.
 
@@ -69,6 +70,15 @@ cadenas básicas de TOML. Se lee con `tomllib`.
 salto explícito («got empty parameter set»), que es lo que se quiere hasta que llegue el primer motor real. Una entrada
 con un nombre fuera del registro falla por el `ValueError` de `bootstrap`. Un motor que lanza
 `EngineUnavailableError` produce un `pytest.skip` con su mensaje.
+
+### Nada pasa en silencio
+
+- Los errores que avisa la sesión (detector o motor) se cuentan en el informe; uno solo hace fallar la comprobación y
+  `just banco`. Si no, un motor que falla en cada trozo daría «cero palabras inventadas».
+- Una métrica sin medir (`None`) es un fallo, no un aprobado.
+- `umbrales.toml` se lee de forma estricta: una clave desconocida o un campo que falta es un error al recoger las
+  pruebas. Así nunca queda una lista vacía por una errata.
+- `missing_cases` comprueba también el tipo de cada grabación obligatoria.
 
 ### Normalización del texto
 
