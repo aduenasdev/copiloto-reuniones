@@ -20,6 +20,8 @@ class Texts:
     others: str
     date_format: str
     """Patrón de fecha de `QLocale`, por ejemplo «d MMM yyyy»."""
+    decimal_point: str
+    """Separador decimal de los segundos de «transcribiendo», por ejemplo «,»."""
 
     # Vista en vivo
     start: str

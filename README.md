@@ -4,6 +4,11 @@ Herramienta de escritorio para Windows que escucha una reunión y la transcribe 
 el micrófono) de lo que dicen los demás («Otros», lo que suena por los altavoces o los auriculares). En una segunda
 fase sugerirá respuestas rápidas.
 
+![Vista en vivo del panel, en tema oscuro: frases de Yo y de Otros con su hora y una fila «transcribiendo»](docs/img/panel-oscuro.png)
+
+<sub>La vista en vivo en tema oscuro, con motores de prueba y frases de ejemplo. También hay
+[tema claro](docs/img/panel-claro.png): el panel sigue al de Windows.</sub>
+
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. La única conexión es la descarga de los
 modelos, que se hace una vez y solo cuando la pides (ADR 0006). Nunca se guarda audio, y la transcripción solo se
 guarda cuando pulsas Guardar.
@@ -17,7 +22,7 @@ En desarrollo, fase 1. El plan está en [docs/plan.md](docs/plan.md).
 | Arquitectura hexagonal, banco de audio y barreras | Hecho |
 | Descarga verificada de los modelos (`just modelos`) | Hecho |
 | Captura del micrófono y de la salida con WASAPI (`just captura`) | Hecho |
-| Panel: vista en vivo, configuración y reuniones guardadas | En curso ([maqueta](docs/diseno/panel.html)) |
+| Panel: vista en vivo, configuración, reuniones guardadas y bandeja del sistema (`just panel`) | Hecho |
 | Detector de voz Silero y motor de voz Parakeet v3 | Pendiente: hoy transcriben motores de prueba |
 | Resumen al terminar y respuestas rápidas | Pendiente (fase 2) |
 
@@ -35,12 +40,18 @@ En desarrollo, fase 1. El plan está en [docs/plan.md](docs/plan.md).
 uv sync --frozen                  # entorno y dependencias exactas
 just modelos descargar todos      # Parakeet v3 y Silero, una sola vez (necesita red)
 just captura                      # comprueba que se ven tu micrófono y tu salida
+just panel                        # abre el panel
 ```
+
+Cerrar la ventana no sale del programa: se queda en la bandeja del sistema y sigue escuchando si había una reunión
+en marcha. Para salir, clic derecho en su icono → Salir. La interfaz sale en el idioma de Windows (inglés o
+español; si no, inglés) y se puede cambiar en Configuración.
 
 ## Órdenes
 
 | Orden | Qué hace |
 |---|---|
+| `just panel` | Abre el panel. Con `--falso`, sin hardware: audio, configuración y reuniones falsos y en memoria |
 | `just captura` | Lista micrófonos y salidas. Con `--segundos 5`, mide en vivo el nivel de cada uno. No guarda audio |
 | `just modelos` | Estado de los modelos. También `descargar <modelo>\|todos` (red) y `verificar` |
 | `just banco --vad fake --asr fake` | Mide un detector y un motor de voz con el banco de audio sintético |

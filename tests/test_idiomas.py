@@ -206,7 +206,7 @@ def test_idiomas_detecta_textos_escritos_a_mano() -> None:
     assert hand_written('button.setText("Start")\n') == [1]
     assert hand_written('x = 1\nQLabel(f"Hola {n}", self)\n') == [2]
     assert hand_written('tree.setHeaderLabels(["Fecha", t.col_title])\n') == [1]
-    assert hand_written("button.setText(t.start)\nlabel.setText('● ' + t.listening)\n") == []
+    assert hand_written("button.setText(t.start)\nlabel.setText('- ' + t.listening)\n") == []
     assert hand_written('label.setText("")\nlabel.setObjectName("muted")\n') == []
 
 
@@ -218,3 +218,23 @@ def test_idiomas_la_interfaz_no_escribe_textos_a_mano() -> None:
         for line in hand_written(path.read_text(encoding="utf-8"))
     }
     assert not offenders, f"Textos visibles escritos a mano: {sorted(offenders)}"
+
+
+@pytest.mark.parametrize("code", sorted(LANGUAGES))
+def test_idiomas_la_fuente_tiene_todos_los_caracteres(qapp: object, code: str) -> None:
+    """Atkinson Hyperlegible Next no tiene «●» ni «↓»: un texto con ellos saldría con cajas."""
+    from importlib.resources import files  # noqa: PLC0415
+
+    from PySide6.QtGui import QRawFont  # noqa: PLC0415
+
+    font = QRawFont(
+        (files("meeting_copilot.ui") / "fonts" / "AtkinsonHyperlegibleNext.ttf").read_bytes(), 12
+    )
+    missing = {
+        f"{field.name}: {char!r}"
+        for field in fields(Texts)
+        if not field.name.startswith("notify_")  # las notificaciones usan la fuente de Windows
+        for char in getattr(LANGUAGES[code], field.name)
+        if not char.isspace() and not font.supportsCharacter(ord(char))
+    }
+    assert not missing, sorted(missing)

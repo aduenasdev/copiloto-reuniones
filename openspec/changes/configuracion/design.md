@@ -22,7 +22,7 @@
 │ 10:30:12  Otros  Buenos días a todos, empezamos.            │
 │ 10:30:18  Yo     Perfecto, ¿revisamos el presupuesto?       │
 │ 10:30:25  Otros  Sí. El capítulo dos sube un diez por cien… │
-│ 10:30:41  Otros  ⋯ transcribiendo (6,2 s)                   │
+│ 10:30:41  Otros  transcribiendo… (6,2 s)                   │
 ├─────────────────────────────────────────────────────────────┤
 │ ⚠ Otros solo entrega silencio absoluto: ¿está silenciada?   │
 │ Parakeet v3 · Silero · 42 frases · sin guardar              │
@@ -31,14 +31,14 @@
 
 - **Cada frase lleva la hora del reloj de pared**: la hora de inicio de la reunión más su segundo de inicio. Yo y
   Otros van en dos colores.
-- **Fila «⋯ transcribiendo (6,2 s)»:**
+- **Fila «transcribiendo… (6,2 s)»:**
   - sale con `on_pending`, en cuanto el detector cierra un trozo de voz y antes de que el motor lo transcriba;
   - se cambia por la frase cuando llega, o desaparece si el motor no devuelve texto o falla;
   - así se ve que el programa está trabajando aunque el motor tarde.
 - **Desplazamiento automático:** baja con cada frase mientras la vista está abajo del todo. Si el usuario sube a leer,
-  no le mueve, y sale un botón «↓ Nuevas frases».
+  no le mueve, y sale un botón «Nuevas frases» (con una flecha hacia abajo).
 - **Estado:**
-  - «● Escuchando» en rojo y el cronómetro mientras graba, que es el aviso visible de la decisión 51;
+  - «Escuchando» con un punto rojo en rojo y el cronómetro mientras graba, que es el aviso visible de la decisión 51;
   - Empezar pasa a Parar.
 - **Título:** opcional. Si se deja vacío, se guarda como «Reunión».
 - **Guardar:** se puede pulsar en marcha (guarda lo que hay hasta ahora) o parada. Si la reunión ya está guardada,
@@ -60,8 +60,8 @@
 │  Salida (Otros)   [Altavoces (Realtek)           ▾]  ▮▯▯▯▯▯  │
 │                   [↻ Volver a buscar dispositivos]           │
 │ MOTORES                                                      │
-│  Detector de voz  [Silero VAD                    ▾]  ✓ listo │
-│  Motor de voz     [Parakeet v3 (int8)            ▾]  ✗ falta │
+│  Detector de voz  [Silero VAD                    ▾]    listo │
+│  Motor de voz     [Parakeet v3 (int8)            ▾]    falta │
 │                   just modelos descargar parakeet-v3         │
 │  Modelo de texto  [— fase 2 —                    ▾]  (gris)  │
 │ GUARDADO                                                     │

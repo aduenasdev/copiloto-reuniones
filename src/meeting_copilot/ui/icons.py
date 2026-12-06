@@ -32,6 +32,8 @@ class Icon(StrEnum):
     REFRESH = "refresh"
     SHOW = "show"
     CLOSE = "close"
+    DOT = "dot"
+    DOWN = "down"
 
 
 def svg(icon: Icon) -> str:

@@ -9,7 +9,7 @@ el inicio de la frase, en formato `hh:mm:ss`), el hablante en su color y el text
 - **THEN** la vista añade la fila «10:30:12 Otros» con su texto
 
 ### Requirement: Voz en proceso
-Por cada trozo de voz que empieza a transcribirse, la vista SHALL mostrar una fila «⋯ transcribiendo» con su hora,
+Por cada trozo de voz que empieza a transcribirse, la vista SHALL mostrar una fila «transcribiendo…» con su hora,
 su hablante y su duración. La fila SHALL cambiarse por la frase cuando llegue y SHALL quitarse si el motor no da
 texto o falla.
 
@@ -23,19 +23,19 @@ texto o falla.
 
 ### Requirement: Desplazamiento automático
 La vista SHALL bajar con cada fila nueva solo si ya estaba abajo del todo. Si el usuario ha subido, SHALL mantener su
-posición y SHALL mostrar «↓ Nuevas frases».
+posición y SHALL mostrar «Nuevas frases» (con una flecha hacia abajo).
 
 #### Scenario: Leyendo arriba
 - **WHEN** el usuario sube en la lista y llega una frase
-- **THEN** la vista no se mueve y aparece «↓ Nuevas frases»
+- **THEN** la vista no se mueve y aparece «Nuevas frases» (con una flecha hacia abajo)
 
 ### Requirement: Estado de escucha visible
-Mientras una reunión está en marcha, la vista SHALL mostrar «● Escuchando» y el tiempo transcurrido, y los medidores
+Mientras una reunión está en marcha, la vista SHALL mostrar «Escuchando» con un punto rojo y el tiempo transcurrido, y los medidores
 de Yo y Otros SHALL moverse con el nivel de cada fuente.
 
 #### Scenario: Empezar y parar
 - **WHEN** se pulsa Empezar y después Parar
-- **THEN** «● Escuchando» y el cronómetro aparecen al empezar y desaparecen al parar, con la transcripción completa
+- **THEN** «Escuchando» con un punto rojo y el cronómetro aparecen al empezar y desaparecen al parar, con la transcripción completa
 
 ### Requirement: Avisos y errores
 Los avisos de la sesión (`on_warning`) y los errores (`on_error`) SHALL mostrarse en una franja de la vista. Un aviso

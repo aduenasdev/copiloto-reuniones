@@ -39,7 +39,7 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
   - `adapters/storage/markdown_archive.py`, que escribe Markdown con cabecera y escritura atómica;
   - falsos en memoria para las pruebas.
 - **Interfaz (`ui`), con PySide6 y pytest-qt:**
-  - **Vista en vivo**, la ventana principal: Empezar/Parar, cronómetro, «● Escuchando», medidores de Yo y Otros,
+  - **Vista en vivo**, la ventana principal: Empezar/Parar, cronómetro, «Escuchando» con un punto rojo, medidores de Yo y Otros,
     frases con hora y una fila «transcribiendo…» por cada trozo en proceso, avisos y Guardar;
   - **Configuración**: el diálogo con la configuración mínima, medidores de prueba y el estado de cada motor;
   - **Reuniones**: lista de reuniones guardadas, con fecha, título, duración y frases, una vista de lectura, abrir la

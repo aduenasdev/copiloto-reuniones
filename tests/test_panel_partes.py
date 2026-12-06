@@ -127,7 +127,7 @@ def test_config_dialog_selectores_desde_los_puertos(kit: Kit) -> None:
     assert dialog.microphone.currentText() == f"{MIC.name} (default)"
     assert dialog.output.currentData() == SPEAKERS.name
     assert dialog.detector.currentText() == "Fake"
-    assert dialog.recognizer_state.text() == "✓ ready"
+    assert dialog.recognizer_state.text() == "ready"
     assert not dialog.generator.isEnabled()
     assert dialog.generator.currentText() == "— phase 2 —"
     assert [dialog.language.itemText(i) for i in range(dialog.language.count())] == [
@@ -192,7 +192,7 @@ def test_config_dialog_cambio_de_idioma_con_reunion_en_marcha(kit: Kit, qtbot: Q
     wait_phrases(qtbot, kit)
     kit.panel.apply_settings(replace(kit.panel.settings, language="es"))
     assert kit.panel.window.start_button.text() == "Parar"
-    assert kit.panel.window.status.text() == "● Escuchando"
+    assert kit.panel.window.status.text() == "Escuchando"
     assert kit.panel.tray.start_stop_action.text() == "Parar"
     assert kit.panel.listening
     assert kit.panel.window.model.phrases == 2
@@ -208,7 +208,7 @@ def test_config_dialog_motor_no_disponible_no_deja_guardar(
     kit.panel.open_settings()
     dialog = kit.panel.settings_dialog
     assert dialog is not None
-    assert dialog.recognizer_state.text() == "✗ missing"
+    assert dialog.recognizer_state.text() == "missing"
     assert "just modelos" in dialog.reason.text()
     assert not dialog.save_button.isEnabled()
     dialog.reject()
