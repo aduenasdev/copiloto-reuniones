@@ -22,4 +22,4 @@
 ## 5. Documentación y cierre
 
 - [x] 5.1 `docs/licencias.md` (PyAudioWPatch ya está), `AGENTS.md` (mapa y orden `just captura`) y `docs/plan.md` (se comprueba leyendo los ficheros)
-- [ ] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
+- [x] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
