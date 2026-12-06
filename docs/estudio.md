@@ -136,6 +136,44 @@ Salida (loopback) ─► VAD ─► trozo ────┘                       
 - El audio va a Groq (Estados Unidos). Avisa a los demás de que transcribes, y no lo uses en conversaciones con datos de salud o de clientes que no deban salir.
 - No se guarda audio en disco; la transcripción solo se guarda si pulsas Guardar.
 
+## 4. Herramientas locales de reuniones y producto mínimo (6-dic-2026)
+
+Las tres más usadas que transcriben reuniones en el propio equipo:
+
+| | Meetily | Buzz | Hyprnote (ahora anarlog) |
+|---|---|---|---|
+| Uso | 11 000-18 000 estrellas (las fuentes no coinciden) | ~14 400 estrellas | Conocida (YC S25), sin cifra |
+| Licencia | MIT, con versión Pro de pago | MIT | GPLv3: no copiar código |
+| Windows | Sí | Sí | No, solo macOS |
+| Capta | Micrófono y sistema, sin bot | Sobre todo micrófono, y ficheros | Micrófono y sistema |
+| Motor | Parakeet TDT 0.6B v3 en ONNX o whisper.cpp | Whisper | Whisper |
+| Quién habla | Separar voces solo en Pro | Separa voces antes de transcribir | — |
+| Guarda | SQLite local | Lista de transcripciones; TXT, SRT y VTT | Notas locales |
+| Lo propio | Resumen con Ollama | Ficheros y ventana de presentación | Notas propias que la IA completa |
+
+Otras solo para Windows con captura WASAPI del micrófono y la salida: Meet2Notes, TalkTrack, AudioTranscriber y
+OpenWhisper; VoxMinutes es AGPL.
+
+Lo que se saca para este proyecto:
+
+- Parakeet v3 en ONNX (Meetily) y Qt (Buzz) confirman los ADR 0002 y 0003.
+- Yo/Otros por la fuente de audio sale gratis, y Meetily lo cobra.
+- Markdown legible en vez de SQLite (ADR 0007): el usuario ve y borra sus transcripciones.
+
+Productos mínimos que se estudiaron:
+
+- **A, elegido:** vista en vivo con hora y fila «transcribiendo», configuración mínima, guardar en Markdown y lista
+  de reuniones (cambio `configuracion`).
+- **B:** A más notas propias con hora, al estilo Hyprnote. Queda para más adelante.
+- **C:** A más resumen local al terminar, al estilo Meetily. Será el cambio `resumen`, después de `transcripcion`.
+
+Fuentes: [Meetily](https://github.com/Zackriya-Solutions/meetily),
+[reseña de Meetily 2026](https://dev.to/andrew-ooo/meetily-review-2026-privacy-first-ai-meeting-assistant-29h3),
+[Buzz](https://github.com/chidiwilliams/buzz),
+[estrellas de Buzz](https://awesome.ecosyste.ms/projects/github.com%2Fchidiwilliams%2Fbuzz),
+[Hyprnote en HN](https://hn.svelte.dev/item/44725306),
+[comparativa de Humla](https://humla.team/blog/best-open-source-meeting-notetakers).
+
 ## Fuentes
 
 - Groq: [límites](https://console.groq.com/docs/rate-limits), [voz a texto](https://console.groq.com/docs/speech-to-text), [comparativa de APIs gratuitas de Whisper](https://dev.to/build996/free-whisper-api-groq-deepgram-assemblyai-compared-562m)

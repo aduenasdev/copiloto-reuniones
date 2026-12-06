@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Copiloto de reuniones · maqueta del panel (cambio configuracion)</title>
+<style>
+  :root {
+    --bg: #1e1f22; --panel: #2b2d31; --raised: #313338; --line: #3f4147;
+    --text: #e6e6e8; --muted: #9a9ca3; --accent: #4f8cff;
+    --yo: #5ec27a; --otros: #f0a35e; --rec: #ef4b4b; --warn: #e8c547; --bad: #ef6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #121316; color: var(--text);
+         font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 28px; max-width: 900px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
+  .caption { color: var(--muted); font-size: 12px; margin: 10px 2px 0; max-width: 560px; }
+  .caption b { color: var(--text); font-weight: 600; }
+
+  /* Ventana de Windows */
+  .win { background: var(--bg); border: 1px solid #000; border-radius: 8px; overflow: hidden;
+         box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+  .titlebar { display: flex; align-items: center; height: 32px; padding: 0 0 0 12px;
+              background: #191a1d; font-size: 12px; color: var(--muted); }
+  .titlebar .t { flex: 1; }
+  .titlebar .pin { color: var(--accent); margin-right: 10px; font-size: 11px; }
+  .titlebar .ctl { width: 44px; text-align: center; line-height: 32px; }
+  .titlebar .ctl.x:hover { background: #c42b1c; color: #fff; }
+
+  button, .btn { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line);
+                 border-radius: 6px; padding: 6px 12px; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.stop { background: var(--rec); border-color: var(--rec); color: #fff; }
+  .btn.icon { padding: 6px 9px; }
+  .btn[disabled] { opacity: .45; }
+
+  /* Vista en vivo */
+  .live { width: 560px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel);
+             border-bottom: 1px solid var(--line); }
+  .rec { display: flex; align-items: center; gap: 6px; color: var(--rec); font-weight: 600; }
+  .rec .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rec);
+              animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .timer { font-variant-numeric: tabular-nums; color: var(--text); margin-left: 4px; font-weight: 400; }
+  .spacer { flex: 1; }
+  .title-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; background: var(--panel); }
+  .title-row label { color: var(--muted); }
+  input.text { flex: 1; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+               border-radius: 6px; padding: 5px 8px; }
+  .meters { padding: 6px 12px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .meter { display: grid; grid-template-columns: 46px 150px 1fr; align-items: center; gap: 8px; margin: 3px 0; }
+  .who { font-weight: 600; }
+  .who.yo { color: var(--yo); } .who.otros { color: var(--otros); }
+  .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; }
+  .bar.yo i { background: var(--yo); } .bar.otros i { background: var(--otros); }
+  .dev { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .transcript { height: 300px; overflow: hidden; position: relative; padding: 6px 0; }
+  .row { display: grid; grid-template-columns: 70px 46px 1fr; gap: 8px; padding: 5px 12px; }
+  .row:hover { background: #26282c; }
+  .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row.pending .txt { color: var(--muted); font-style: italic; }
+  .spin { display: inline-block; letter-spacing: 1px; animation: dots 1.2s infinite; }
+  @keyframes dots { 50% { opacity: .3; } }
+  .newbtn { position: absolute; right: 14px; bottom: 10px; background: var(--accent); color: #fff;
+            border-radius: 14px; padding: 4px 12px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+  .banner { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; background: #3a3420;
+            color: var(--warn); border-top: 1px solid #5a4f22; }
+  .banner .close { margin-left: auto; color: var(--muted); }
+  .status { display: flex; gap: 14px; padding: 6px 12px; background: #191a1d; color: var(--muted); font-size: 12px; }
+  .status .unsaved { color: var(--warn); }
+
+  /* Diálogo de configuración */
+  .config { width: 560px; }
+  .body { padding: 14px 16px 6px; }
+  .section { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; margin: 10px 0 6px; }
+  .field { display: grid; grid-template-columns: 120px 1fr 92px; align-items: center; gap: 10px; margin: 7px 0; }
+  .field > label { color: var(--text); }
+  .select { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+            padding: 5px 26px 5px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select::after { content: "▾"; position: absolute; right: 9px; color: var(--muted); }
+  .select.disabled { color: var(--muted); opacity: .6; }
+  .ok { color: var(--yo); } .bad { color: var(--bad); } .gray { color: var(--muted); }
+  .hint { grid-column: 2 / 4; margin-top: -4px; font-size: 12px; color: var(--muted); }
+  .hint code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+               color: var(--text); font-family: Consolas, monospace; font-size: 11.5px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .box { width: 15px; height: 15px; border-radius: 3px; background: var(--accent); color: #fff;
+         font-size: 11px; line-height: 15px; text-align: center; }
+  .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: var(--panel);
+            border-top: 1px solid var(--line); margin-top: 10px; }
+  .footer .note { margin-right: auto; color: var(--muted); font-size: 12px; align-self: center; }
+  .linkbtn { color: var(--accent); font-size: 12px; }
+
+  /* Reuniones */
+  .meetings { width: 620px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 12px;
+       background: var(--panel); border-bottom: 1px solid var(--line); }
+  td { padding: 7px 12px; border-bottom: 1px solid #2a2c30; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  tr.sel td { background: #2c3b57; }
+  tr.broken td { color: var(--bad); }
+  .reader { height: 170px; overflow: hidden; border-top: 1px solid var(--line); background: #1a1b1e; padding: 6px 0; }
+
+  /* Pregunta al parar */
+  .ask { width: 420px; }
+  .ask .body { padding: 18px 18px 8px; }
+  .ask .q { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .ask p { color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<h1>Copiloto de reuniones: maqueta del panel</h1>
+<p class="intro">Cambio <b>configuracion</b>, producto mínimo A: vista en vivo, configuración mínima, guardado en Markdown y
+lista de reuniones. Es una maqueta estática en HTML, para decidir el diseño. El panel real se hará con PySide6
+(ADR 0003) y un tema oscuro propio. Los textos y los colores son los previstos.</p>
+
+<div class="grid">
+
+<!-- 1. VISTA EN VIVO -->
+<div>
+<div class="win live">
+  <div class="titlebar"><span class="t">Copiloto de reuniones</span><span class="pin">📌 siempre encima</span>
+    <span class="ctl">—</span><span class="ctl">☐</span><span class="ctl x">✕</span></div>
+  <div class="toolbar">
+    <span class="btn stop">■ Parar</span>
+    <span class="rec"><span class="dot"></span>Escuchando <span class="timer">00:12:41</span></span>
+    <span class="spacer"></span>
+    <span class="btn">💾 Guardar</span>
+    <span class="btn icon" title="Configuración (bloqueada mientras graba)" style="opacity:.45">⚙</span>
+    <span class="btn icon" title="Reuniones">🗂</span>
+  </div>
+  <div class="title-row"><label>Título</label><input class="text" value="Revisión de presupuesto"></div>
+  <div class="meters">
+    <div class="meter"><span class="who yo">Yo</span><span class="bar yo"><i style="width:38%"></i></span>
+      <span class="dev">Varios micrófonos (Realtek(R) Audio)</span></div>
+    <div class="meter"><span class="who otros">Otros</span><span class="bar otros"><i style="width:72%"></i></span>
+      <span class="dev">Altavoces (Realtek(R) Audio)</span></div>
+  </div>
+  <div class="transcript">
+    <div class="row"><span class="time">10:30:12</span><span class="who otros">Otros</span><span class="txt">Buenos días a todos, empezamos cuando queráis.</span></div>
+    <div class="row"><span class="time">10:30:18</span><span class="who yo">Yo</span><span class="txt">Perfecto. ¿Revisamos primero el presupuesto?</span></div>
+    <div class="row"><span class="time">10:30:25</span><span class="who otros">Otros</span><span class="txt">Sí. El capítulo dos sube un diez por ciento por las licencias nuevas.</span></div>
+    <div class="row"><span class="time">10:30:37</span><span class="who yo">Yo</span><span class="txt">¿Eso incluye el soporte del segundo año?</span></div>
+    <div class="row"><span class="time">10:30:41</span><span class="who otros">Otros</span><span class="txt">No, el soporte va aparte; lo pasamos por correo esta tarde.</span></div>
+    <div class="row"><span class="time">10:30:52</span><span class="who yo">Yo</span><span class="txt">Vale, entonces lo cerramos el jueves.</span></div>
+    <div class="row pending"><span class="time">10:30:58</span><span class="who otros">Otros</span><span class="txt"><span class="spin">⋯</span> transcribiendo (6,2 s)</span></div>
+    <span class="newbtn">↓ Nuevas frases</span>
+  </div>
+  <div class="banner">⚠ <span>La fuente Otros solo entrega silencio absoluto: ¿está silenciada la salida o el micrófono, o es otro dispositivo?</span><span class="close">✕</span></div>
+  <div class="status"><span>Parakeet v3 · Silero VAD</span><span>42 frases</span><span class="unsaved">● sin guardar</span></div>
+</div>
+<p class="caption"><b>1. Vista en vivo (ventana principal).</b> Cada frase sale con la hora de reloj y el hablante en su
+color. La última fila es la voz que el motor está transcribiendo: se cambia por la frase cuando llega. Si has subido a
+leer, la lista no se mueve y sale «↓ Nuevas frases». «● Escuchando» y el cronómetro son el aviso visible de la decisión 51.
+La configuración se bloquea mientras graba.</p>
+</div>
+
+<!-- 2. CONFIGURACIÓN -->
+<div>
+<div class="win config">
+  <div class="titlebar"><span class="t">Configuración</span><span class="ctl x">✕</span></div>
+  <div class="body">
+    <div class="section">AUDIO</div>
+    <div class="field"><label>Micrófono (Yo)</label><span class="select">Varios micrófonos (Realtek(R) Audio)</span>
+      <span class="bar yo"><i style="width:30%"></i></span></div>
+    <div class="field"><label>Salida (Otros)</label><span class="select">Altavoces (Realtek(R) Audio)</span>
+      <span class="bar otros"><i style="width:12%"></i></span></div>
+    <div class="field"><span></span><span class="linkbtn">↻ Volver a buscar dispositivos</span><span></span></div>
+
+    <div class="section">MOTORES</div>
+    <div class="field"><label>Detector de voz</label><span class="select">Silero VAD · MIT</span><span class="ok">✓ listo</span></div>
+    <div class="field"><label>Motor de voz</label><span class="select">Parakeet TDT 0.6B v3 (int8) · CC-BY-4.0</span><span class="bad">✗ falta</span>
+      <span class="hint">El modelo no está descargado. Ejecuta <code>just modelos descargar parakeet-v3</code></span></div>
+    <div class="field"><label>Modelo de texto</label><span class="select disabled">— fase 2 —</span><span class="gray">—</span></div>
+
+    <div class="section">GUARDADO</div>
+    <div class="field"><label>Carpeta</label><span class="select" style="padding-right:8px">C:\Users\…\Documentos\Copiloto de reuniones</span><span class="btn" style="text-align:center">📁 Elegir</span></div>
+
+    <div class="section">PANEL</div>
+    <div class="check"><span class="box">✓</span>Siempre encima de las demás ventanas</div>
+  </div>
+  <div class="footer"><span class="note">Se guarda en %APPDATA%\meeting-copilot\config.toml</span>
+    <span class="btn">Cancelar</span><span class="btn primary" style="opacity:.45" title="Hay un motor no disponible">Guardar</span></div>
+</div>
+<p class="caption"><b>2. Configuración: el mínimo, seis campos.</b> Los desplegables salen de los puertos
+(<code>AudioDevices</code> y <code>EngineCatalog</code>): un motor nuevo registrado en <code>bootstrap.py</code> aparece solo.
+Los medidores se mueven mientras eliges, para comprobar que es el dispositivo bueno. Con un motor no disponible no se
+puede guardar, y el panel dice cómo arreglarlo.</p>
+</div>
+
+<!-- 3. REUNIONES -->
+<div>
+<div class="win meetings">
+  <div class="titlebar"><span class="t">Reuniones · C:\Users\…\Documentos\Copiloto de reuniones</span><span class="ctl x">✕</span></div>
+  <table>
+    <tr><th>Fecha</th><th>Título</th><th class="num">Duración</th><th class="num">Frases</th></tr>
+    <tr class="sel"><td>06-dic-2026 10:30</td><td>Revisión de presupuesto</td><td class="num">00:42:10</td><td class="num">212</td></tr>
+    <tr><td>05-dic-2026 16:00</td><td>Reunión</td><td class="num">00:15:03</td><td class="num">64</td></tr>
+    <tr><td>04-dic-2026 09:15</td><td>Seguimiento semanal</td><td class="num">00:31:47</td><td class="num">158</td></tr>
+    <tr class="broken"><td colspan="4">⚠ notas-viejas.md: no se puede leer (sin cabecera de reunión)</td></tr>
+  </table>
+  <div class="reader">
+    <div class="row"><span class="time">10:30:12</span><span class="who otros">Otros</span><span class="txt">Buenos días a todos, empezamos cuando queráis.</span></div>
+    <div class="row"><span class="time">10:30:18</span><span class="who yo">Yo</span><span class="txt">Perfecto. ¿Revisamos primero el presupuesto?</span></div>
+    <div class="row"><span class="time">10:30:25</span><span class="who otros">Otros</span><span class="txt">Sí. El capítulo dos sube un diez por ciento por las licencias nuevas.</span></div>
+    <div class="row"><span class="time">10:30:37</span><span class="who yo">Yo</span><span class="txt">¿Eso incluye el soporte del segundo año?</span></div>
+  </div>
+  <div class="footer" style="margin-top:0"><span class="btn">Abrir carpeta</span><span class="btn">Abrir en el editor</span>
+    <span class="spacer"></span><span class="btn" style="color:var(--bad)">🗑 Borrar…</span><span class="btn">Cerrar</span></div>
+</div>
+<p class="caption"><b>3. Reuniones.</b> Lee los Markdown de la carpeta, del más nuevo al más viejo. Abajo, el texto de la
+elegida, solo para leer. Un fichero que no se entiende se enseña, no se esconde. Borrar pide confirmación. Nunca hay
+audio: una «reunión» es su transcripción.</p>
+</div>
+
+<!-- 4. PREGUNTA AL PARAR -->
+<div>
+<div class="win ask">
+  <div class="titlebar"><span class="t">Copiloto de reuniones</span><span class="ctl x">✕</span></div>
+  <div class="body">
+    <div class="q">¿Guardar la transcripción?</div>
+    <p>«Revisión de presupuesto» tiene 42 frases sin guardar. Si no la guardas, se pierde: no hay copia automática.</p>
+  </div>
+  <div class="footer"><span class="btn">Cancelar</span><span class="btn">No guardar</span><span class="btn primary">Guardar</span></div>
+</div>
+<p class="caption"><b>4. Pregunta antes de perder texto.</b> Sale al pulsar Parar, al empezar otra reunión o al
+cerrar la ventana, si hay frases sin guardar (ADR 0007). Cancelar lo deja todo como estaba.</p>
+
+<div class="win ask" style="margin-top:24px">
+  <div class="titlebar"><span class="t">Fichero guardado (vista del Markdown)</span></div>
+  <pre style="margin:0;padding:12px 14px;color:var(--text);font:12px/1.5 Consolas,monospace;white-space:pre-wrap">---
+titulo: Revisión de presupuesto
+inicio: 2026-12-06T10:30:05+01:00
+duracion_s: 2530
+microfono: Varios micrófonos (Realtek(R) Audio)
+salida: Altavoces (Realtek(R) Audio)
+detector: silero
+motor_de_voz: parakeet-v3
+frases: 212
+---
+
+# Revisión de presupuesto
+
+06-dic-2026, de 10:30 a 11:12
+
+- **[10:30:12] Otros:** Buenos días a todos…
+- **[10:30:18] Yo:** Perfecto. ¿Revisamos…</pre>
+</div>
+<p class="caption"><b>Formato en disco:</b> <code>2026-12-06 10-30 Revisión de presupuesto.md</code>. Se lee con
+cualquier editor y se borra como cualquier fichero.</p>
+</div>
+
+</div>
+</body>
+</html>
