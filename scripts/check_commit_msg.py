@@ -6,7 +6,6 @@ El trailer solo es obligatorio en una rama ``feat|fix|chore/<id>`` cuyo cambio d
 
 from __future__ import annotations
 
-import io
 import re
 import subprocess
 import sys
@@ -108,9 +107,10 @@ def current_branch(root: Path) -> str | None:
 
 
 def main(argv: list[str]) -> int:
-    if isinstance(sys.stderr, io.TextIOWrapper):
-        # prek lee la salida por una tubería: sin esto, Windows escribe en cp1252.
-        sys.stderr.reconfigure(encoding="utf-8")
+    # prek lee la salida por una tubería: sin esto, Windows escribe en cp1252.
+    reconfigure = getattr(sys.stderr, "reconfigure", None)
+    if callable(reconfigure):
+        reconfigure(encoding="utf-8")
     if len(argv) != 2:
         print("Uso: check_commit_msg.py <fichero-del-mensaje>", file=sys.stderr)
         return 2
