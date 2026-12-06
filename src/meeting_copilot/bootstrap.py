@@ -9,17 +9,27 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
+from meeting_copilot.adapters.settings.fake import InMemorySettings
+from meeting_copilot.adapters.settings.toml_file import TomlSettings, documents_folder
+from meeting_copilot.adapters.storage.fake import InMemoryArchive
+from meeting_copilot.adapters.storage.markdown_archive import MarkdownArchive
 from meeting_copilot.adapters.vad.fake import FakeVoiceActivityDetector
 from meeting_copilot.app.live_session import LiveSession
+from meeting_copilot.app.session_setup import SessionSetup
+from meeting_copilot.core.errors import EngineUnavailableError
+from meeting_copilot.core.model import EngineKind, EngineOption, Notice, NoticeCode
 from meeting_copilot.core.ports import (
     AudioDevices,
     AudioSource,
+    MeetingArchive,
     SessionListener,
+    SettingsStore,
     SpeechRecognizer,
     TextGenerator,
     VoiceActivityDetector,
@@ -38,6 +48,65 @@ RECOGNIZERS: Mapping[str, Callable[[], SpeechRecognizer]] = {
 GENERATORS: Mapping[str, Callable[[], TextGenerator]] = {
     "fake": FakeTextGenerator,
 }
+SETTINGS_STORES: Mapping[str, Callable[[], SettingsStore]] = {
+    "toml": TomlSettings,
+    "memoria": InMemorySettings,
+}
+ARCHIVES: Mapping[str, Callable[[], MeetingArchive]] = {
+    "markdown": MarkdownArchive,
+    "memoria": InMemoryArchive,
+}
+
+ENGINE_LABELS: Mapping[str, str] = {"fake": "Fake"}
+"""Nombre de cada motor en los selectores. Son nombres propios: no se traducen."""
+AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {}
+"""Comprobación ligera de cada motor (por ejemplo, ¿está su modelo?). Sin entrada: disponible."""
+MEETINGS_FOLDER = "Copiloto de reuniones"
+"""Carpeta de las reuniones dentro de Documentos (ADR 0007)."""
+
+
+class RegistryCatalog:
+    """Puerto `EngineCatalog` con los registros de este módulo. Los falsos van al final."""
+
+    def __init__(
+        self,
+        detectors: Mapping[str, Callable[[], VoiceActivityDetector]] = DETECTORS,
+        recognizers: Mapping[str, Callable[[], SpeechRecognizer]] = RECOGNIZERS,
+        generators: Mapping[str, Callable[[], TextGenerator]] = GENERATORS,
+        availability: Mapping[str, Callable[[], Notice | None]] = AVAILABILITY,
+    ) -> None:
+        self._names: dict[EngineKind, list[str]] = {
+            EngineKind.DETECTOR: list(detectors),
+            EngineKind.RECOGNIZER: list(recognizers),
+            EngineKind.GENERATOR: list(generators),
+        }
+        self._detectors = detectors
+        self._recognizers = recognizers
+        self._availability = availability
+
+    def engines(self, kind: EngineKind) -> list[EngineOption]:
+        names = sorted(self._names[kind], key=lambda name: name == "fake")
+        return [self._option(name) for name in names]
+
+    def detector(self, name: str) -> VoiceActivityDetector:
+        return self._build(self._detectors, EngineKind.DETECTOR, name)
+
+    def recognizer(self, name: str) -> SpeechRecognizer:
+        return self._build(self._recognizers, EngineKind.RECOGNIZER, name)
+
+    def _option(self, name: str) -> EngineOption:
+        check = self._availability.get(name)
+        reason = check() if check else None
+        label = ENGINE_LABELS.get(name, name)
+        return EngineOption(name, label, available=reason is None, reason=reason)
+
+    def _build[T](self, registry: Mapping[str, Callable[[], T]], kind: EngineKind, name: str) -> T:
+        if name not in registry:
+            msg = f"No hay ningún motor «{name}» de tipo {kind.value}."
+            raise EngineUnavailableError(
+                msg, Notice(NoticeCode.ENGINE_MISSING, {"engine": kind.value, "name": name})
+            )
+        return registry[name]()
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,3 +148,11 @@ def build_audio_devices(choice: EngineChoice | None = None) -> AudioDevices:
 def build_text_generator(choice: EngineChoice | None = None) -> TextGenerator:
     choice = choice or EngineChoice()
     return pick(GENERATORS, "modelo de texto", choice.llm)()
+
+
+def build_session_setup(
+    choice: EngineChoice | None = None, folder: Path | None = None
+) -> SessionSetup:
+    """El caso de uso que prepara las reuniones, con el audio de `choice` y todos los motores."""
+    default_folder = folder or documents_folder() / MEETINGS_FOLDER
+    return SessionSetup(build_audio_devices(choice), RegistryCatalog(), default_folder)

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import bisect
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from enum import StrEnum
+from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
@@ -110,15 +113,27 @@ class Utterance:
 
 @dataclass(slots=True)
 class Transcript:
-    """Frases de la reunión, siempre ordenadas por su inicio."""
+    """Frases de la reunión, siempre ordenadas por su inicio.
+
+    `started_at`: fecha y hora, con zona horaria, en que empezó la reunión. La hora de reloj de una
+    frase es `started_at` más su inicio (`wall_clock`).
+    """
 
     _utterances: list[Utterance] = field(default_factory=list[Utterance])
+    started_at: datetime | None = None
 
     def add(self, utterance: Utterance) -> None:
         bisect.insort_right(self._utterances, utterance, key=lambda u: u.start)
 
     def copy(self) -> Transcript:
-        return Transcript(list(self._utterances))
+        return Transcript(list(self._utterances), self.started_at)
+
+    def wall_clock(self, utterance: Utterance) -> datetime:
+        """Hora de reloj en que empieza la frase. Pide `started_at`."""
+        if self.started_at is None:
+            msg = "La transcripción no tiene hora de inicio."
+            raise ValueError(msg)
+        return self.started_at + timedelta(seconds=utterance.start)
 
     @property
     def utterances(self) -> tuple[Utterance, ...]:
@@ -164,3 +179,133 @@ class ChatMessage:
 
     role: Role
     content: str
+
+
+class NoticeCode(StrEnum):
+    """Avisos y errores que llegan a la interfaz. La interfaz pone el texto en su idioma (ADR 0008).
+
+    Los parámetros de cada código van en `Notice.params`, siempre sin datos de la reunión.
+    """
+
+    SOURCE_SILENT = "source_silent"
+    """Una fuente solo entrega ceros. Parámetros: `speaker` (un `Speaker`)."""
+    COMPONENT_FAILED = "component_failed"
+    """Falló una pieza y la sesión sigue. Parámetros: `component` (un `Component`) y `error`."""
+    DEVICE_MISSING = "device_missing"
+    """El dispositivo no está. Parámetros: `kind` (un `DeviceKind`) y `name` (vacío: ninguno)."""
+    DEVICE_FAILED = "device_failed"
+    """El dispositivo está pero no se abre. Parámetros: `kind`, `name` y `error`."""
+    AUDIO_UNAVAILABLE = "audio_unavailable"
+    """El sistema no ofrece la captura (por ejemplo, sin WASAPI). Sin parámetros."""
+    ENGINE_MISSING = "engine_missing"
+    """No hay ningún motor con ese nombre. Parámetros: `engine` (un `EngineKind`) y `name`."""
+    MODEL_MISSING = "model_missing"
+    """Falta el modelo del motor. Parámetros: `name` y `command` (la orden que lo descarga)."""
+
+
+class Component(StrEnum):
+    """Pieza de la sesión que puede fallar sin pararla."""
+
+    AUDIO_SOURCE = "audio_source"
+    DETECTOR = "detector"
+    RECOGNIZER = "recognizer"
+
+
+@dataclass(frozen=True, slots=True)
+class Notice:
+    """Un aviso con su código y sus parámetros, para que la interfaz lo diga en su idioma."""
+
+    code: NoticeCode
+    params: Mapping[str, str] = field(default_factory=dict[str, str])
+
+
+def missing(device: AudioDevice) -> Notice:
+    """Aviso de que el dispositivo no está."""
+    return Notice(NoticeCode.DEVICE_MISSING, {"kind": device.kind.value, "name": device.name})
+
+
+class EngineKind(StrEnum):
+    """Tipo de motor que se elige en la configuración."""
+
+    DETECTOR = "detector"
+    RECOGNIZER = "recognizer"
+    GENERATOR = "generator"
+
+
+@dataclass(frozen=True, slots=True)
+class EngineOption:
+    """Un motor registrado, para el selector: su nombre, si se puede usar aquí y, si no, por qué."""
+
+    name: str
+    label: str
+    available: bool = True
+    reason: Notice | None = None
+
+
+class ThemeChoice(StrEnum):
+    """Tema del panel: el de Windows o uno forzado."""
+
+    SYSTEM = "system"
+    DARK = "dark"
+    LIGHT = "light"
+
+
+SYSTEM_LANGUAGE = "system"
+"""Idioma «Como el sistema» en `Settings.language`. Cualquier otro valor es un código (`es`)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    """La configuración mínima del panel: ocho campos, solo preferencias (ADR 0007).
+
+    Los dispositivos van por nombre (el índice cambia al enchufar). Un nombre vacío es «ninguno».
+    """
+
+    microphone: str
+    output: str
+    detector: str
+    recognizer: str
+    folder: Path
+    theme: ThemeChoice = ThemeChoice.SYSTEM
+    language: str = SYSTEM_LANGUAGE
+    always_on_top: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class Meeting:
+    """Una reunión guardada o por guardar: solo texto y sus datos, nunca audio (ADR 0007).
+
+    `label_me` y `label_others` son las etiquetas de los hablantes en el idioma con que se guardó.
+    `path` es el fichero donde está guardada; `None` si todavía no se ha guardado.
+    """
+
+    title: str
+    started_at: datetime
+    duration_s: int
+    microphone: str
+    output: str
+    detector: str
+    recognizer: str
+    utterances: tuple[Utterance, ...]
+    language: str
+    label_me: str
+    label_others: str
+    path: Path | None = None
+
+    def wall_clock(self, utterance: Utterance) -> datetime:
+        return self.started_at + timedelta(seconds=utterance.start)
+
+
+@dataclass(frozen=True, slots=True)
+class MeetingSummary:
+    """Lo que la lista de reuniones necesita de un fichero. Sin `title` si no se pudo leer."""
+
+    path: Path
+    title: str | None = None
+    started_at: datetime | None = None
+    duration_s: int = 0
+    phrases: int = 0
+
+    @property
+    def readable(self) -> bool:
+        return self.title is not None and self.started_at is not None

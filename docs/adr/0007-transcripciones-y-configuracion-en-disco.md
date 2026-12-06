@@ -1,6 +1,6 @@
 # 0007. Transcripciones y configuración en disco
 
-- Estado: propuesta (pendiente de la aprobación de Alejandro, antes de programar)
+- Estado: aceptada (aprobada por Alejandro el 6-dic-2026)
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas
 - Desarrolla: ADR 0001 (todo local), ADR 0003 (PySide6) y las decisiones 36 y 51 de `docs/decisiones.md`

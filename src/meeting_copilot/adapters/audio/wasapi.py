@@ -27,7 +27,10 @@ from meeting_copilot.core.model import (
     AudioDevice,
     AudioFrame,
     DeviceKind,
+    Notice,
+    NoticeCode,
     Speaker,
+    missing,
     speaker_for,
 )
 from meeting_copilot.core.ports import Clock, FrameCallback
@@ -95,7 +98,7 @@ def _scan(pa: PyAudioLike, backend: Backend) -> list[tuple[AudioDevice, dict[str
         api = pa.get_host_api_info_by_type(backend.wasapi)
     except OSError as exc:
         msg = "Windows no ofrece WASAPI en este equipo: no se puede capturar audio."
-        raise AudioDeviceError(msg) from exc
+        raise AudioDeviceError(msg, Notice(NoticeCode.AUDIO_UNAVAILABLE)) from exc
     try:
         default_loopback = str(pa.get_default_wasapi_loopback()["name"])
     except (OSError, LookupError):
@@ -123,7 +126,7 @@ def _find(pa: PyAudioLike, backend: Backend, device: AudioDevice) -> dict[str, A
         if (candidate.kind, candidate.name) == (device.kind, device.name):
             return info
     msg = f"No encuentro {device.kind.with_article} «{device.name}»: ¿se ha desconectado?"
-    raise AudioDeviceError(msg)
+    raise AudioDeviceError(msg, missing(device))
 
 
 class WasapiDevices:
@@ -206,7 +209,8 @@ class WasapiSource:
             self._release_quietly()
             kind = type(exc).__name__
             msg = f"No se pudo abrir {self.device.kind.with_article} «{self.device.name}» ({kind})."
-            raise AudioDeviceError(msg) from exc
+            params = {"kind": self.device.kind.value, "name": self.device.name, "error": kind}
+            raise AudioDeviceError(msg, Notice(NoticeCode.DEVICE_FAILED, params)) from exc
 
     def stop(self) -> None:
         """Para y cierra el flujo y libera la librería, aunque alguno de los pasos falle.
