@@ -156,3 +156,23 @@ def build_session_setup(
     """El caso de uso que prepara las reuniones, con el audio de `choice` y todos los motores."""
     default_folder = folder or documents_folder() / MEETINGS_FOLDER
     return SessionSetup(build_audio_devices(choice), RegistryCatalog(), default_folder)
+
+
+@dataclass(frozen=True, slots=True)
+class PanelChoice:
+    """Qué adaptadores usa el panel. `just panel` usa los reales; `--falso`, todo en memoria."""
+
+    audio: str = "wasapi"
+    settings: str = "toml"
+    archive: str = "markdown"
+
+
+def run_panel(choice: PanelChoice | None = None, argv: Sequence[str] | None = None) -> int:
+    """Construye todo y abre el panel."""
+    from meeting_copilot.ui.panel import run  # noqa: PLC0415 - PySide6 solo si se abre el panel
+
+    choice = choice or PanelChoice()
+    setup = build_session_setup(EngineChoice(audio=choice.audio))
+    store = pick(SETTINGS_STORES, "almacén de configuración", choice.settings)()
+    archive = pick(ARCHIVES, "archivo de reuniones", choice.archive)()
+    return run(setup, store, archive, argv)

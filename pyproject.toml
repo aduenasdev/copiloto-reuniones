@@ -8,6 +8,7 @@ authors = [{ name = "Alejandro Dueñas" }]
 dependencies = [
     "numpy>=2.2,<3",
     "pyaudiowpatch>=0.2.12,<0.3 ; sys_platform == 'win32'",
+    "pyside6-essentials>=6.8",
 ]
 
 [build-system]
@@ -25,6 +26,7 @@ dev = [
     "pyright[nodejs]",
     "pytest",
     "pytest-cov",
+    "pytest-qt>=4.5.0",
     "pytest-socket",
     "ruff",
 ]
