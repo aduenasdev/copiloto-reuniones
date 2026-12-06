@@ -1,0 +1,13 @@
+# Umbrales del banco de audio por combinación de detector y motor de voz. `just check` los hace cumplir.
+#
+# El banco arranca sin umbrales: el primero lo añade el cambio `transcripcion` después de medir Parakeet,
+# y `deteccion-de-voz` el de Silero. Un umbral se fija con la medición en la mano (`just banco --vad … --asr …`)
+# y con margen, nunca para que algo pase. Ejemplo:
+#
+# [[combinacion]]
+# vad = "silero"
+# asr = "parakeet-v3"
+# wer_limpio_max = 0.10   # error por palabra en voz limpia, entre 0 y 1
+# wer_dificil_max = 0.30  # ruido, solapes y voz baja
+# inventadas_max = 0      # palabras transcritas en las grabaciones sin voz
+# p95_max_s = 2.0         # latencia p95 de cada trozo, en segundos
