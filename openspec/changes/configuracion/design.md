@@ -114,7 +114,7 @@
 - Al elegir una reunión, abajo sale su texto, solo para leer.
 - Borrar pide confirmación y borra el fichero.
 
-### 4. Tema claro y oscuro con la paleta de alejandroduenasreal.me
+### 4. Tema claro y oscuro: grises de Windows 11 con el acento menta
 
 - **Por defecto sigue al tema de Windows:**
   - Qt da el esquema con `QStyleHints.colorScheme()` y avisa del cambio con `colorSchemeChanged`, por ejemplo al
@@ -122,23 +122,25 @@
   - el panel cambia en ese momento, sin reiniciarse.
 - **«Oscuro» o «Claro» en Configuración** lo fuerzan. Volver a «Como Windows» quita la elección
   (`unsetColorScheme()`).
-- **Paleta**, la del sitio: noche para oscuro y día para claro, con el acento verde menta. La aplica un solo módulo,
-  `ui/theme.py`, que monta la paleta de Qt y una hoja de estilos corta. Los widgets no tienen colores propios.
+- **Paleta:** los grises neutros de Windows 11, como los de Recortes, para que el panel no desentone junto a las
+  demás ventanas. Se queda el acento verde menta del sitio; Yo va en verde y Otros en azul, para distinguirlos de un
+  vistazo. La aplica un solo módulo, `ui/theme.py`, que monta la paleta de Qt y una hoja de estilos corta. Los
+  widgets no tienen colores propios.
 
-  | Papel | Oscuro («noche») | Claro («día») |
+  | Papel | Oscuro | Claro |
   |---|---|---|
-  | Fondo | `#1b1d1c` | `#fdfdfd` |
-  | Fondo 2 (barras) | `#212322` | `#f4f5f4` |
-  | Tarjeta | `#202221` | `#ffffff` |
-  | Borde | `#343736` | `#dcdddc` |
-  | Texto | `#edefee` | `#030303` |
-  | Texto 2 | `#bcbdbc` | `#464646` |
-  | Texto 3 (horas, apagado) | `#989a99` | `#696969` |
-  | Acento (botón principal, selección, medidor de Yo) | `#3fcf8e` | `#3fcf8e`, y `#0e7e4e` para texto |
-  | Yo | `#3fcf8e` | `#0e7e4e` |
-  | Otros | `#edefee` | `#030303` |
-  | Escuchando y error (no está en el sitio) | `#ff6b6b` | `#c62828` |
-  | Aviso (no está en el sitio) | `#e8c547` | `#7a5d00` |
+  | Fondo | `#202020` | `#f3f3f3` |
+  | Fondo 2 (barras) | `#2b2b2b` | `#ebebeb` |
+  | Tarjeta | `#272727` | `#fbfbfb` |
+  | Borde | `#3d3d3d` | `#dadada` |
+  | Texto | `#ffffff` | `#1b1b1b` |
+  | Texto 2 | `#d1d1d1` | `#4a4a4a` |
+  | Texto 3 (horas, apagado) | `#a0a0a0` | `#616161` |
+  | Acento (botón principal, selección, medidor de Yo) | `#3fcf8e` | `#3fcf8e`, y `#0b7a4a` para texto |
+  | Yo | `#4fd99a` | `#0b7a4a` |
+  | Otros (texto y medidor) | `#7cc4fa` | `#0f5fb0` |
+  | Escuchando y error | `#ff7b7b` | `#c42b1c` |
+  | Aviso | `#f2cd5c` | `#7a5d00` |
 
   Yo y Otros se distinguen por color y también por la etiqueta, así que se leen sin color. Los contrastes de texto
   cumplen WCAG AA, comprobados en una prueba.

@@ -125,8 +125,8 @@ el color del tema, para empezar, parar, guardar, configuración, reuniones, carp
 
 ### Requirement: Tema claro y oscuro
 El panel SHALL seguir por defecto el tema claro u oscuro de Windows y SHALL cambiar en cuanto Windows cambia, sin
-reiniciarse. La configuración SHALL poder forzar Oscuro o Claro. Los colores SHALL ser los de la paleta de
-alejandroduenasreal.me (noche y día, acento menta), aplicados desde un solo módulo de tema.
+reiniciarse. La configuración SHALL poder forzar Oscuro o Claro. Los colores SHALL ser grises neutros como los de Windows 11
+(los de Recortes), con el acento menta, Yo en verde y Otros en azul, aplicados desde un solo módulo de tema.
 
 #### Scenario: Windows cambia de tema
 - **WHEN** el tema es «Como Windows» y Windows pasa de claro a oscuro
