@@ -1,0 +1,131 @@
+# banco-de-audio Specification
+
+## Purpose
+
+Grabaciones de referencia con voz sintética, métricas (WER, palabras inventadas, latencia y tiempo real) y
+umbrales por combinación de motores, para que «funciona» se mida igual para todos los motores y `just check`
+falle si uno empeora.
+
+## Requirements
+
+### Requirement: Grabaciones con referencia
+El banco SHALL guardar en `tests/audio/` grabaciones WAV de 16 kHz, mono y 16 bits, todas listadas en
+`tests/audio/banco.toml` con su identificador, su tipo (`limpio`, `dificil` o `sin-voz`), sus voces, su texto de
+referencia y el hash SHA-256 del fichero. Las de tipo `sin-voz` SHALL tener la referencia vacía y las demás, no.
+
+#### Scenario: Banco íntegro
+- **WHEN** se ejecuta `just check` con el banco tal como está en el repositorio
+- **THEN** cada fichero del manifiesto existe, tiene el formato pedido y su hash coincide, y no hay ningún WAV en
+  `tests/audio/` fuera del manifiesto
+
+#### Scenario: Grabación cambiada
+- **WHEN** un WAV del banco cambia sin regenerar el manifiesto (por ejemplo, `limpio-sabina.wav`)
+- **THEN** `just check` falla y nombra la grabación cuyo hash no coincide
+
+### Requirement: Casos que cubre el banco
+El banco SHALL incluir, como mínimo:
+- voz limpia de dos voces distintas;
+- dos turnos separados por una pausa de más de 1 s;
+- un discurso continuo de más de 15 s;
+- silencio;
+- solo ruido;
+- voz con ruido;
+- dos voces que se pisan;
+- voz baja.
+
+#### Scenario: Falta un caso
+- **WHEN** se quita del manifiesto la grabación `largo`, o se acorta a menos de 15 s
+- **THEN** `just check` falla y dice qué caso falta
+
+### Requirement: Banco reproducible
+El banco SHALL poder regenerarse con una sola orden (`just banco-generar`) a partir de las voces de Windows y de una
+mezcla con semilla fija, y la orden SHALL reescribir el manifiesto con los hashes nuevos. Las grabaciones SHALL ser
+solo voz sintética con textos inventados: el banco SHALL NOT contener audio de reuniones ni de personas reales.
+
+#### Scenario: Regenerar
+- **WHEN** se ejecuta `just banco-generar` en un Windows con las voces Sabina y Raúl
+- **THEN** se reescriben los WAV y `banco.toml`, y `just check` sigue en verde
+
+#### Scenario: Falta una voz
+- **WHEN** se ejecuta `just banco-generar` en un equipo sin la voz Raúl
+- **THEN** la orden falla antes de escribir nada y dice qué voz falta
+
+### Requirement: Métricas
+Para cada combinación de motores, el banco SHALL calcular:
+- el error por palabra (WER, con jiwer) sobre el texto normalizado (minúsculas, sin puntuación y con los espacios
+  unificados), juntando todas las grabaciones de cada tipo (`limpio` y `dificil`);
+- las palabras inventadas: palabras transcritas en las grabaciones `sin-voz`;
+- la latencia de cada trozo transcrito, en p50 y p95;
+- el factor de tiempo real: tiempo de transcripción dividido por la duración del audio.
+
+#### Scenario: Puntuación y mayúsculas no cuentan
+- **WHEN** la referencia es «Buenos días a todos.» y el motor devuelve «buenos días, a todos»
+- **THEN** el WER de esa grabación es 0
+
+#### Scenario: Silencio con texto inventado
+- **WHEN** el motor devuelve «Gracias.» en `silencio.wav`
+- **THEN** las palabras inventadas suben en 1 y el WER de voz limpia no cambia
+
+### Requirement: Errores de los motores
+El banco SHALL contar los errores del detector o del motor que avisa la sesión. Cualquier error SHALL hacer fallar
+`just banco` y la comprobación de umbrales.
+
+#### Scenario: Motor que falla
+- **WHEN** el motor lanza una excepción con cada trozo (grabaciones sintéticas generadas en la prueba)
+- **THEN** los errores se cuentan, `just banco` termina con un código distinto de 0 y la comprobación de umbrales
+  falla, aunque no haya ninguna palabra inventada
+
+### Requirement: Ejecución por motores
+`just banco` SHALL pasar cada grabación por la sesión en vivo con el adaptador de WAV y con el detector y el motor de
+voz elegidos por nombre en `bootstrap`, y SHALL mostrar las métricas de cada grabación y las totales. El motor de voz
+SHALL cargarse una sola vez por ejecución.
+
+#### Scenario: Motores falsos
+- **WHEN** se ejecuta `just banco --vad fake --asr fake`
+- **THEN** sale una tabla con todas las grabaciones del manifiesto y las métricas totales, y la orden termina con
+  código 0
+
+#### Scenario: Motor desconocido
+- **WHEN** se ejecuta `just banco --asr no-existe`
+- **THEN** la orden falla con el error de `bootstrap`, que da los nombres disponibles
+
+### Requirement: Umbrales en la comprobación
+`tests/audio/umbrales.toml` SHALL fijar, por combinación de detector y motor de voz, el WER máximo de voz limpia y de
+voz difícil, el máximo de palabras inventadas y la latencia p95 máxima. `just check` SHALL ejecutar el banco para cada
+combinación con umbrales y SHALL fallar si se pasa alguno. Si un motor registrado no puede cargarse
+(`EngineUnavailableError`), su combinación SHALL saltarse con el motivo. Un nombre que no está en el registro SHALL
+hacer fallar la comprobación.
+
+#### Scenario: Umbral superado
+- **WHEN** una combinación da un WER de voz limpia de 0,22 con un máximo de 0,15
+- **THEN** `just check` falla con un mensaje que nombra la combinación, la métrica, el valor y el umbral
+
+#### Scenario: Modelo sin descargar
+- **WHEN** la fábrica del motor de una combinación con umbrales lanza `EngineUnavailableError`
+- **THEN** esa combinación se salta con el motivo y las demás se comprueban
+
+#### Scenario: Nombre mal escrito
+- **WHEN** `umbrales.toml` nombra un motor que no está en el registro de `bootstrap`
+- **THEN** `just check` falla
+
+#### Scenario: Fichero de umbrales mal escrito
+- **WHEN** `umbrales.toml` usa una tabla con otro nombre (por ejemplo, `[[combinaciones]]`) o le falta un campo
+- **THEN** `just check` falla en lugar de quedarse sin umbrales que comprobar
+
+#### Scenario: Métrica sin medir
+- **WHEN** una combinación no transcribe ningún trozo o el banco no tiene grabaciones de un tipo
+- **THEN** la comprobación falla y dice qué métrica quedó sin medir
+
+### Requirement: Fuente de audio desde un WAV
+El adaptador `adapters/audio/wav_file.py` SHALL cumplir el puerto `AudioSource` leyendo un WAV de 16 kHz, mono y 16
+bits, entregado en trozos de 100 ms con la hora del reloj de la sesión. Con otro formato SHALL fallar al crearse,
+diciendo qué formato tiene y cuál espera.
+
+#### Scenario: WAV del banco
+- **WHEN** se crea la fuente con `limpio-sabina.wav` y se arranca
+- **THEN** entrega trozos float32 en una dimensión, de 100 ms salvo el último, con horas seguidas desde la del reloj, y
+  la suma de sus muestras es la del fichero
+
+#### Scenario: Formato equivocado
+- **WHEN** se crea la fuente con un WAV de 48 kHz estéreo
+- **THEN** falla con un error que dice «48000 Hz, 2 canales» y que espera 16000 Hz y mono
