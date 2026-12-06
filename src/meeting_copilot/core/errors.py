@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 
+class AudioDeviceError(RuntimeError):
+    """Un dispositivo de audio no está o no se puede abrir. El mensaje, en español, lo nombra."""
+
+
 class EngineUnavailableError(RuntimeError):
     """Un motor registrado no puede cargarse aquí (por ejemplo, su modelo no está descargado).
 

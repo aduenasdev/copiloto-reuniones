@@ -10,12 +10,15 @@ from tests.synth import silence, tone
 
 from meeting_copilot.core.model import (
     SAMPLE_RATE,
+    AudioDevice,
     AudioFrame,
     AudioLevel,
+    DeviceKind,
     Speaker,
     SpeechSegment,
     Transcript,
     Utterance,
+    speaker_for,
 )
 
 
@@ -68,3 +71,14 @@ def test_model_nivel() -> None:
     assert level.rms == pytest.approx(0.3 / np.sqrt(2), rel=1e-3)
     loud = np.full(100, 2.0, dtype=np.float32)
     assert AudioLevel.of(AudioFrame(Speaker.YO, loud, 0.0)).rms == 1.0
+
+
+def test_model_tipo_de_dispositivo_y_hablante() -> None:
+    assert speaker_for(DeviceKind.MICROFONO) is Speaker.YO
+    assert speaker_for(DeviceKind.SALIDA) is Speaker.OTROS
+    assert DeviceKind.SALIDA.with_article == "la salida"
+    assert DeviceKind.MICROFONO.with_article == "el micrófono"
+    assert DeviceKind.SALIDA.default_label == "predeterminada"
+    assert AudioDevice("Altavoces", DeviceKind.SALIDA) == AudioDevice(
+        "Altavoces", DeviceKind.SALIDA
+    )
