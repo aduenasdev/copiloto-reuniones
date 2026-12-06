@@ -9,7 +9,14 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from meeting_copilot.core.model import AudioFrame, AudioLevel, SpeechSegment, Transcript, Utterance
+from meeting_copilot.core.model import (
+    SAMPLE_RATE,
+    AudioFrame,
+    AudioLevel,
+    SpeechSegment,
+    Transcript,
+    Utterance,
+)
 from meeting_copilot.core.ports import (
     AudioSource,
     Clock,
@@ -20,11 +27,35 @@ from meeting_copilot.core.ports import (
 
 logger = logging.getLogger(__name__)
 
+SILENCE_WARNING_S = 3.0
+"""Segundos seguidos de silencio absoluto (todo ceros) antes de avisar de una fuente silenciada."""
+
 
 @dataclass(frozen=True, slots=True)
 class _Frame:
     source: int
     frame: AudioFrame
+
+
+class _SilenceWatch:
+    """Cuenta, para una fuente, las muestras seguidas de trozos todo a cero."""
+
+    def __init__(self) -> None:
+        self.samples = 0  # en muestras, no en segundos: sumar 0,1 treinta veces no da 3,0
+        self.warned = False
+
+    def feed(self, frame: AudioFrame) -> bool:
+        """Si con este trozo toca avisar (una vez por tramo de silencio)."""
+        if len(frame.samples) == 0:
+            return False
+        if frame.samples.any():
+            self.samples, self.warned = 0, False
+            return False
+        self.samples += len(frame.samples)
+        if self.samples >= SILENCE_WARNING_S * SAMPLE_RATE and not self.warned:
+            self.warned = True
+            return True
+        return False
 
 
 class _Stop:
@@ -118,12 +149,15 @@ class LiveSession:
         return on_frame
 
     def _work(self, vads: list[VoiceActivityDetector]) -> None:
+        watches = [_SilenceWatch() for _ in vads]
         while True:
             item = self._queue.get()
             if isinstance(item, _Stop):
                 for vad in vads:
                     self._detect(vad.flush)
                 return
+            if watches[item.source].feed(item.frame):
+                self._warn_silence(item.frame)
             vad = vads[item.source]
             self._detect(lambda vad=vad, frame=item.frame: vad.feed(frame))
 
@@ -148,6 +182,15 @@ class LiveSession:
         with self._lock:
             self._transcript.add(utterance)
         self._notify(self._listener.on_utterance, utterance)
+
+    def _warn_silence(self, frame: AudioFrame) -> None:
+        who = frame.speaker.value.capitalize()
+        logger.info("La fuente %s solo entrega silencio absoluto", who)
+        message = (
+            f"La fuente {who} solo entrega silencio absoluto: ¿está silenciada la salida o el "
+            "micrófono, o es otro dispositivo?"
+        )
+        self._notify(self._listener.on_warning, message)
 
     def _report(self, component: str, exc: Exception) -> None:
         # Solo el tipo: el mensaje de una excepción podría llevar texto de la reunión.

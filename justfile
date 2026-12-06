@@ -51,6 +51,10 @@ banco *args:
 banco-generar:
     uv run --frozen python -m scripts.banco.generar
 
+# Captura: lista micrófonos y salidas; con `--segundos N` mide los niveles en vivo (no guarda audio)
+captura *args:
+    uv run --frozen python -m scripts.captura {{ args }}
+
 # Modelos locales: `just modelos` (estado), `just modelos descargar <modelo>|todos` (necesita red, ADR 0006)
 # y `just modelos verificar`
 modelos *args:
