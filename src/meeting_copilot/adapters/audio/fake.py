@@ -12,6 +12,7 @@ from meeting_copilot.core.model import (
     DeviceKind,
     Samples,
     Speaker,
+    missing,
     speaker_for,
 )
 from meeting_copilot.core.ports import Clock, FrameCallback
@@ -52,7 +53,7 @@ class FakeAudioDevices:
     def open(self, device: AudioDevice) -> FakeAudioSource:
         if device not in self._devices:
             msg = f"No encuentro {device.kind.with_article} «{device.name}»: ¿se ha desconectado?"
-            raise AudioDeviceError(msg)
+            raise AudioDeviceError(msg, missing(device))
         return FakeAudioSource(speaker_for(device.kind), self._devices[device])
 
 

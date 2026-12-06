@@ -1,8 +1,12 @@
-"""Contrato de las fuentes de audio y del guardado. Cada adaptador nuevo se añade a su lista."""
+"""Contrato de las fuentes de audio, de los dispositivos, de la configuración y del archivo.
+
+Cada adaptador nuevo se añade a su lista.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -13,14 +17,19 @@ from tests.test_wasapi import World
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.audio.wav_file import WavFileSource
-from meeting_copilot.adapters.storage.fake import InMemoryTranscriptSink
-from meeting_copilot.core.errors import AudioDeviceError
+from meeting_copilot.adapters.settings.fake import InMemorySettings
+from meeting_copilot.adapters.settings.toml_file import TomlSettings
+from meeting_copilot.adapters.storage.fake import InMemoryArchive
+from meeting_copilot.adapters.storage.markdown_archive import MarkdownArchive
+from meeting_copilot.core.errors import AudioDeviceError, MeetingFormatError
 from meeting_copilot.core.model import (
     AudioDevice,
     AudioFrame,
     DeviceKind,
+    Meeting,
+    Settings,
     Speaker,
-    Transcript,
+    ThemeChoice,
     Utterance,
     speaker_for,
 )
@@ -29,7 +38,8 @@ from meeting_copilot.core.ports import (
     AudioSource,
     Clock,
     FrameCallback,
-    TranscriptSink,
+    MeetingArchive,
+    SettingsStore,
 )
 
 AUDIO = Path(__file__).parents[1] / "audio"
@@ -63,9 +73,34 @@ DEVICES: dict[str, Callable[[], AudioDevices]] = {
     "fake": FakeAudioDevices,
     "wasapi-falso": lambda: WasapiDevices(World().backend()),
 }
-SINKS: dict[str, Callable[[], TranscriptSink]] = {
-    "memoria": InMemoryTranscriptSink,
+STORES: dict[str, Callable[[Path], SettingsStore]] = {
+    "toml": lambda folder: TomlSettings(folder / "config.toml"),
+    "memoria": lambda _: InMemorySettings(),
 }
+ARCHIVES: dict[str, Callable[[], MeetingArchive]] = {
+    "markdown": MarkdownArchive,
+    "memoria": InMemoryArchive,
+}
+START = datetime(2026, 12, 6, 10, 30, tzinfo=timezone(timedelta(hours=1)))
+
+
+def meeting(title: str = "Revisión", start: datetime = START) -> Meeting:
+    return Meeting(
+        title=title,
+        started_at=start,
+        duration_s=60,
+        microphone="Micrófono",
+        output="Altavoces",
+        detector="fake",
+        recognizer="fake",
+        utterances=(
+            Utterance(Speaker.OTROS, "Buenos días.", 12.0, 13.5),
+            Utterance(Speaker.YO, "Empezamos.", 18.0, 19.0),
+        ),
+        language="es",
+        label_me="Yo",
+        label_others="Otros",
+    )
 
 
 @pytest.mark.parametrize("factory", SOURCES.values(), ids=SOURCES.keys())
@@ -84,15 +119,37 @@ def test_contracts_fuente_entrega_trozos_validos(factory: Callable[[], AudioSour
     assert len(received) == after_stop
 
 
-@pytest.mark.parametrize("factory", SINKS.values(), ids=SINKS.keys())
-def test_contracts_guardar_no_cambia_la_transcripcion(
-    factory: Callable[[], TranscriptSink], tmp_path: Path
+@pytest.mark.parametrize("factory", STORES.values(), ids=STORES.keys())
+def test_contracts_configuracion_ida_y_vuelta(
+    factory: Callable[[Path], SettingsStore], tmp_path: Path
 ) -> None:
-    transcript = Transcript()
-    transcript.add(Utterance(Speaker.YO, "hola", 0.0, 1.0))
-    before = transcript.utterances
-    factory().save(transcript, tmp_path / "reunion.md")
-    assert transcript.utterances == before
+    store = factory(tmp_path)
+    assert store.load() is None
+    settings = Settings("Mic «1»", "Altavoces", "fake", "fake", tmp_path, ThemeChoice.DARK, "es")
+    store.save(settings)
+    assert store.load() == settings
+
+
+@pytest.mark.parametrize("factory", ARCHIVES.values(), ids=ARCHIVES.keys())
+def test_contracts_archivo(factory: Callable[[], MeetingArchive], tmp_path: Path) -> None:
+    archive = factory()
+    old = archive.save(meeting("Antigua", START - timedelta(days=1)), tmp_path)
+    path = archive.save(meeting(), tmp_path)
+    loaded = archive.load(path)
+    assert loaded.path == path
+    assert [(u.speaker, u.text, u.start) for u in loaded.utterances] == [
+        (Speaker.OTROS, "Buenos días.", 12.0),
+        (Speaker.YO, "Empezamos.", 18.0),
+    ]
+    assert archive.save(loaded, tmp_path) == path  # sobrescribe
+    summaries = archive.summaries(tmp_path)
+    assert [s.path for s in summaries] == [path, old]
+    assert summaries[0].title == "Revisión"
+    assert summaries[0].phrases == 2
+    archive.delete(old)
+    assert [s.path for s in archive.summaries(tmp_path)] == [path]
+    with pytest.raises((FileNotFoundError, MeetingFormatError)):
+        archive.load(old)
 
 
 @pytest.mark.parametrize("factory", DEVICES.values(), ids=DEVICES.keys())

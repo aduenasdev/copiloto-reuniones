@@ -212,22 +212,27 @@
 - `SettingsStore.load() -> Settings | None` y `save(settings)`.
 - `MeetingArchive`:
   - `save(meeting, folder) -> Path`, que sobrescribe si `meeting.path` ya existe;
-  - `list(folder) -> list[MeetingSummary]`, `load(path) -> Meeting` y `delete(path)`.
+  - `summaries(folder) -> list[MeetingSummary]`, `load(path) -> Meeting` y `delete(path)`.
 
   Sustituye a `TranscriptSink`, que no tenía todavía ningún uso real.
-- La interfaz recibe de `bootstrap.py` un `SessionSetup` y una fábrica `SessionFactory = Callable[[Settings,
-  SessionListener], LiveSession]`. Nunca ve un adaptador.
+- `EngineCatalog` también construye cada motor (`detector(name)`, `recognizer(name)`), así que `SessionSetup` monta
+  la sesión sin que la interfaz vea un adaptador. La interfaz recibe de `bootstrap.py` un `SessionSetup`, un
+  `SettingsStore` y un `MeetingArchive`.
 
 ### 2. `SessionSetup` en `app`
 
 - `options()` da los dispositivos y los motores de cada tipo.
 - `defaults()` da la configuración por defecto, según la tabla.
-- `resolve(settings)` comprueba la configuración antes de empezar. Si un dispositivo no está o un motor no está
-  disponible, devuelve una lista de problemas en español, para que la vista en vivo los enseñe sin arrancar a medias.
+- `problems(settings)` comprueba la configuración antes de empezar. Si un dispositivo no está o un motor no está
+  disponible, devuelve los problemas como `Notice`, para que la vista en vivo los enseñe en su idioma sin arrancar a
+  medias.
+- `build(settings, listener)` da la `LiveSession` sin empezar, o `SetupError` con los problemas. Nunca abre otro
+  dispositivo en lugar del guardado.
 
 ### 3. Hora de pared y voz en proceso en la sesión
 
-- `LiveSession` guarda `started_at` (un `datetime` con zona horaria) al empezar, y la transcripción lo lleva. La hora
+- `LiveSession.start(started_at=None)` guarda la hora de inicio (un `datetime` con zona horaria; por defecto, la
+  de ahora), y la transcripción la lleva. La hora
   de cada frase es `started_at + utterance.start`.
 - `on_pending(speaker, start, duration)` se llama en el hilo de trabajo justo antes de `transcribe`. La interfaz casa
   la fila pendiente con la frase por hablante e inicio.

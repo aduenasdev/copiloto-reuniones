@@ -12,9 +12,14 @@ from meeting_copilot.core.model import (
     AudioLevel,
     ChatMessage,
     EngineInfo,
+    EngineKind,
+    EngineOption,
+    Meeting,
+    MeetingSummary,
+    Notice,
+    Settings,
     Speaker,
     SpeechSegment,
-    Transcript,
     Utterance,
 )
 
@@ -95,10 +100,48 @@ class TextGenerator(Protocol):
         ...
 
 
-class TranscriptSink(Protocol):
-    """Dónde se guarda la transcripción. Solo se llama cuando el usuario pulsa Guardar."""
+class EngineCatalog(Protocol):
+    """Los motores registrados de cada tipo, si se pueden usar aquí, y cada motor ya construido."""
 
-    def save(self, transcript: Transcript, destination: Path) -> None: ...
+    def engines(self, kind: EngineKind) -> list[EngineOption]:
+        """Motores de ese tipo, con los reales delante y los falsos al final."""
+        ...
+
+    def detector(self, name: str) -> VoiceActivityDetector:
+        """Un detector nuevo (tiene estado: uno por fuente). Lanza `EngineUnavailableError`."""
+        ...
+
+    def recognizer(self, name: str) -> SpeechRecognizer:
+        """El motor de voz. Lanza `EngineUnavailableError` si no se puede cargar."""
+        ...
+
+
+class SettingsStore(Protocol):
+    """Dónde vive la configuración. Solo guarda preferencias, nunca texto de una reunión."""
+
+    def load(self) -> Settings | None:
+        """La configuración guardada, `None` si no hay ninguna o `SettingsError` si no se lee."""
+        ...
+
+    def save(self, settings: Settings) -> None: ...
+
+
+class MeetingArchive(Protocol):
+    """Reuniones guardadas: solo texto. Solo se escribe cuando el usuario lo pide (ADR 0007)."""
+
+    def save(self, meeting: Meeting, folder: Path) -> Path:
+        """Guarda la reunión y devuelve su fichero. Si `meeting.path` existe, lo sobrescribe."""
+        ...
+
+    def summaries(self, folder: Path) -> list[MeetingSummary]:
+        """Reuniones de la carpeta, de la más nueva a la más vieja; las ilegibles, sin título."""
+        ...
+
+    def load(self, path: Path) -> Meeting:
+        """La reunión completa. Lanza `MeetingFormatError` si el fichero no se entiende."""
+        ...
+
+    def delete(self, path: Path) -> None: ...
 
 
 class SessionListener(Protocol):
@@ -108,10 +151,18 @@ class SessionListener(Protocol):
 
     def on_level(self, level: AudioLevel) -> None: ...
 
-    def on_error(self, message: str) -> None:
+    def on_pending(self, speaker: Speaker, start: float, duration: float) -> None:
+        """Un trozo de voz empieza a transcribirse. Siempre le sigue `on_settled`."""
+        ...
+
+    def on_settled(self, speaker: Speaker, start: float) -> None:
+        """El motor terminó con el trozo que empezaba en `start`: con texto, vacío o con fallo."""
+        ...
+
+    def on_error(self, notice: Notice) -> None:
         """Error sin datos de la reunión: nunca lleva texto ni audio."""
         ...
 
-    def on_warning(self, message: str) -> None:
+    def on_warning(self, notice: Notice) -> None:
         """Aviso sin datos de la reunión (por ejemplo, una fuente silenciada). No es un fallo."""
         ...

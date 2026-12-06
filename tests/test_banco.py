@@ -20,6 +20,8 @@ from meeting_copilot.core.model import (
     SAMPLE_RATE,
     AudioFrame,
     EngineInfo,
+    Notice,
+    NoticeCode,
     Samples,
     SpeechSegment,
 )
@@ -284,7 +286,8 @@ def test_evaluar_orden(capsys: pytest.CaptureFixture[str]) -> None:
 
 def unavailable() -> SpeechRecognizer:
     msg = "Falta el modelo de prueba: descárgalo con la orden de modelos."
-    raise EngineUnavailableError(msg)
+    notice = Notice(NoticeCode.MODEL_MISSING, {"name": "prueba", "command": "just modelos"})
+    raise EngineUnavailableError(msg, notice)
 
 
 def test_evaluar_orden_motor_no_disponible(
