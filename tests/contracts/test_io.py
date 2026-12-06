@@ -26,7 +26,7 @@ SINKS: dict[str, Callable[[], TranscriptSink]] = {
 def test_contracts_fuente_entrega_trozos_validos(factory: Callable[[], AudioSource]) -> None:
     source = factory()
     received: list[AudioFrame] = []
-    source.start(received.append)
+    source.start(received.append, lambda: 0.0)
     source.stop()
     after_stop = len(received)
     for frame in received:

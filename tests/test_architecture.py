@@ -45,6 +45,13 @@ def imports(source: str, module: str, *, is_package: bool = False) -> set[str]:
             else:
                 # `from . import x` o `from .. import app`: lo importado son submódulos.
                 found.update(f"{base}.{alias.name}" for alias in node.names)
+        elif isinstance(node, ast.Call) and node.args:
+            # importlib.import_module("x") o __import__("x") con el nombre escrito en el código.
+            func = node.func
+            name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+            first = node.args[0]
+            if name in {"import_module", "__import__"} and isinstance(first, ast.Constant):
+                found.add(str(first.value))
     return found
 
 
@@ -104,6 +111,8 @@ def test_architecture_pyside6_solo_en_ui() -> None:
         ("from ..adapters import vad\n", {"meeting_copilot.adapters"}),
         ("import numpy as np\nimport threading\nfrom .ports import AudioSource\n", set[str]()),
         ("from meeting_copilot.core.model import Speaker\n", set[str]()),
+        ("import importlib\nimportlib.import_module('onnx_asr')\n", {"onnx_asr"}),
+        ("__import__('pyaudiowpatch')\n", {"pyaudiowpatch"}),
     ],
 )
 def test_architecture_detecta_importaciones_del_nucleo(source: str, expected: set[str]) -> None:
@@ -163,7 +172,13 @@ def lint_imports(tmp_path: Path, offender: str, source: str) -> subprocess.Compl
     return subprocess.run(
         [sys.executable, "-c", code, "--config", str(config), "--no-cache"],
         cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(tmp_path), "PYTHONIOENCODING": "utf-8"},
+        # COLUMNS ancho: así import-linter no parte el nombre de un contrato en dos líneas.
+        env={
+            **os.environ,
+            "PYTHONPATH": str(tmp_path),
+            "PYTHONIOENCODING": "utf-8",
+            "COLUMNS": "500",
+        },
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -192,6 +207,7 @@ def test_architecture_import_linter_rompe(
 ) -> None:
     result = lint_imports(tmp_path, offender, source)
     assert result.returncode != 0
-    assert "BROKEN" in result.stdout
-    broken = [line for line in result.stdout.splitlines() if "BROKEN" in line]
-    assert any(contract in line for line in broken) or contract in result.stdout
+    broken = [line for line in result.stdout.splitlines() if line.rstrip().endswith("BROKEN")]
+    # Rompe exactamente el contrato esperado, y ningún otro.
+    assert len(broken) == 1, result.stdout
+    assert contract in broken[0]

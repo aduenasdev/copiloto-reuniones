@@ -18,6 +18,8 @@ from meeting_copilot.core.model import (
 )
 
 FrameCallback = Callable[[AudioFrame], None]
+Clock = Callable[[], float]
+"""Reloj de la sesión: segundos desde que empezó, el mismo para todas las fuentes."""
 
 
 class AudioSource(Protocol):
@@ -26,8 +28,13 @@ class AudioSource(Protocol):
     @property
     def speaker(self) -> Speaker: ...
 
-    def start(self, on_frame: FrameCallback) -> None:
-        """Empieza a entregar trozos. `on_frame` puede llegar desde otro hilo y no debe bloquear."""
+    def start(self, on_frame: FrameCallback, clock: Clock) -> None:
+        """Empieza a entregar trozos. `on_frame` puede llegar desde otro hilo y no debe bloquear.
+
+        `AudioFrame.start` se pone con `clock`, que comparten todas las fuentes de la sesión. El
+        *loopback* no entrega nada mientras no suena nada: contar muestras desde el arranque se
+        desfasa, así que la hora sale del reloj y no de la cuenta.
+        """
         ...
 
     def stop(self) -> None:
@@ -63,7 +70,12 @@ class TextGenerator(Protocol):
     def info(self) -> EngineInfo: ...
 
     def stream(self, messages: Sequence[ChatMessage]) -> Generator[str, None, None]:
-        """Entrega la respuesta a trozos mientras se genera. Para cancelar, se llama a `close()`."""
+        """Entrega la respuesta a trozos mientras se genera.
+
+        Para cancelar, quien consume deja de leer y llama a `close()` desde su propio hilo (un
+        generador no se puede cerrar desde otro hilo mientras espera). El adaptador libera la
+        conexión en su `finally`.
+        """
         ...
 
 

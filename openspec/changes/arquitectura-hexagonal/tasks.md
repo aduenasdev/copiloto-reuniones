@@ -23,4 +23,4 @@
 ## 5. Documentación
 
 - [x] 5.1 ADR 0005, `AGENTS.md` (capas y mapa), `openspec/config.yaml` (contexto) y `docs/plan.md` (se comprueba leyendo los ficheros y con `just specs`)
-- [ ] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check`, que se pega en el PR)
+- [x] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check`, que se pega en el PR)
