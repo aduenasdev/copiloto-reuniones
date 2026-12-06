@@ -35,6 +35,11 @@ Con el plan Free de GitHub, un repositorio privado no tiene protección de ramas
   - la revisión de Alejandro.
 
   Una persona con prisa puede saltárselas con `--no-verify`; queda a su criterio.
+- **Los ganchos del agente son un filtro, no un muro.** Analizan la orden (comillas, heredocs, opciones globales,
+  órdenes anidadas y comodines en las rutas), pero una variable o un alias pueden esconder el programa. La primera
+  revisión encontró cinco formas de saltarlos; se corrigieron y quedaron como pruebas. Lo que quede lo para la
+  revisión de Alejandro.
+- **Arrancar gitleaks cuesta 1,5-4 s en este equipo.** El gancho solo lo llama cuando el texto podría llevar un secreto.
 - Sin CI, la salida de `just check` se pega en cada PR.
 - Si un día el repositorio pasa a público o el plan a Pro, se activan la protección de `main` y el bloqueo de secretos
   en GitHub, con su propio cambio.
