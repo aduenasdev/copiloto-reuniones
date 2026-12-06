@@ -40,7 +40,9 @@ DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
 # Canal local entre procesos del propio equipo (una tubería con nombre de Windows): no es red.
 # Lo usa la comprobación de «una sola instancia» del panel. De `PySide6.QtNetwork` solo se aceptan
 # estas dos clases, importadas por su nombre; cualquier otra cosa de ese módulo cuenta como red.
+# Propuesta en el ADR 0009, pendiente de la aprobación de Alejandro.
 LOCAL_IPC = ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
+LOCAL_IPC_USERS = frozenset({"meeting_copilot.ui.single_instance"})
 # Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
 # (ADR 0006), con `urllib.request` y nada más. Ensanchar esta lista pide un ADR y la aprobación de
 # Alejandro: `test_la_excepcion_de_red_no_se_ensancha` lo vigila.
@@ -202,6 +204,12 @@ def test_no_confunde_otros_modulos() -> None:
     package = "meeting_copilot.adapters"
     source = "from .models import download\n"
     assert imports_module(source, package, DOWNLOAD_MODULE, is_package=True)
+
+
+def test_el_canal_local_solo_lo_usa_una_sola_instancia() -> None:
+    module, names = LOCAL_IPC
+    assert (module, names) == ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
+    assert importers_of(module) == LOCAL_IPC_USERS
 
 
 def test_la_excepcion_de_red_no_se_ensancha() -> None:

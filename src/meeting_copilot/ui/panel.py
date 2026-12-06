@@ -59,6 +59,10 @@ def _locked(t: Texts) -> str:
     return t.locked_while_listening
 
 
+def _settings_save_failed(t: Texts, error: str) -> str:
+    return t.notice_settings_save_failed.format(error=error)
+
+
 def _save_failed(t: Texts, error: str) -> str:
     return t.notice_save_failed.format(error=error)
 
@@ -131,7 +135,7 @@ class Panel(QObject):
         unreadable = self._load_settings()
         self.language = choose(self.settings.language, self._system_languages)
         self.theme = ThemeController(app, self.settings.theme)
-        self.bridge = SessionBridge(self)
+        self.bridge = self._new_bridge()
         self.window = MainWindow(self._texts, self._palette)
         self.window.setFont(text_font())
         self.tray = Tray(self)
@@ -157,13 +161,23 @@ class Panel(QObject):
         self.settings = saved or self._setup.defaults()
         return False
 
+    def _new_bridge(self) -> SessionBridge:
+        """Un puente por reunión: lo que llegue tarde de la anterior se descarta (`_current`)."""
+        bridge = SessionBridge(self)
+        bridge.utterance.connect(self.show_utterance)
+        bridge.pending.connect(self._on_pending)
+        bridge.settled.connect(self._on_settled)
+        bridge.level.connect(self._on_level)
+        bridge.warning.connect(self._on_warning)
+        bridge.error.connect(self._on_error)
+        return bridge
+
+    def _current(self) -> bool:
+        """Si el aviso viene de la reunión de ahora, no de una que ya se paró."""
+        sender = self.sender()  # sin señal (una llamada directa) no es un puente
+        return not isinstance(sender, SessionBridge) or sender is self.bridge
+
     def _connect(self) -> None:
-        self.bridge.utterance.connect(self._on_utterance)
-        self.bridge.pending.connect(self._on_pending)
-        self.bridge.settled.connect(self._on_settled)
-        self.bridge.level.connect(self._on_level)
-        self.bridge.warning.connect(self._on_warning)
-        self.bridge.error.connect(self._on_error)
         self.window.start_clicked.connect(self.toggle)
         self.window.save_clicked.connect(self.save)
         self.window.settings_clicked.connect(self.open_settings)
@@ -275,8 +289,9 @@ class Panel(QObject):
         if self.listening or not self._resolve_unsaved():
             return
         self.window.notices.clear()
+        bridge = self._new_bridge()
         try:
-            session = self._setup.build(self.settings, self.bridge)
+            session = self._setup.build(self.settings, bridge)
             session.start()
         except SetupError as exc:
             for notice in exc.notices:
@@ -285,6 +300,8 @@ class Panel(QObject):
         except AudioDeviceError as exc:
             self._notice("error", exc.notice)
             return
+        previous, self.bridge = self.bridge, bridge
+        previous.deleteLater()
         self.meeting = _Meeting(session, self.settings)
         self.window.model.clear(session.started_at)
         self.window.new_phrases.hide()
@@ -394,27 +411,30 @@ class Panel(QObject):
 
     # --- avisos ----------------------------------------------------------------------------
 
-    def _on_utterance(self, utterance: object) -> None:
-        if isinstance(utterance, Utterance):
+    def show_utterance(self, utterance: object) -> None:
+        """Una frase de la sesión; la de una reunión ya parada se descarta."""
+        if isinstance(utterance, Utterance) and self._current():
             self.window.add_utterance(utterance)
             self.refresh()
 
     def _on_pending(self, speaker: object, start: float, duration: float) -> None:
-        if isinstance(speaker, Speaker):
+        if isinstance(speaker, Speaker) and self._current():
             self.window.add_pending(speaker, start, duration)
 
     def _on_settled(self, speaker: object, start: float) -> None:
-        if isinstance(speaker, Speaker):
+        if isinstance(speaker, Speaker) and self._current():
             self.window.model.settle(speaker, start)
 
     def _on_warning(self, notice: object) -> None:
-        self._notice("warning", notice)
+        if self._current():
+            self._notice("warning", notice)
 
     def _on_error(self, notice: object) -> None:
-        self._notice("error", notice)
+        if self._current():
+            self._notice("error", notice)
 
     def _on_level(self, level: object) -> None:
-        if not isinstance(level, AudioLevel):
+        if not isinstance(level, AudioLevel) or not self._current():
             return
         meter = self.window.me_meter if level.speaker is Speaker.YO else self.window.others_meter
         meter.set_level(level.rms)
@@ -495,7 +515,9 @@ class Panel(QObject):
         try:
             self._store.save(settings)
         except OSError as exc:
-            logger.warning("No se pudo guardar la configuración: %s", type(exc).__name__)
+            error = type(exc).__name__
+            logger.warning("No se pudo guardar la configuración: %s", error)
+            self.window.notices.add("error", partial(_settings_save_failed, error=error))
         self.settings = settings
         self.language = choose(settings.language, self._system_languages)
         self._apply_on_top()

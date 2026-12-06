@@ -131,6 +131,7 @@ class Texts:
     engine_generator: str
     notice_model_missing: str
     notice_settings_unreadable: str
+    notice_settings_save_failed: str
     notice_save_failed: str
     notice_load_failed: str
     notice_delete_failed: str

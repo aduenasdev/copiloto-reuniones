@@ -113,6 +113,9 @@ TEXTS = Texts(
     engine_generator="modelo de texto",
     notice_model_missing="Falta el modelo de «{name}». Descárgalo con: {command}",
     notice_settings_unreadable="No se pudo leer la configuración: se usan los valores por defecto.",
+    notice_settings_save_failed=(
+        "No se pudo guardar la configuración ({error}): vale hasta que salgas."
+    ),
     notice_save_failed="No se pudo guardar la reunión ({error}).",
     notice_load_failed="No se pudo leer esa reunión.",
     notice_delete_failed="No se pudo borrar la reunión ({error}).",

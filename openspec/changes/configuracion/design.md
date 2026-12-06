@@ -190,7 +190,7 @@
     - aviso de fuente silenciada o error, si la ventana está escondida;
   - nunca llevan texto ni título de la reunión (ADR 0007), porque pueden verse en una pantalla compartida;
   - pulsar una notificación muestra la ventana.
-- **Una sola instancia:** si se lanza `just panel` con el programa ya abierto, se muestra la ventana que ya estaba
+- **Una sola instancia (ADR 0009):** si se lanza `just panel` con el programa ya abierto, se muestra la ventana que ya estaba
   (`QLocalServer` con un nombre propio del usuario; es una conexión local, no de red) y la segunda copia termina.
 - **Iconos:**
   - un juego propio de SVG sencillos en `src/meeting_copilot/ui/icons/`: programa (micrófono con bocadillo),
