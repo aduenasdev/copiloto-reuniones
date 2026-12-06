@@ -71,8 +71,15 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   busca y no se modifica: el gancho del agente lo bloquea.
 - **Idioma:** todo en español (docs, specs, commits, interfaz, comentarios y mensajes de error). En inglés solo los
   identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
-- **Capas** (`.importlinter`): `ui` → `app` → `audio` | `transcription` → `core`. Una capa solo importa las de
-  debajo; `audio` y `transcription` no se importan entre sí.
+- **Arquitectura hexagonal** (ADR 0005; `.importlinter` y `tests/test_architecture.py`):
+  - `core` tiene el dominio y los puertos (`Protocol`), con solo la librería estándar y numpy;
+  - `app` (casos de uso) solo conoce `core`;
+  - `adapters/<familia>/` implementa los puertos, solo conoce `core` y no conoce las demás familias;
+  - `ui` conoce `app` y `core`, nunca `adapters`, y es la única que importa PySide6;
+  - `bootstrap.py` es el único que lo une todo.
+
+  **Motor nuevo** (voz, detector o modelo de texto): adaptador en `adapters/<familia>/`, registro por nombre en
+  `bootstrap.py` y la batería de `tests/contracts/` en verde. `app` y `ui` no se tocan.
 - **Tipos estrictos** (pyright `strict`) y cobertura mínima del 90 %. No se baja un umbral ni se desactiva una regla
   para que algo pase: se arregla el código. Si de verdad hace falta, va en la propuesta y lo aprueba Alejandro.
 - **Licencias:** el código de proyectos AGPL (por ejemplo, Natively) se puede leer, pero no copiar. Las licencias de
@@ -102,13 +109,13 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 
 | Ruta | Qué hay |
 |---|---|
-| `src/meeting_copilot/` | La aplicación, por capas: `core`, `audio`, `transcription`, `app` y `ui` |
-| `tests/` | Pruebas con pytest; el banco de audio irá en `tests/audio/` |
+| `src/meeting_copilot/` | La aplicación, hexagonal: `core` (dominio y puertos), `app`, `adapters`, `ui` y `bootstrap.py` |
+| `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/`; el banco de audio irá en `tests/audio/` |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
 | `justfile` | Órdenes del proyecto (`just --list`) |
 | `pyproject.toml` · `uv.lock` | Dependencias y configuración de Ruff, pyright, pytest, deptry y Commitizen |
-| `.importlinter` · `.gitleaks.toml` · `.pre-commit-config.yaml` | Capas, secretos y ganchos de git |
+| `.importlinter` · `.gitleaks.toml` · `.pre-commit-config.yaml` | Arquitectura, secretos y ganchos de git |
 | `.claude/` | Ajustes, permisos, ganchos, el subagente `revisor` y las skills de OpenSpec |
 | `.agents/` | Skills de OpenSpec y el *workflow* `revisar-pr` para Antigravity |
 | `.gemini/settings.json` | Hace que Gemini CLI lea este fichero |
