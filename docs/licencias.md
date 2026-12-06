@@ -14,5 +14,7 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | Qwen (fase 2) | Respuestas | Apache-2.0 | Conservar el aviso y la licencia |
 | Gemma (fase 2) | Respuestas | Términos de uso de Gemma | Revisar sus términos antes de distribuir |
 | Natively | Solo referencia | AGPL-3.0 | No copiar código |
+| jiwer | Error por palabra en el banco de audio (desarrollo) | Apache-2.0 | Conservar el aviso y la licencia |
+| Voces de Windows (Sabina y Raúl, OneCore) | Grabaciones sintéticas del banco de audio | Parte de la licencia de Windows | Solo como datos de prueba de este repositorio privado; antes de publicarlo o distribuir las grabaciones, revisar los términos de Microsoft |
 
 El repositorio es privado y no lleva licencia propia: todos los derechos reservados.

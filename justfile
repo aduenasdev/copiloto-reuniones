@@ -43,6 +43,14 @@ secrets:
 specs:
     {{ openspec }} validate --all --strict --no-interactive
 
+# Banco de audio: métricas de un detector y un motor, por ejemplo `just banco --vad fake --asr fake`
+banco *args:
+    uv run --frozen python -m scripts.banco.evaluar {{ args }}
+
+# Regenera las grabaciones del banco con las voces de Windows (Sabina y Raúl) y reescribe banco.toml
+banco-generar:
+    uv run --frozen python -m scripts.banco.generar
+
 # Vulnerabilidades conocidas en las dependencias (necesita red, por eso no está en check)
 audit:
     uv run --frozen pip-audit --skip-editable
