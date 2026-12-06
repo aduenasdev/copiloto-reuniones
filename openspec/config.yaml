@@ -13,8 +13,10 @@ context: |
   Copiloto de reuniones para Windows: captura el micrófono («Yo») y la salida de audio («Otros»),
   transcribe en vivo y, en la fase 2, sugiere respuestas rápidas. Funciona 100 % en local: ni el audio
   ni el texto salen del equipo. Python 3.12 con uv, PySide6, PyAudioWPatch, Silero VAD y Parakeet v3
-  (onnx-asr), en un portátil sin gráfica dedicada (Intel Core 5 120U, 16 GB). Capas: ui → app →
-  audio | transcription → core. Plan en docs/plan.md y decisiones en docs/decisiones.md y docs/adr/.
+  (onnx-asr), en un portátil sin gráfica dedicada (Intel Core 5 120U, 16 GB). Arquitectura hexagonal
+  (ADR 0005): core (dominio y puertos) ← app ← ui; adapters/<familia> implementa los puertos;
+  bootstrap.py lo une todo. Un motor nuevo es un adaptador más su batería de tests/contracts/.
+  Plan en docs/plan.md y decisiones en docs/decisiones.md y docs/adr/.
 
   ## Reglas
   - Nada sale del equipo en ejecución. Solo la descarga explícita de modelos usará red, con su propio cambio.
