@@ -5,7 +5,7 @@ Estado a 2026-12-06. Este fichero dice qué falta; lo hecho está en el código,
 ## Fase 0 · Base y arquitectura
 
 - `base-del-proyecto`: hecho (PR #1).
-- `arquitectura-hexagonal`: puertos, adaptadores falsos, sesión en vivo y contratos (ADR 0005). En revisión.
+- `arquitectura-hexagonal`: hecho (PR #2). Puertos, adaptadores falsos, sesión en vivo y contratos (ADR 0005).
 
 Desde aquí, cada motor de la fase 1 es un adaptador en `adapters/<familia>/`, registrado en `bootstrap.py` y con la
 batería de `tests/contracts/` en verde.
@@ -14,12 +14,14 @@ batería de `tests/contracts/` en verde.
 
 Cada punto es un cambio de OpenSpec, en este orden:
 
-1. **`banco-de-audio`:** en revisión. Banco sintético con las voces de Windows, `just banco`, y umbrales en
+1. **`banco-de-audio`:** hecho (PR #3). Banco sintético con las voces de Windows, `just banco`, y umbrales en
    `just check`, de momento sin ninguno.
    - Pendiente: voces reales, con permiso, en su propio cambio con ADR (son datos personales).
-2. **`descarga-de-modelos`:**
-   - orden explícita que descarga Parakeet v3 y Silero, comprueba su hash y los guarda en `%LOCALAPPDATA%`;
-   - el único módulo con red, con ADR propio.
+2. **`descarga-de-modelos`:** en revisión (ADR 0006). `just modelos descargar` baja Parakeet v3 y Silero con
+   revisión fijada, comprueba su SHA-256 y los guarda en `%LOCALAPPDATA%\meeting-copilot\modelos`; es el único
+   módulo con red.
+   - Pendiente para `transcripcion`: pasar a onnx-asr solo la carpeta verificada y poner `HF_HUB_OFFLINE=1` en
+     `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
 3. **`captura`:**
    - adaptador `adapters/audio/` del puerto `AudioSource`: micrófono y salida con PyAudioWPatch en modo *callback*;
    - elección de dispositivos, aviso de silencio o salida silenciada y remuestreo a 16 kHz mono.
