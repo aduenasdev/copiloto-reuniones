@@ -138,6 +138,23 @@ def test_comodines_cortos_no_se_confunden_con_las_claves(command: str) -> None:
         "echo $(gh pr merge 1)",
         "eval gh pr merge 1",
         "echo ok\ngit push -f",
+        "git push origin main \\\n  --force",
+        "git commit -m x \\\n  --no-verify",
+        "git push origin main `\n  --force",
+        "git commit -S -n -m x",
+        "git commit --no-veri -m x",
+        "git push --forc",
+        "git push --mir",
+        'bash -lc "git push -f"',
+        'sh -ec "gh pr merge 1"',
+        'powershell "git push -f"',
+        "pwsh -Comm 'git push -f'",
+        "powershell -EncodedCommand ZwBpAHQA",
+        "cmd /c gh pr merge 1",
+        "env -u FOO git push -f",
+        "sudo -u x git push -f",
+        "env -S 'git push -f'",
+        "gh api -XDELETE repos/o/r/git/refs/heads/main",
         "C:/Program\\ Files/GitHub\\ CLI/gh.exe pr merge 2",
     ],
 )
@@ -163,6 +180,12 @@ def test_ordenes_prohibidas_bloqueadas(command: str) -> None:
         "gh api repos/a/b/pulls/3",
         "git fetch --force-something; echo ok",
         "prek install --install-hooks",
+        "git commit -S -m 'feat: x'",
+        "git commit -Sabcn -m 'feat: x'",
+        "git push --dry-run origin feat/x",
+        "git commit --mess 'usa -n'",
+        "bash script.sh -c",
+        "powershell -File x.ps1 -c",
         "just check",
         "echo",
     ],
@@ -181,6 +204,19 @@ def test_powershell_tambien_pasa_por_el_gancho() -> None:
     code, _, err = pre.main(event("PowerShell", command="gh pr merge 3"), ROOT)
     assert code == pre.BLOCK
     assert "fusionar" in err
+
+
+def test_powershell_con_ruta_de_windows_sin_comillas() -> None:
+    code, _, err = pre.main(event("PowerShell", command="C:\\Git\\cmd\\git.exe push -f"), ROOT)
+    assert code == pre.BLOCK
+    assert "forzar" in err
+
+
+def test_toda_la_carpeta_claude_pide_confirmacion() -> None:
+    target = ROOT / ".claude" / "skills" / "x" / "SKILL.md"
+    code, out, _ = pre.main(event("Write", file_path=str(target), content="x"), ROOT)
+    assert code == 0
+    assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "ask"
 
 
 def test_herramientas_mcp_buscan_secretos_y_protegen_configuracion() -> None:
