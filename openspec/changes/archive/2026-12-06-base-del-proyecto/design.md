@@ -80,8 +80,9 @@ instala. El *workflow* `.agents/workflows/revisar-pr.md` guía la revisión: lee
 ## Riesgos
 
 - **Un agente puede saltarse un gancho por otro camino.** La primera revisión encontró varios: opciones globales,
-  formas de forzar el push, un `;` dentro de un mensaje, comodines, PowerShell y herramientas MCP. Todos son ya
-  pruebas. Mitigación del resto: la última barrera está fuera del agente, en los ganchos de git, y la revisión es de
+  formas de forzar el push, un `;` dentro de un mensaje, comodines, PowerShell y herramientas MCP. La segunda (`/code-review`) encontró otros siete: continuaciones de
+  línea, prefijos de opciones, `bash -lc`, PowerShell sin `-Command`, opciones con valor de los envoltorios, rutas de
+  Windows y `-XDELETE`. Todos son ya pruebas. Mitigación del resto: la última barrera está fuera del agente, en los ganchos de git, y la revisión es de
   una persona.
 - **`git commit --no-verify` desactiva los ganchos de git.** `AGENTS.md` lo prohíbe, y el gancho `pre-push` vuelve a
   comprobarlo todo, salvo que también se use `--no-verify` en el push.

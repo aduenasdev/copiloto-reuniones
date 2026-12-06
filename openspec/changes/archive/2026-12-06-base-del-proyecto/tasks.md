@@ -23,6 +23,18 @@
   - pruebas de configuración (`tests/test_barrier_config.py`), con un commit real con un secreto en un repositorio temporal.
 
   Se comprueba con `just test`: 158 pruebas.
+- [x] 2.8 Correcciones de la segunda revisión (`/code-review` en la sesión del repositorio):
+  - continuaciones de línea (`\` y acento grave);
+  - `-S` en el commit;
+  - prefijos de opciones largas (`--no-veri`, `--forc`);
+  - `bash -lc`, prefijos de `-Command` y orden suelta de PowerShell, más `-EncodedCommand` prohibido;
+  - opciones con valor de `env`, `sudo`, `xargs` y `time`, y `env -S`;
+  - rutas de Windows en PowerShell;
+  - `gh api -XDELETE`;
+  - toda la carpeta `.claude/` protegida;
+  - `just test` con los argumentos tal cual.
+
+  Se comprueba con `just test` (183 pruebas) y con `just test -k "powershell and not codificada"` (8 seleccionadas).
 
 ## 3. Agentes
 

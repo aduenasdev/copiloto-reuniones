@@ -46,9 +46,7 @@ PROTECTED = (
     "uv.lock",
     "AGENTS.md",
     "CLAUDE.md",
-    ".claude/settings.json",
-    ".claude/settings.local.json",
-    ".claude/agents/",
+    ".claude/",
     ".agents/workflows/",
     ".gemini/settings.json",
     ".mcp.json",
@@ -79,21 +77,33 @@ HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?\n[ \t]*\2[ \t]*(?=
 SEPARATOR_CHARS = frozenset(";&|()")
 ENV_ASSIGNMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=")
 WRAPPERS = frozenset({"env", "command", "exec", "nohup", "time", "sudo", "builtin", "xargs"})
-SHELLS = frozenset({"sh", "bash", "zsh", "dash", "pwsh", "powershell", "cmd"})
-SHELL_COMMAND_FLAGS = frozenset({"-c", "-command", "/c", "-commandwithargs"})
+# Opciones de los envoltorios que llevan valor en la palabra siguiente.
+WRAPPER_FLAGS_WITH_VALUE = {
+    "env": frozenset({"-u", "--unset", "-C", "--chdir"}),
+    "sudo": frozenset({"-u", "-g", "-D", "-h", "-p", "-C", "-r", "-t", "-U", "--user", "--group"}),
+    "xargs": frozenset({"-I", "-n", "-L", "-P", "-d", "-E", "-s", "-a"}),
+    "time": frozenset({"-o", "-f", "--output", "--format"}),
+}
+POSIX_SHELLS = frozenset({"sh", "bash", "zsh", "dash"})
+POWERSHELLS = frozenset({"pwsh", "powershell"})
+POWERSHELL_FLAGS_WITH_VALUE = frozenset(
+    {"-executionpolicy", "-ep", "-ex", "-workingdirectory", "-wd", "-windowstyle", "-w"}
+    | {"-configurationname", "-inputformat", "-if", "-outputformat", "-of", "-settingsfile"}
+)
 RUNNERS = frozenset({"uvx", "npx", "pipx"})
 RUNNER_FLAGS_WITH_VALUE = frozenset({"--with", "--from", "--python", "-p", "--package"})
 GIT_GLOBAL_WITH_VALUE = frozenset(
     {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 )
-GIT_PUSH_FLAGS = {
-    "--force": "forzar un push",
-    "--mirror": "forzar un push",
-    "--delete": "borrar ramas remotas",
-    "--prune": "borrar ramas remotas",
-    "--no-verify": "saltarse los ganchos de git",
-}
-GIT_COMMIT_SHORT_WITH_VALUE = frozenset("mFCctS")
+# git acepta cualquier prefijo único de una opción larga: (opción, longitud mínima sin ambigüedad).
+GIT_PUSH_LONG = (
+    ("--force", 5, "forzar un push"),
+    ("--mirror", 4, "forzar un push"),
+    ("--delete", 4, "borrar ramas remotas"),
+    ("--prune", 5, "borrar ramas remotas"),
+    ("--no-verify", 6, "saltarse los ganchos de git"),
+)
+GIT_COMMIT_SHORT_WITH_VALUE = frozenset("mFCct")  # -S solo admite el valor pegado
 GIT_COMMIT_LONG_WITH_VALUE = frozenset(
     {"--message", "--file", "--reuse-message", "--reedit-message", "--template", "--author"}
     | {"--date", "--fixup", "--squash", "--cleanup", "--trailer"}
@@ -110,9 +120,13 @@ FALLBACK = (
 )
 
 
-def split_commands(command: str) -> list[list[str]] | None:
+def split_commands(command: str, powershell: bool = False) -> list[list[str]] | None:
     """Parte una orden en órdenes simples (listas de palabras). None si no se puede analizar."""
-    text = HEREDOC.sub(r"\3", command).replace("\r", "").replace("\n", " ; ")
+    text = HEREDOC.sub(r"\3", command).replace("\r", "")
+    text = re.sub(r"[\\`]\n", " ", text)  # continuaciones de línea de bash y de PowerShell
+    if powershell:
+        text = text.replace("\\", "/")  # en PowerShell la barra invertida no escapa nada
+    text = text.replace("\n", " ; ")
     try:
         lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>")
         lexer.whitespace_split = True
@@ -139,9 +153,18 @@ def program_name(token: str) -> str:
     return name.removesuffix(".exe")
 
 
-def unwrap(argv: list[str]) -> tuple[list[str], str | None, list[str]]:
-    """Quita asignaciones de entorno y envoltorios. Devuelve (variables, programa, argumentos)."""
+def long_option(flag: str, full: str, minimum: int) -> bool:
+    """``flag`` es ``full`` o un prefijo suyo que git aceptaría (al menos ``minimum`` letras)."""
+    return flag.startswith("--") and len(flag) >= minimum and full.startswith(flag)
+
+
+def unwrap(argv: list[str]) -> tuple[list[str], str | None, list[str], list[str]]:
+    """Quita asignaciones de entorno y envoltorios.
+
+    Devuelve (variables, programa, argumentos, órdenes anidadas de ``env -S``).
+    """
     variables: list[str] = []
+    nested: list[str] = []
     i = 0
     while i < len(argv):
         token = argv[i]
@@ -151,16 +174,24 @@ def unwrap(argv: list[str]) -> tuple[list[str], str | None, list[str]]:
             variables.append(assignment.group(1))
             i += 1
         elif name in WRAPPERS:
+            takes_value = WRAPPER_FLAGS_WITH_VALUE.get(name, frozenset())
             i += 1
             while i < len(argv) and argv[i].startswith("-"):
-                i += 1
+                flag = argv[i]
+                if name == "env" and flag in {"-S", "--split-string"} and i + 1 < len(argv):
+                    nested.append(argv[i + 1])
+                    i += 2
+                    continue
+                if name == "env" and flag.startswith("--split-string="):
+                    nested.append(flag.split("=", 1)[1])
+                i += 2 if flag in takes_value else 1
         elif name in RUNNERS or (name == "uv" and i + 1 < len(argv) and argv[i + 1] == "run"):
             i += 2 if name == "uv" else 1
             while i < len(argv) and argv[i].startswith("-"):
                 i += 2 if argv[i] in RUNNER_FLAGS_WITH_VALUE else 1
         else:
-            return variables, name, argv[i + 1 :]
-    return variables, None, []
+            return variables, name, argv[i + 1 :], nested
+    return variables, None, [], nested
 
 
 def git_violation(args: list[str]) -> str | None:
@@ -192,10 +223,11 @@ def git_violation(args: list[str]) -> str | None:
 def push_arg_violation(arg: str) -> str | None:
     """Un argumento de ``git push`` que fuerza, borra ramas remotas o salta los ganchos."""
     flag = arg.split("=", 1)[0]
-    if flag in GIT_PUSH_FLAGS:
-        return GIT_PUSH_FLAGS[flag]
+    for full, minimum, action in GIT_PUSH_LONG:
+        if long_option(flag, full, minimum):
+            return action
     forces = (
-        flag.startswith(("--force-with-lease", "--force-if-includes"))
+        flag.startswith("--force")
         or (re.fullmatch(r"-[a-zA-Z]+", arg) is not None and "f" in arg)
         or arg.startswith("+")
         or ":+" in arg
@@ -218,15 +250,20 @@ def commit_violation(rest: list[str]) -> str | None:
         arg = rest[i]
         if arg == "--":
             break
-        if arg == "--no-verify":
+        if long_option(arg.split("=", 1)[0], "--no-verify", 6):
             return "saltarse los ganchos de git"
         if arg.startswith("--"):
-            i += 2 if arg in GIT_COMMIT_LONG_WITH_VALUE else 1
+            takes_value = "=" not in arg and any(
+                len(arg) >= 4 and full.startswith(arg) for full in GIT_COMMIT_LONG_WITH_VALUE
+            )
+            i += 2 if takes_value else 1
             continue
         if arg.startswith("-") and len(arg) > 1:
             for position, letter in enumerate(arg[1:], start=1):
                 if letter == "n":
                     return "saltarse los ganchos de git"
+                if letter == "S":
+                    break  # lo que sigue es el id de la clave, pegado
                 if letter in GIT_COMMIT_SHORT_WITH_VALUE:
                     if position == len(arg) - 1:
                         i += 1  # el valor es la palabra siguiente
@@ -250,6 +287,8 @@ def gh_violation(args: list[str]) -> str | None:
             continue
         if arg.startswith("--method="):
             method = arg.split("=", 1)[1]
+        elif arg.startswith("-X") and len(arg) > 2:
+            method = arg[2:]
         elif not arg.startswith("-"):
             words.append(arg)
         i += 1
@@ -267,15 +306,53 @@ def gh_violation(args: list[str]) -> str | None:
     return None
 
 
+def posix_shell_command(args: list[str]) -> str | None:
+    """``bash -c``, ``bash -lc``, ``sh -ec``…: la orden es la palabra que sigue a la ``c``."""
+    for position, arg in enumerate(args):
+        if not arg.startswith("-"):
+            return None  # un script, no una orden
+        if re.fullmatch(r"-[a-zA-Z]*c[a-zA-Z]*", arg) and position + 1 < len(args):
+            return args[position + 1]
+    return None
+
+
+def powershell_command(args: list[str]) -> str | None:
+    """``-Command``, cualquier prefijo suyo, ``-CommandWithArgs`` o la primera palabra suelta."""
+    i = 0
+    while i < len(args):
+        low = args[i].lower()
+        if not low.startswith("-"):
+            return " ".join(args[i:])  # sin opción, PowerShell lo toma como -Command
+        if len(low) >= 2 and ("-command".startswith(low) or low in {"-commandwithargs", "-cwa"}):
+            return " ".join(args[i + 1 :])
+        if low in {"-file", "-f"}:
+            return None
+        i += 2 if low in POWERSHELL_FLAGS_WITH_VALUE else 1
+    return None
+
+
+def encoded_powershell(args: list[str]) -> bool:
+    """``-EncodedCommand`` (o ``-e``, ``-ec``): una orden en base64 que nadie puede revisar."""
+    return any(
+        a.lower() in {"-e", "-ec"} or (len(a) >= 3 and "-encodedcommand".startswith(a.lower()))
+        for a in args
+    )
+
+
 def nested_commands(name: str, args: list[str]) -> Iterable[str]:
     """Órdenes escritas dentro de otra: ``sh -c "…"``, ``powershell -Command "…"``, ``eval``."""
+    command: str | None = None
     if name == "eval":
-        yield " ".join(args)
-    elif name in SHELLS:
-        for position, arg in enumerate(args[:-1]):
-            if arg.lower() in SHELL_COMMAND_FLAGS:
-                yield " ".join(args[position + 1 :])
-                break
+        command = " ".join(args)
+    elif name in POSIX_SHELLS:
+        command = posix_shell_command(args)
+    elif name in POWERSHELLS:
+        command = powershell_command(args)
+    elif name == "cmd":
+        position = next((n for n, a in enumerate(args) if a.lower() in {"/c", "/k", "/r"}), None)
+        command = " ".join(args[position + 1 :]) if position is not None else None
+    if command:
+        yield command
 
 
 def sets_skip_variable(argv: list[str]) -> bool:
@@ -288,29 +365,36 @@ def sets_skip_variable(argv: list[str]) -> bool:
     return False
 
 
-def forbidden_command(command: str, depth: int = 0) -> str | None:
+def simple_violation(name: str, args: list[str]) -> str | None:
+    """Lo prohibido de una orden simple, sin mirar órdenes anidadas."""
+    if name == "git":
+        return git_violation(args)
+    if name == "gh":
+        return gh_violation(args)
+    if name in {"prek", "pre-commit"} and "uninstall" in args:
+        return "quitar los ganchos de git"
+    if name in POWERSHELLS and encoded_powershell(args):
+        return "ejecutar una orden codificada, que no se puede revisar"
+    return None
+
+
+def forbidden_command(command: str, depth: int = 0, powershell: bool = False) -> str | None:
     """Devuelve qué intenta hacer la orden si está prohibida para los agentes."""
-    commands = split_commands(command)
+    commands = split_commands(command, powershell)
     if commands is None:
         return next((action for pattern, action in FALLBACK if pattern.search(command)), None)
     for argv in commands:
-        variables, name, args = unwrap(argv)
+        variables, name, args, nested = unwrap(argv)
         if sets_skip_variable(argv) or any(HOOK_SKIP_VARIABLES.match(v) for v in variables):
             return "saltarse los ganchos de git"
-        if name is None:
-            continue
-        action = None
-        if name == "git":
-            action = git_violation(args)
-        elif name == "gh":
-            action = gh_violation(args)
-        elif name in {"prek", "pre-commit"} and "uninstall" in args:
-            action = "quitar los ganchos de git"
-        elif depth < MAX_DEPTH:
+        action = simple_violation(name, args) if name else None
+        if not action and depth < MAX_DEPTH:
+            inner: list[str] = list(nested)
+            if name:
+                inner.extend(nested_commands(name, args))
+            in_powershell = name in POWERSHELLS
             action = next(
-                filter(
-                    None, (forbidden_command(c, depth + 1) for c in nested_commands(name, args))
-                ),
+                filter(None, (forbidden_command(c, depth + 1, in_powershell) for c in inner)),
                 None,
             )
         if action:
@@ -455,7 +539,9 @@ def blocking_reason(tool: str, tool_input: dict[str, Any]) -> str | None:
             "se ejecuta ni se modifica."
         )
     if tool in SHELL_TOOLS:
-        action = forbidden_command(str(tool_input.get("command", "")))
+        action = forbidden_command(
+            str(tool_input.get("command", "")), powershell=tool == "PowerShell"
+        )
         if action:
             return f"Orden prohibida para los agentes: {action}."
     text = content_to_scan(tool, tool_input)

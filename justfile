@@ -24,9 +24,14 @@ arch:
 deps:
     uv run --frozen deptry src
 
-# Pruebas con cobertura y sin conexiones hacia fuera
+# Pruebas con cobertura y sin conexiones hacia fuera. Los argumentos llegan tal cual a pytest:
+# `just test -k "hooks and push"` funciona aunque `just` use PowerShell.
+[positional-arguments]
+[script("uv", "run", "--frozen", "python")]
 test *args:
-    uv run --frozen pytest {{ args }}
+    import sys
+    import pytest
+    sys.exit(pytest.main(sys.argv[1:]))
 
 # Secretos en todo el historial, en lo preparado y en lo modificado sin preparar
 secrets:
