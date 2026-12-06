@@ -4,8 +4,8 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 
 | Componente | Uso | Licencia | Obligación |
 |---|---|---|---|
-| Parakeet TDT 0.6B v3 (NVIDIA) | Motor de voz | CC-BY-4.0 | Citar a NVIDIA y el modelo en la aplicación y en la documentación |
-| Silero VAD | Detección de voz | MIT | Conservar el aviso de copyright |
+| Parakeet TDT 0.6B v3 (NVIDIA) | Motor de voz; se descarga la conversión ONNX int8 de `istupakov/parakeet-tdt-0.6b-v3-onnx` | CC-BY-4.0 | Citar a NVIDIA y el modelo en la aplicación y en la documentación (ver «Atribuciones») |
+| Silero VAD | Detección de voz; se descarga `istupakov/silero-vad-onnx`, que trae su `LICENSE.txt` | MIT | Conservar el aviso de copyright (va en la carpeta descargada) |
 | Whisper y faster-whisper | Motor de respaldo | MIT | Conservar el aviso de copyright |
 | PySide6 / Qt 6 | Interfaz | LGPL-3.0 | Usar Qt como librería sin modificarla y permitir sustituirla |
 | PyAudioWPatch | Captura | MIT | Conservar el aviso de copyright |
@@ -16,5 +16,16 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | Natively | Solo referencia | AGPL-3.0 | No copiar código |
 | jiwer | Error por palabra en el banco de audio (desarrollo) | Apache-2.0 | Conservar el aviso y la licencia |
 | Voces de Windows (Sabina y Raúl, OneCore) | Grabaciones sintéticas del banco de audio | Parte de la licencia de Windows | Solo como datos de prueba de este repositorio privado; antes de publicarlo o distribuir las grabaciones, revisar los términos de Microsoft |
+
+## Atribuciones
+
+Texto que la aplicación mostrará en «Acerca de» y que acompaña a los modelos descargados (`just modelos`):
+
+- «Parakeet TDT 0.6B v3», de NVIDIA, con licencia CC-BY-4.0
+  (<https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3>). Se usa la conversión a ONNX int8 de istupakov, sin
+  otros cambios.
+- «Silero VAD», de Silero Team, con licencia MIT (<https://github.com/snakers4/silero-vad>).
+
+Las revisiones exactas y los SHA-256 están en `src/meeting_copilot/adapters/models/catalog.py`.
 
 El repositorio es privado y no lleva licencia propia: todos los derechos reservados.

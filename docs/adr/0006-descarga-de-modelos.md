@@ -1,6 +1,6 @@
 # 0006. Descarga explícita de modelos: el único módulo con red
 
-- Estado: propuesta (pendiente de la aprobación de Alejandro antes de programar)
+- Estado: aceptada (aprobada por Alejandro el 6-dic-2026, antes de programar)
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas
 - Desarrolla: ADR 0001 (todo local) y la decisión 48 de `docs/decisiones.md`
