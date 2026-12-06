@@ -18,15 +18,17 @@
 ## 3. Interfaz
 
 - [ ] 3.1 PySide6 y pytest-qt; `ui/bridge.py` con señales (se comprueba con `just test -k bridge`: aviso desde otro hilo llega al de la interfaz)
-- [ ] 3.2 Vista en vivo: filas con hora, «transcribiendo», desplazamiento, estado, medidores, avisos, título, Guardar y pregunta al parar o cerrar (se comprueba con `just test -k panel` y `qtbot`)
+- [ ] 3.2 Vista en vivo: filas con hora, «transcribiendo», desplazamiento, estado, medidores, avisos, título, Guardar y pregunta al parar o salir (se comprueba con `just test -k panel` y `qtbot`)
 - [ ] 3.3 Diálogo de configuración: selectores desde los puertos, estado de motores, medidores de prueba y bloqueo mientras graba (se comprueba con `just test -k config_dialog`)
 - [ ] 3.4 Vista de reuniones: lista, lectura y borrar con confirmación (se comprueba con `just test -k reuniones`)
-- [ ] 3.5 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
+- [ ] 3.5 Bandeja del sistema: cerrar esconde, icono parado y escuchando, menú de clic derecho, Salir con pregunta, notificaciones sin texto y una sola instancia (se comprueba con `just test -k bandeja` y `qtbot`)
+- [ ] 3.6 Iconos SVG propios en `ui/icons/`, incluidos en el paquete (se comprueba con `just test -k iconos`: todos existen y cargan)
+- [ ] 3.7 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
 
 ## 4. Composición y prueba real
 
 - [ ] 4.1 `bootstrap.py`: `EngineCatalog`, registros de configuración y archivo, fábrica de sesiones y `run_panel()`; `__main__.py` y `just panel` (se comprueba con `just test -k bootstrap`)
-- [ ] 4.2 Prueba a mano con `just panel`: elegir dispositivos, empezar con una voz por los altavoces, ver filas con hora y «transcribiendo», parar, guardar y abrir la reunión en la lista (se comprueba a mano, con capturas en el PR)
+- [ ] 4.2 Prueba a mano con `just panel`: elegir dispositivos, empezar con una voz por los altavoces, ver filas con hora y «transcribiendo», cerrar a la bandeja y seguir escuchando, parar y guardar desde el menú, abrir la reunión en la lista y salir (se comprueba a mano, con capturas en el PR)
 
 ## 5. Documentación y cierre
 

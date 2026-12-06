@@ -43,7 +43,12 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
   - **Configuración**: el diálogo con la configuración mínima, medidores de prueba y el estado de cada motor;
   - **Reuniones**: lista de reuniones guardadas, con fecha, título, duración y frases, una vista de lectura, abrir la
     carpeta y borrar.
-  - Puente de hilos: los avisos de la sesión llegan a la interfaz por señales de Qt.
+  - **Bandeja del sistema:** cerrar la ventana la esconde en la bandeja, siempre. El icono distingue parado y
+    escuchando. El menú de clic derecho tiene Mostrar, Empezar/Parar, Guardar, Reuniones, Configuración, Abrir la
+    carpeta y Salir;
+  - **notificaciones** de Windows con el estado, nunca con texto de la reunión;
+  - **iconos** SVG propios y una sola instancia del programa;
+  - puente de hilos: los avisos de la sesión llegan a la interfaz por señales de Qt.
 - **Raíz de composición:** registros `SETTINGS_STORES` y `ARCHIVES`, `EngineCatalog` a partir de los registros, y la
   fábrica de sesiones que recibe la interfaz.
 - **Orden `just panel`:** abre el panel.

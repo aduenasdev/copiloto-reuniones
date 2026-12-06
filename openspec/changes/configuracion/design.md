@@ -44,7 +44,8 @@
 - **Guardar:** se puede pulsar en marcha (guarda lo que hay hasta ahora) o parada. Si la reunión ya está guardada,
   la sobrescribe en el mismo fichero.
 - **Pregunta «¿Guardar la transcripción?»** con Guardar, No guardar y Cancelar. Sale al pulsar Parar, Empezar (otra
-  reunión) o al cerrar, si hay frases sin guardar (ADR 0007).
+  reunión) o Salir, si hay frases sin guardar (ADR 0007). Cerrar la ventana (✕) no pregunta, porque no sale: la
+  ventana se va a la bandeja.
 - **Avisos y errores:** en una franja inferior. Los avisos de `on_warning` se quitan solos cuando vuelve el sonido de
   esa fuente. Los errores se cierran a mano.
 - **⚙** abre la configuración, que está bloqueada mientras graba. **🗂** abre las reuniones.
@@ -110,6 +111,57 @@
   entiende sale como «no se puede leer», no se esconde.
 - Al elegir una reunión, abajo sale su texto, solo para leer.
 - Borrar pide confirmación y borra el fichero.
+
+### 4. Bandeja del sistema, iconos y notificaciones
+
+```
+                                   ┌──────────────────────────────┐
+                                   │ ▶ Mostrar el panel           │
+                                   │ ■ Parar           (en marcha)│
+                                   │ 💾 Guardar                    │
+                                   │ ──────────────────────────── │
+                                   │ 🗂 Reuniones…                 │
+                                   │ ⚙ Configuración…  (parado)   │
+                                   │ 📂 Abrir la carpeta           │
+                                   │ ──────────────────────────── │
+                                   │ ✕ Salir                      │
+                                   └──────────────────────────────┘
+ Barra de tareas:  … ^  🔴🎙  ESP  10:43
+                         └ icono del programa: gris parado, con punto rojo escuchando
+```
+
+- **Cerrar la ventana (✕) la esconde en la bandeja, siempre.** El programa y la reunión siguen. La primera vez, una
+  notificación lo explica: «El copiloto sigue en la bandeja. Para salir, clic derecho en el icono → Salir».
+- **Icono de la bandeja:**
+  - gris con el programa parado;
+  - con un punto rojo mientras escucha. Así el aviso visible de «escuchando» (decisión 51) sigue ahí aunque la
+    ventana esté escondida;
+  - el texto al pasar el ratón: «Copiloto: escuchando 00:12:41» o «Copiloto: parado».
+- **Clic izquierdo** en el icono muestra la ventana o la esconde. **Clic derecho** abre el menú:
+  - Mostrar el panel;
+  - Empezar o Parar, según el estado;
+  - Guardar, activo si hay frases;
+  - Reuniones…;
+  - Configuración…, solo con el programa parado;
+  - Abrir la carpeta de reuniones;
+  - Salir: pregunta si hay frases sin guardar, para la sesión y cierra el programa.
+- **Notificaciones de Windows** (`QSystemTrayIcon.showMessage`):
+  - qué dicen:
+    - la ventana se fue a la bandeja (solo la primera vez);
+    - empieza o para la escucha estando la ventana escondida;
+    - reunión guardada;
+    - aviso de fuente silenciada o error, si la ventana está escondida;
+  - nunca llevan texto ni título de la reunión (ADR 0007), porque pueden verse en una pantalla compartida;
+  - pulsar una notificación muestra la ventana.
+- **Una sola instancia:** si se lanza `just panel` con el programa ya abierto, se muestra la ventana que ya estaba
+  (`QLocalServer` con un nombre propio del usuario; es una conexión local, no de red) y la segunda copia termina.
+- **Iconos:**
+  - un juego propio de SVG sencillos en `src/meeting_copilot/ui/icons/`: programa (micrófono con bocadillo),
+    programa escuchando (con punto rojo), empezar, parar, guardar, configuración, reuniones, carpeta, salir, aviso y
+    error;
+  - dibujados para este proyecto, así que no hay licencia de terceros que anotar;
+  - se pintan con el color del tema, para que se vean igual en oscuro;
+  - la ventana y la barra de tareas usan el icono del programa.
 
 ## Decisiones
 
@@ -205,5 +257,7 @@ frases: 212
 - **El tamaño de PySide6** en el entorno. Es aceptado en el ADR 0003.
 - **Muchas frases en una reunión larga.** Una lista con modelo (`QListView` y un modelo propio) aguanta miles de
   filas. Se mide con 5 000 frases sintéticas: añadir una no debe tardar más de 5 ms.
-- **Cerrar con la sesión en marcha:** `closeEvent` hace la pregunta, para la sesión y espera a que termine antes de
-  cerrar.
+- **Salir con la sesión en marcha:** Salir hace la pregunta, para la sesión y espera a que termine antes de cerrar
+  el programa. `closeEvent` de la ventana solo la esconde.
+- **Windows sin bandeja del sistema** (`QSystemTrayIcon.isSystemTrayAvailable()` falso, raro): entonces ✕ sale como
+  una ventana normal, con la pregunta. Así nunca queda un programa invisible y sin forma de cerrarlo.
