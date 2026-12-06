@@ -17,6 +17,7 @@ import wave
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, cast
 
 import jiwer
 import numpy as np
@@ -82,7 +83,7 @@ def integrity_problems(audio_dir: Path = AUDIO_DIR) -> list[str]:
             problems.append(f"{clip.id}: tipo «{clip.tipo}»; los válidos son {', '.join(TYPES)}")
         if clip.tipo == "sin-voz" and clip.referencia:
             problems.append(f"{clip.id}: una grabación sin voz no lleva referencia")
-        if clip.tipo != "sin-voz" and not clip.referencia.strip():
+        if clip.tipo != "sin-voz" and not normalize(clip.referencia):
             problems.append(f"{clip.id}: falta la referencia")
         path = audio_dir / clip.fichero
         if not path.exists():
@@ -99,6 +100,9 @@ def integrity_problems(audio_dir: Path = AUDIO_DIR) -> list[str]:
             problems.append(
                 f"{clip.id}: dura {seconds:.2f} s y el manifiesto dice {clip.duracion} s"
             )
+    for label, values in (("id", [c.id for c in clips]), ("fichero", [c.fichero for c in clips])):
+        repeated = sorted({v for v in values if values.count(v) > 1})
+        problems += [f"{value}: {label} repetido en el manifiesto" for value in repeated]
     listed = {clip.fichero for clip in clips}
     problems += [
         f"{path.name}: no está en el manifiesto"
@@ -112,18 +116,25 @@ def missing_cases(clips: Sequence[Clip]) -> list[str]:
     """Casos obligatorios (spec `banco-de-audio`) que no están en el banco."""
     by_id = {clip.id: clip for clip in clips}
     single_voices = {c.voces[0] for c in clips if c.tipo == "limpio" and len(c.voces) == 1}
+
+    def is_type(clip_id: str, tipo: str) -> bool:
+        return clip_id in by_id and by_id[clip_id].tipo == tipo
+
     checks: list[tuple[str, bool]] = [
         ("voz limpia de dos voces distintas", len(single_voices) >= 2),
-        ("dos turnos con una pausa", "pausas" in by_id),
+        ("dos turnos con una pausa", is_type("pausas", "limpio")),
         (
             f"discurso de más de {LONG_SECONDS:.0f} s",
             "largo" in by_id and by_id["largo"].duracion > LONG_SECONDS,
         ),
-        ("silencio", "silencio" in by_id and by_id["silencio"].tipo == "sin-voz"),
-        ("solo ruido", "ruido" in by_id and by_id["ruido"].tipo == "sin-voz"),
-        ("voz con ruido", "voz-con-ruido" in by_id),
-        ("dos voces que se pisan", "solapado" in by_id and len(by_id["solapado"].voces) >= 2),
-        ("voz baja", "voz-baja" in by_id),
+        ("silencio", is_type("silencio", "sin-voz")),
+        ("solo ruido", is_type("ruido", "sin-voz")),
+        ("voz con ruido", is_type("voz-con-ruido", "dificil")),
+        (
+            "dos voces que se pisan",
+            is_type("solapado", "dificil") and len(by_id["solapado"].voces) >= 2,
+        ),
+        ("voz baja", is_type("voz-baja", "dificil")),
     ]
     return [name for name, ok in checks if not ok]
 
@@ -152,8 +163,15 @@ class TimedRecognizer:
             self.durations.append(time.perf_counter() - start)
 
 
-class _Quiet:
-    """Quien escucha en el banco: no hace nada; el resultado se lee de la transcripción."""
+class _ErrorCounter:
+    """Quien escucha en el banco: el texto sale de la transcripción; aquí solo se cuentan errores.
+
+    Un motor que falla en cada trozo deja la transcripción vacía, y eso pasaría por «cero palabras
+    inventadas»: por eso los errores cuentan y hacen fallar la evaluación.
+    """
+
+    def __init__(self) -> None:
+        self.errors = 0
 
     def on_utterance(self, utterance: Utterance) -> None:
         pass
@@ -162,7 +180,7 @@ class _Quiet:
         pass
 
     def on_error(self, message: str) -> None:
-        pass
+        self.errors += 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,6 +188,7 @@ class ClipResult:
     clip: Clip
     hypothesis: str
     durations: tuple[float, ...]
+    errors: int = 0
 
     @property
     def wer(self) -> float:
@@ -191,6 +210,7 @@ class Report:
     p50: float | None = field(init=False)
     p95: float | None = field(init=False)
     rtf: float = field(init=False)
+    errores: int = field(init=False)
 
     def __post_init__(self) -> None:
         durations = [d for r in self.results for d in r.durations]
@@ -201,6 +221,7 @@ class Report:
         object.__setattr__(self, "p50", percentile(durations, 50))
         object.__setattr__(self, "p95", percentile(durations, 95))
         object.__setattr__(self, "rtf", sum(durations) / audio if audio else 0.0)
+        object.__setattr__(self, "errores", sum(r.errors for r in self.results))
 
 
 def corpus_wer(results: Sequence[ClipResult], tipo: str) -> float | None:
@@ -230,11 +251,13 @@ def evaluate(
     for clip in clips:
         source = WavFileSource(Speaker.OTROS, audio_dir / clip.fichero)
         before = len(timed.durations)
-        session = LiveSession([source], vad_factory, timed, _Quiet(), clock=lambda: 0.0)
+        listener = _ErrorCounter()
+        session = LiveSession([source], vad_factory, timed, listener, clock=lambda: 0.0)
         session.start()
         session.stop()
         hypothesis = " ".join(u.text for u in session.transcript.utterances)
-        results.append(ClipResult(clip, hypothesis, tuple(timed.durations[before:])))
+        durations = tuple(timed.durations[before:])
+        results.append(ClipResult(clip, hypothesis, durations, listener.errors))
     return Report(names[0], names[1], tuple(results))
 
 
@@ -266,8 +289,29 @@ class Thresholds:
         return f"{self.vad}+{self.asr}"
 
 
+THRESHOLD_FIELDS = frozenset(
+    {"vad", "asr", "wer_limpio_max", "wer_dificil_max", "inventadas_max", "p95_max_s"}
+)
+
+
 def load_thresholds(path: Path) -> list[Thresholds]:
+    """Lee los umbrales. Una clave desconocida o que falta es un error, nunca una lista vacía."""
     data = tomllib.loads(path.read_text(encoding="utf-8"))
+    unknown = set(data) - {"combinacion"}
+    if unknown:
+        msg = f"{path.name}: claves desconocidas {sorted(unknown)}; se espera [[combinacion]]."
+        raise ValueError(msg)
+    items = data.get("combinacion", [])
+    if not isinstance(items, list):
+        msg = f"{path.name}: «combinacion» debe ser una lista de tablas ([[combinacion]])."
+        raise ValueError(msg)
+    entries = cast(list[dict[str, Any]], items)
+    for index, item in enumerate(entries, start=1):
+        if set(item) ^ THRESHOLD_FIELDS:
+            missing = sorted(THRESHOLD_FIELDS - set(item))
+            extra = sorted(set(item) - THRESHOLD_FIELDS)
+            msg = f"{path.name}: combinación {index}: faltan {missing} y sobran {extra}."
+            raise ValueError(msg)
     return [
         Thresholds(
             vad=str(item["vad"]),
@@ -277,7 +321,7 @@ def load_thresholds(path: Path) -> list[Thresholds]:
             inventadas_max=int(item["inventadas_max"]),
             p95_max_s=float(item["p95_max_s"]),
         )
-        for item in data.get("combinacion", [])
+        for item in entries
     ]
 
 
@@ -296,8 +340,12 @@ def check(report: Report, limits: Thresholds) -> list[str]:
         ("latencia p95 (s)", report.p95, limits.p95_max_s),
     ]
     for metric, value, limit in measured:
-        if value is not None and value > limit:
+        if value is None:
+            failures.append(f"{limits.name}: {metric} sin medir (no hay grabaciones o trozos)")
+        elif value > limit:
             failures.append(f"{limits.name}: {metric} {num(value)} > {num(limit)}")
+    if report.errores:
+        failures.append(f"{limits.name}: {report.errores} errores del detector o del motor")
     return failures
 
 
@@ -326,6 +374,7 @@ def format_report(report: Report) -> str:
         f"Palabras inventadas: {report.inventadas}",
         f"Latencia p50 / p95:  {_cell(report.p50, 3)} s / {_cell(report.p95, 3)} s",
         f"Tiempo real:         {num(report.rtf, 3)} (menos de 1 es más rápido que el audio)",
+        f"Errores:             {report.errores}",
     ]
     return "\n".join(lines)
 
@@ -345,6 +394,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(exc, file=sys.stderr)
         return 2
     print(format_report(report))
+    if report.errores:
+        print(f"{report.errores} errores del detector o del motor.", file=sys.stderr)
+        return 1
     return 0
 
 

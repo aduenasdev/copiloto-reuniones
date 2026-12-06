@@ -132,8 +132,13 @@ def pink_noise(seconds: float, rms_dbfs: float, seed: int) -> Samples:
     return noise.astype(np.float32)
 
 
-def add_noise(speech: Samples, snr_db: float, seed: int) -> Samples:
-    noise_db = 20 * np.log10(max(rms(speech), 1e-9)) - snr_db
+def add_noise(
+    speech: Samples, snr_db: float, seed: int, reference: Samples | None = None
+) -> Samples:
+    """Suma ruido rosa con la relación señal-ruido pedida, medida sobre `reference` (la voz sin
+    los silencios de los bordes) si se da, o sobre `speech`."""
+    level = rms(speech if reference is None else reference)
+    noise_db = 20 * np.log10(max(level, 1e-9)) - snr_db
     return limit(speech + pink_noise(len(speech) / SAMPLE_RATE, noise_db, seed))
 
 
@@ -163,7 +168,7 @@ def build_recordings(synth: Synth) -> list[Recording]:
             "dificil",
             ("Raul",),
             text["r2"],
-            add_noise(pad(voice["r2"]), snr_db=10, seed=1),
+            add_noise(pad(voice["r2"]), snr_db=10, seed=1, reference=voice["r2"]),
         ),
         Recording(
             "solapado",
@@ -192,8 +197,8 @@ def sha256(path: Path) -> str:
 
 
 def _toml_string(value: str) -> str:
-    # El escape de JSON es válido en las cadenas básicas de TOML.
-    return json.dumps(value, ensure_ascii=False)
+    # El escape de JSON es válido en las cadenas básicas de TOML, salvo U+007F, que TOML prohíbe.
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def render_manifest(entries: Sequence[Entry]) -> str:

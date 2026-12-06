@@ -18,4 +18,4 @@
 ## 4. Documentación
 
 - [x] 4.1 `docs/licencias.md` (jiwer y voces de Windows), `docs/plan.md` y `AGENTS.md` (mapa y cómo añadir un umbral) (se comprueba leyendo los ficheros)
-- [ ] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
+- [x] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)

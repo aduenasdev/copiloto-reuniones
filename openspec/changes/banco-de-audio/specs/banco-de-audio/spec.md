@@ -58,6 +58,15 @@ Para cada combinación de motores, el banco SHALL calcular:
 - **WHEN** el motor devuelve «Gracias.» en `silencio.wav`
 - **THEN** las palabras inventadas suben en 1 y el WER de voz limpia no cambia
 
+### Requirement: Errores de los motores
+El banco SHALL contar los errores del detector o del motor que avisa la sesión. Cualquier error SHALL hacer fallar
+`just banco` y la comprobación de umbrales.
+
+#### Scenario: Motor que falla
+- **WHEN** el motor lanza una excepción con cada trozo (grabaciones sintéticas generadas en la prueba)
+- **THEN** los errores se cuentan, `just banco` termina con un código distinto de 0 y la comprobación de umbrales
+  falla, aunque no haya ninguna palabra inventada
+
 ### Requirement: Ejecución por motores
 `just banco` SHALL pasar cada grabación por la sesión en vivo con el adaptador de WAV y con el detector y el motor de
 voz elegidos por nombre en `bootstrap`, y SHALL mostrar las métricas de cada grabación y las totales. El motor de voz
@@ -90,6 +99,14 @@ hacer fallar la comprobación.
 #### Scenario: Nombre mal escrito
 - **WHEN** `umbrales.toml` nombra un motor que no está en el registro de `bootstrap`
 - **THEN** `just check` falla
+
+#### Scenario: Fichero de umbrales mal escrito
+- **WHEN** `umbrales.toml` usa una tabla con otro nombre (por ejemplo, `[[combinaciones]]`) o le falta un campo
+- **THEN** `just check` falla en lugar de quedarse sin umbrales que comprobar
+
+#### Scenario: Métrica sin medir
+- **WHEN** una combinación no transcribe ningún trozo o el banco no tiene grabaciones de un tipo
+- **THEN** la comprobación falla y dice qué métrica quedó sin medir
 
 ### Requirement: Fuente de audio desde un WAV
 El adaptador `adapters/audio/wav_file.py` SHALL cumplir el puerto `AudioSource` leyendo un WAV de 16 kHz, mono y 16
