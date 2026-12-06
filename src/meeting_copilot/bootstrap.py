@@ -11,10 +11,13 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
+from meeting_copilot.adapters.audio.fake import FakeAudioDevices
+from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
 from meeting_copilot.adapters.vad.fake import FakeVoiceActivityDetector
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.core.ports import (
+    AudioDevices,
     AudioSource,
     SessionListener,
     SpeechRecognizer,
@@ -22,6 +25,10 @@ from meeting_copilot.core.ports import (
     VoiceActivityDetector,
 )
 
+AUDIO_DEVICES: Mapping[str, Callable[[], AudioDevices]] = {
+    "fake": FakeAudioDevices,
+    "wasapi": WasapiDevices,
+}
 DETECTORS: Mapping[str, Callable[[], VoiceActivityDetector]] = {
     "fake": FakeVoiceActivityDetector,
 }
@@ -37,6 +44,7 @@ GENERATORS: Mapping[str, Callable[[], TextGenerator]] = {
 class EngineChoice:
     """Qué adaptador usar en cada puerto. Más adelante se leerá de la configuración."""
 
+    audio: str = "fake"
     vad: str = "fake"
     asr: str = "fake"
     llm: str = "fake"
@@ -61,6 +69,11 @@ def build_live_session(
     vad_factory = pick(DETECTORS, "detector de voz", choice.vad)
     recognizer = pick(RECOGNIZERS, "motor de voz", choice.asr)()
     return LiveSession(sources, vad_factory, recognizer, listener)
+
+
+def build_audio_devices(choice: EngineChoice | None = None) -> AudioDevices:
+    choice = choice or EngineChoice()
+    return pick(AUDIO_DEVICES, "sistema de audio", choice.audio)()
 
 
 def build_text_generator(choice: EngineChoice | None = None) -> TextGenerator:
