@@ -1,0 +1,81 @@
+[project]
+name = "meeting-copilot"
+version = "0.1.0"
+description = "Copiloto de reuniones 100 % local para Windows: transcripción en vivo y sugerencias de respuesta."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "Alejandro Dueñas" }]
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "commitizen",
+    "deptry",
+    "hypothesis",
+    "import-linter",
+    "pip-audit",
+    "pyright[nodejs]",
+    "pytest",
+    "pytest-cov",
+    "pytest-socket",
+    "ruff",
+]
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PTH", "N", "C4", "PL", "T20"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["meeting_copilot", "scripts"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "PLR0913"]
+"scripts/**" = ["S603", "S607", "T201"]
+
+# ---------------------------------------------------------------- pyright
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# --allow-hosts: cualquier conexión fuera del propio equipo falla (barrera «100 % local»).
+addopts = [
+    "--strict-markers",
+    "--allow-hosts=127.0.0.1,::1",
+    "--cov=src",
+    "--cov=scripts",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-fail-under=90",
+]
+
+[tool.coverage.run]
+branch = true
+
+# ---------------------------------------------------------------- deptry
+[tool.deptry]
+known_first_party = ["meeting_copilot"]
+
+# ---------------------------------------------------------------- Commitizen
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+version_files = ["src/meeting_copilot/__init__.py:__version__"]
+tag_format = "v$version"
+update_changelog_on_bump = true
+changelog_file = "CHANGELOG.md"

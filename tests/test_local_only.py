@@ -1,0 +1,106 @@
+"""Barrera «100 % local»: nada sale del equipo."""
+
+from __future__ import annotations
+
+import ast
+import socket
+from pathlib import Path
+
+import pytest
+
+SRC = Path(__file__).resolve().parents[1] / "src"
+NETWORK_MODULES = frozenset(
+    {
+        "aiohttp",
+        "asyncio.open_connection",
+        "ftplib",
+        "grpc",
+        "http.client",
+        "http.server",
+        "httpx",
+        "huggingface_hub",
+        "imaplib",
+        "poplib",
+        "requests",
+        "smtplib",
+        "socket",
+        "socketserver",
+        "ssl",
+        "urllib.request",
+        "urllib3",
+        "websocket",
+        "websockets",
+        "xmlrpc.client",
+    }
+)
+DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
+# Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
+# (decisión 48) podrá entrar aquí, y con su propio cambio de OpenSpec.
+ALLOWED: dict[str, frozenset[str]] = {}
+
+
+def imported_names(node: ast.AST) -> list[str]:
+    """Nombres que importa un nodo: import, from … import o importación dinámica literal."""
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names]
+    if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        return [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
+    if isinstance(node, ast.Call) and node.args:
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        first = node.args[0]
+        if name in DYNAMIC_IMPORTERS and isinstance(first, ast.Constant):
+            return [str(first.value)]
+    return []
+
+
+def network_imports(source: str) -> set[str]:
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        for name in imported_names(node):
+            found.update(m for m in NETWORK_MODULES if name == m or name.startswith(f"{m}."))
+    return found
+
+
+def test_detecta_importaciones_de_red() -> None:
+    source = "import requests\nfrom urllib import request\nimport json\nfrom . import socket\n"
+    assert network_imports(source) == {"requests", "urllib.request"}
+
+
+def test_detecta_importaciones_dinamicas_y_asyncio() -> None:
+    source = (
+        "import importlib\n"
+        "importlib.import_module('httpx')\n"
+        "__import__('ssl')\n"
+        "from asyncio import open_connection\n"
+        "importlib.import_module(nombre)\n"
+        "print('requests')\n"
+    )
+    assert network_imports(source) == {"httpx", "ssl", "asyncio.open_connection"}
+
+
+def test_la_aplicacion_no_importa_librerias_de_red() -> None:
+    offenders: dict[str, list[str]] = {}
+    for path in sorted(SRC.rglob("*.py")):
+        module = ".".join(path.relative_to(SRC).with_suffix("").parts)
+        found = network_imports(path.read_text(encoding="utf-8")) - ALLOWED.get(module, frozenset())
+        if found:
+            offenders[module] = sorted(found)
+    assert not offenders, f"Importaciones de red en la aplicación: {offenders}"
+
+
+@pytest.mark.filterwarnings("ignore:A test tried to use socket")
+def test_conexion_hacia_fuera_bloqueada() -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(1)
+        with pytest.raises(RuntimeError, match=r"192\.0\.2\.1"):
+            sock.connect(("192.0.2.1", 80))  # TEST-NET-1: nunca enrutable
+
+
+def test_el_propio_equipo_esta_permitido() -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        port = server.getsockname()[1]
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            pass

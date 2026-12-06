@@ -1,0 +1,11 @@
+[importlinter]
+root_package = meeting_copilot
+
+[importlinter:contract:capas]
+name = Capas: la interfaz arriba, el núcleo abajo; captura y transcripción no se conocen
+type = layers
+layers =
+    meeting_copilot.ui
+    meeting_copilot.app
+    meeting_copilot.audio | meeting_copilot.transcription
+    meeting_copilot.core
