@@ -1,1 +1,1 @@
-"""Tipos y reglas del dominio. No depende de ninguna otra capa."""
+"""Dominio y puertos. Sin E/S y sin depender de ninguna otra parte de la aplicación."""

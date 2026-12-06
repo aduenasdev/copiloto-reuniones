@@ -5,7 +5,9 @@ description = "Copiloto de reuniones 100 % local para Windows: transcripción en
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 authors = [{ name = "Alejandro Dueñas" }]
-dependencies = []
+dependencies = [
+    "numpy>=2.2,<3",
+]
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
