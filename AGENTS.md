@@ -66,7 +66,9 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   hablará con un servidor local de modelos. Los modelos se descargan solo con `just modelos descargar` (ADR 0006):
   `adapters/models/download.py` es el único módulo con red, solo con `urllib.request`, solo hacia Hugging Face por
   HTTPS, con revisión fijada y SHA-256 por fichero, y solo lo importa `adapters/models/cli.py`. Las pruebas lo hacen
-  cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. La aplicación carga los modelos desde
+  cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. `PySide6.QtNetwork` cuenta como red;
+  solo `ui/single_instance.py` importa de él `QLocalServer` y `QLocalSocket`, una tubería local del usuario, no red
+  (ADR 0009). La aplicación carga los modelos desde
   su carpeta y nunca descarga nada por su cuenta.
 - **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
   nunca lo que se dijo.

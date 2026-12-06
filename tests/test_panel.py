@@ -6,6 +6,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
@@ -366,3 +367,36 @@ def test_bridge_frase_desde_otro_hilo_llega_al_de_la_interfaz(
     worker.start()
     worker.join()
     qtbot.waitUntil(lambda: seen == [True])
+
+
+def test_panel_frase_rezagada_de_la_reunion_anterior_se_descarta(kit: Kit, qtbot: QtBot) -> None:
+    panel = kit.panel
+    panel.start()
+    wait_phrases(qtbot, kit)
+    old_bridge = panel.bridge
+    kit.answers.queue = [Answer.DISCARD]
+    panel.stop()
+    panel.start()
+    wait_phrases(qtbot, kit)
+    assert panel.bridge is not old_bridge
+    before = panel.window.model.rowCount()
+    panel.show_utterance(Utterance(Speaker.OTROS, "rezagada", 99.0, 100.0))
+    assert panel.window.model.rowCount() == before + 1
+    stale = SessionBridge()
+    stale.utterance.connect(panel.show_utterance)
+    stale.on_utterance(Utterance(Speaker.OTROS, "de la anterior", 1.0, 2.0))
+    qtbot.wait(20)
+    assert panel.window.model.rowCount() == before + 1
+
+
+def test_panel_configuracion_que_no_se_puede_guardar_avisa(
+    kit: Kit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(_settings: Settings) -> None:
+        raise PermissionError
+
+    monkeypatch.setattr(kit.store, "save", broken)
+    kit.panel.apply_settings(kit.panel.settings)
+    assert kit.panel.window.notices.texts == [
+        "The settings could not be saved (PermissionError): they apply until you quit."
+    ]

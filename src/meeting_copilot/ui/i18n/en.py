@@ -115,6 +115,9 @@ TEXTS = Texts(
     engine_generator="text model",
     notice_model_missing="The model of «{name}» is missing. Download it with: {command}",
     notice_settings_unreadable="The settings could not be read: using the defaults.",
+    notice_settings_save_failed=(
+        "The settings could not be saved ({error}): they apply until you quit."
+    ),
     notice_save_failed="The meeting could not be saved ({error}).",
     notice_load_failed="That meeting could not be read.",
     notice_delete_failed="The meeting could not be deleted ({error}).",
