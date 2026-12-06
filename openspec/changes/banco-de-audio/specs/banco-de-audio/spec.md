@@ -3,16 +3,7 @@
 ### Requirement: Grabaciones con referencia
 El banco SHALL guardar en `tests/audio/` grabaciones WAV de 16 kHz, mono y 16 bits, todas listadas en
 `tests/audio/banco.toml` con su identificador, su tipo (`limpio`, `dificil` o `sin-voz`), sus voces, su texto de
-referencia y el hash SHA-256 del fichero. Las de tipo `sin-voz` SHALL tener la referencia vacía y las demás, no. El
-banco SHALL cubrir, como mínimo:
-- voz limpia de dos voces distintas;
-- dos turnos separados por una pausa de más de 1 s;
-- un discurso continuo de más de 15 s;
-- silencio;
-- solo ruido;
-- voz con ruido;
-- dos voces que se pisan;
-- voz baja.
+referencia y el hash SHA-256 del fichero. Las de tipo `sin-voz` SHALL tener la referencia vacía y las demás, no.
 
 #### Scenario: Banco íntegro
 - **WHEN** se ejecuta `just check` con el banco tal como está en el repositorio
@@ -22,6 +13,21 @@ banco SHALL cubrir, como mínimo:
 #### Scenario: Grabación cambiada
 - **WHEN** un WAV del banco cambia sin regenerar el manifiesto (por ejemplo, `limpio-sabina.wav`)
 - **THEN** `just check` falla y nombra la grabación cuyo hash no coincide
+
+### Requirement: Casos que cubre el banco
+El banco SHALL incluir, como mínimo:
+- voz limpia de dos voces distintas;
+- dos turnos separados por una pausa de más de 1 s;
+- un discurso continuo de más de 15 s;
+- silencio;
+- solo ruido;
+- voz con ruido;
+- dos voces que se pisan;
+- voz baja.
+
+#### Scenario: Falta un caso
+- **WHEN** se quita del manifiesto la grabación `largo`, o se acorta a menos de 15 s
+- **THEN** `just check` falla y dice qué caso falta
 
 ### Requirement: Banco reproducible
 El banco SHALL poder regenerarse con una sola orden (`just banco-generar`) a partir de las voces de Windows y de una
