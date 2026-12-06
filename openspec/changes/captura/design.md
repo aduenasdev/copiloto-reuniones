@@ -77,9 +77,10 @@ llega. El prototipo del estudio (`D:\tmp\bench-voz\estudio-groq\prueba_captura2.
 
 - Una salida silenciada en Windows entrega bloques de ceros exactos. Un micrófono silenciado también. Un micrófono
   real con la sala callada nunca da ceros exactos, porque siempre hay algo de ruido.
-- `LiveSession` cuenta, por fuente, los segundos seguidos de trozos todo a cero. Al llegar a 3 s avisa una vez a
-  quien escucha, con `on_error`: «La fuente Otros solo entrega silencio absoluto: ¿está silenciada la salida o el
-  micrófono, o es otro dispositivo?».
+- `LiveSession` cuenta, por fuente, las muestras seguidas de trozos todo a cero (en muestras enteras: sumar 0,1 s
+  treinta veces no da 3,0). Al llegar a 3 s avisa una vez a quien escucha con un método nuevo de
+  `SessionListener`, `on_warning`, porque no es un fallo y el banco no debe contarlo como error: «La fuente Otros
+  solo entrega silencio absoluto: ¿está silenciada la salida o el micrófono, o es otro dispositivo?».
 - La cuenta se reinicia en cuanto llega un trozo con algo distinto de cero. Si el silencio vuelve, se avisa otra
   vez.
 - Vale para cualquier adaptador, y no cambia el puerto `AudioSource`.

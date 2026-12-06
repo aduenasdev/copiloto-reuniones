@@ -17,14 +17,14 @@ Cada punto es un cambio de OpenSpec, en este orden:
 1. **`banco-de-audio`:** hecho (PR #3). Banco sintético con las voces de Windows, `just banco`, y umbrales en
    `just check`, de momento sin ninguno.
    - Pendiente: voces reales, con permiso, en su propio cambio con ADR (son datos personales).
-2. **`descarga-de-modelos`:** en revisión (ADR 0006). `just modelos descargar` baja Parakeet v3 y Silero con
+2. **`descarga-de-modelos`:** hecho (PR #4, ADR 0006). `just modelos descargar` baja Parakeet v3 y Silero con
    revisión fijada, comprueba su SHA-256 y los guarda en `%LOCALAPPDATA%\meeting-copilot\modelos`; es el único
    módulo con red.
    - Pendiente para `transcripcion`: pasar a onnx-asr solo la carpeta verificada y poner `HF_HUB_OFFLINE=1` en
      `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
-3. **`captura`:**
-   - adaptador `adapters/audio/` del puerto `AudioSource`: micrófono y salida con PyAudioWPatch en modo *callback*;
-   - elección de dispositivos, aviso de silencio o salida silenciada y remuestreo a 16 kHz mono.
+3. **`captura`:** en revisión. Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
+   remuestreo a 16 kHz mono, aviso de fuente silenciada y `just captura`.
+   - Pendiente para `panel`: elegir los dispositivos en la ventana, guardarlos y avisar si uno se desconecta.
 4. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
    los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.
 5. **`transcripcion`:**
