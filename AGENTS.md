@@ -1,0 +1,148 @@
+# AGENTS.md · copiloto-reuniones
+
+Reglas para cualquier agente de IA (Claude Code, Gemini en Antigravity) o persona que trabaje en este repositorio.
+Léelas enteras antes de tocar nada.
+
+## Qué es
+
+Herramienta de escritorio para Windows que escucha una reunión, la transcribe en vivo separando lo que dice el usuario
+(«Yo», micrófono) de lo que dicen los demás («Otros», salida de audio) y, en la fase 2, sugiere respuestas rápidas.
+**Funciona 100 % en local:** ni el audio ni el texto salen del equipo. Python 3.12, PySide6, PyAudioWPatch, Silero VAD
+y Parakeet v3 con onnx-asr. Repositorio privado `aduenasdev/copiloto-reuniones`. El plan está en `docs/plan.md`; las
+decisiones, en `docs/decisiones.md` y `docs/adr/`.
+
+## Primer paso en un equipo nuevo
+
+```sh
+uv sync --frozen        # entorno y dependencias exactas
+just hooks              # ganchos de git: sin esto no hay barreras locales
+just check              # todo en verde antes de empezar
+```
+
+Herramientas necesarias en el PATH: `uv`, `just`, `prek`, `gitleaks` y Node (para `npx`).
+
+## Proceso: OpenSpec, una rama y un PR por cambio
+
+1. **Nivel de especificación según el riesgo** (el PR lo declara en su plantilla):
+   - ninguno, para una errata;
+   - una ficha corta en el PR, para un cambio pequeño sin comportamiento nuevo;
+   - un cambio de OpenSpec, para todo lo que cambia el comportamiento;
+   - una decisión aprobada antes de programar (ADR más cambio de OpenSpec), para lo que toca privacidad, audio en
+     disco, red o secretos.
+2. **Cambio de OpenSpec:** `just openspec new change <id>` y, dentro de `openspec/changes/<id>/`:
+   - `proposal.md`: por qué, qué cambia y **qué queda fuera**;
+   - las specs de cada capacidad, con requisitos SHALL/MUST y escenarios WHEN/THEN;
+   - `design.md`, si hay decisiones técnicas;
+   - `tasks.md`, donde cada tarea dice **cómo se comprueba**.
+3. `just openspec validate <id> --strict` en verde **antes de programar**.
+4. **Rama corta:** `feat/<id>`, `fix/<id>` o `chore/<id>`. Implementa y marca las tareas `- [x]`.
+5. **Commits convencionales en español:** `<tipo>(<ámbito>): <descripción>`, con el trailer `OpenSpec-Change: <id>`
+   (el gancho `commit-msg` lo exige en las ramas de cambio). Autor: `Alejandro Dueñas <aduenasdev@gmail.com>`, cuenta
+   de GitHub `aduenasdev`. Sin `Co-Authored-By` ni firmas de herramientas.
+6. **Antes del PR:** `just check` en verde (el gancho `pre-push` lo repite) y revisión del subagente `revisor`. No hay
+   CI: la salida de `just check` se pega en el PR.
+7. **PR a `main`** con la plantilla. El título se lee en el changelog: escríbelo para eso.
+8. **Los agentes nunca fusionan, nunca fuerzan un push, nunca usan `--no-verify` y nunca borran ramas ni el
+   repositorio.** Gemini revisa el PR con el *workflow* `revisar-pr` de Antigravity. Alejandro revisa y fusiona (merge
+   commit o rebase, nunca squash), **en otra sesión, nunca en la misma en que se abre el PR**. Solo un arreglo urgente,
+   con «urgente» en el título, puede fusionarse en la misma sesión.
+9. **El archivo de OpenSpec va en el mismo PR:** el último commit antes de abrirlo es
+   `just openspec archive <id> --yes`. Si la revisión pide cambios, se corrigen también las specs archivadas.
+
+Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). Antes de cambiar un comportamiento, léelas.
+
+## Quién hace qué
+
+| | Claude Code | Gemini (Antigravity) | Alejandro |
+|---|---|---|---|
+| Proponer el cambio de OpenSpec | Sí | No | Aprueba lo que toca privacidad, red o secretos |
+| Programar y hacer commits | Sí | No | Puede |
+| Revisar | Subagente `revisor` y `/code-review` | *Workflow* `revisar-pr` | Revisión final, en otra sesión |
+| Fusionar | Nunca | Nunca | Sí |
+
+## Reglas no negociables
+
+- **100 % local.** La aplicación no abre conexiones fuera del equipo; con `127.0.0.1` sí puede, porque la fase 2
+  hablará con un servidor local de modelos. Los modelos se descargan solo con una orden explícita, y ese será el
+  único módulo con librerías de red, aprobado en su propio cambio. Las pruebas lo hacen cumplir (`tests/test_local_only.py`).
+- **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
+  nunca lo que se dijo.
+- **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
+  busca y no se modifica: el gancho del agente lo bloquea.
+- **Idioma:** todo en español (docs, specs, commits, interfaz, comentarios y mensajes de error). En inglés solo los
+  identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+- **Capas** (`.importlinter`): `ui` → `app` → `audio` | `transcription` → `core`. Una capa solo importa las de
+  debajo; `audio` y `transcription` no se importan entre sí.
+- **Tipos estrictos** (pyright `strict`) y cobertura mínima del 90 %. No se baja un umbral ni se desactiva una regla
+  para que algo pase: se arregla el código. Si de verdad hace falta, va en la propuesta y lo aprueba Alejandro.
+- **Licencias:** el código de proyectos AGPL (por ejemplo, Natively) se puede leer, pero no copiar. Las licencias de
+  los modelos están en `docs/licencias.md`.
+
+## Barreras
+
+Son las mismas para personas y agentes, y fallan cerradas: si una comprobación no puede ejecutarse, la acción se
+bloquea.
+
+| Barrera | Dónde | Qué hace |
+|---|---|---|
+| `just check` | Gancho `pre-push`, gancho `Stop` de Claude Code y antes de cada PR | Formato, lint, tipos, capas, dependencias, pruebas con cobertura, secretos y OpenSpec |
+| Secretos | Gancho `pre-commit` (gitleaks sobre lo preparado), gancho del agente (gitleaks sobre lo que va a escribir o ejecutar) y `just secrets` (historial) | Bloquea, sin mostrar el secreto |
+| Mensajes de commit | Gancho `commit-msg` (`scripts/check_commit_msg.py`) | Formato convencional y trailer `OpenSpec-Change` |
+| Órdenes prohibidas | Permisos y gancho de Claude Code (todas las herramientas, también PowerShell y MCP) | Fusionar (también por la API), forzar un push, borrar ramas remotas, desactivar los ganchos (`--no-verify`, `SKIP`, `core.hooksPath`, `prek uninstall`) y `gh repo delete`, también con opciones globales y en órdenes compuestas o anidadas |
+| Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar, o de escribir con una orden, en `justfile`, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `.claude/`, `.agents/workflows/`, `.git/hooks/`, `openspec/config.yaml` y `scripts/agent_hooks/` |
+| Red | `pytest-socket` y `tests/test_local_only.py` | Las pruebas fallan si algo se conecta fuera o la aplicación importa librerías de red |
+
+GitHub Free no protege `main` ni bloquea secretos en un repositorio privado (ADR 0004). Por eso la última barrera es
+local y la revisión es de una persona. Antigravity no tiene ganchos: con Gemini valen los ganchos de git y `just check`.
+
+Los ganchos del agente analizan órdenes y rutas como texto: una variable o un alias pueden esconder el programa. No se
+busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice en el PR y lo decide Alejandro.
+
+## Dónde está cada cosa
+
+| Ruta | Qué hay |
+|---|---|
+| `src/meeting_copilot/` | La aplicación, por capas: `core`, `audio`, `transcription`, `app` y `ui` |
+| `tests/` | Pruebas con pytest; el banco de audio irá en `tests/audio/` |
+| `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
+| `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
+| `justfile` | Órdenes del proyecto (`just --list`) |
+| `pyproject.toml` · `uv.lock` | Dependencias y configuración de Ruff, pyright, pytest, deptry y Commitizen |
+| `.importlinter` · `.gitleaks.toml` · `.pre-commit-config.yaml` | Capas, secretos y ganchos de git |
+| `.claude/` | Ajustes, permisos, ganchos, el subagente `revisor` y las skills de OpenSpec |
+| `.agents/` | Skills de OpenSpec y el *workflow* `revisar-pr` para Antigravity |
+| `.gemini/settings.json` | Hace que Gemini CLI lea este fichero |
+| `.mcp.json` | Context7: documentación al día de las librerías |
+| `openspec/` | `config.yaml`, specs vigentes y cambios |
+| `docs/` | Estudio, decisiones, ADR, plan y licencias |
+
+## Cómo comprobar
+
+```sh
+just check                              # todo; termina en verde o dice qué falla
+just test -k nombre                     # una prueba
+just fmt                                # arregla formato y lint automático
+just audit                              # vulnerabilidades en dependencias (necesita red)
+just openspec validate --all --strict   # specs
+```
+
+## Trampas conocidas
+
+- **Captura *loopback* de WASAPI:**
+  - solo entrega datos mientras suena algo, así que una lectura bloqueante se cuelga: hay que leer siempre en modo
+    *callback*;
+  - si el dispositivo de salida está silenciado, llega silencio: hay que dejar elegir la salida y avisar.
+- **WASAPI compartido** solo acepta el formato del dispositivo (aquí, 48 kHz estéreo). Los modelos piden 16 kHz mono:
+  hay que remuestrear.
+- **Whisper alucina con el silencio** («Gracias.»). A ningún motor se le manda un trozo sin voz: para eso está el VAD.
+- **Rendimiento en CPU** (Core 5 120U, sin gráfica dedicada):
+  - Parakeet v3 int8 tarda 2,3 s en 8,2 s de audio; Whisper small, 10,5 s;
+  - más hilos empeoran Whisper (núcleos de eficiencia o calor);
+  - mide antes de suponer.
+- **PATH:** `just` y `prek` están en `%USERPROFILE%\.local\bin` y gitleaks, en su carpeta de WinGet. Una consola
+  abierta antes de instalarlos no los ve: hay que abrir otra.
+- **`VIRTUAL_ENV` de otro proyecto:** uv avisa y usa el `.venv` de este. No pasa nada.
+- **`just` en Windows usa PowerShell** (`windows-shell`): en las recetas no vale la sintaxis de bash.
+- **`openspec archive` con una capacidad nueva** deja en `openspec/specs/<capacidad>/spec.md` un `## Purpose` de
+  relleno («TBD…»), y `validate --strict` lo rechaza. Hay que escribirlo en el mismo commit de archivo, antes de
+  subir.

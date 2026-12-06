@@ -1,0 +1,42 @@
+# Ganchos de git con prek (compatible con pre-commit). Se instalan con `just hooks`.
+# Todos son locales y fallan cerrados: si falta una herramienta, el commit o el push se rechaza.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: secretos en lo preparado (gitleaks)
+        entry: gitleaks git --pre-commit --staged --no-banner --redact -v
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: ruff-format
+        name: formato (ruff)
+        entry: uv run --frozen ruff format --check --force-exclude
+        language: system
+        types: [python]
+        stages: [pre-commit]
+
+      - id: ruff-check
+        name: lint (ruff)
+        entry: uv run --frozen ruff check --force-exclude
+        language: system
+        types: [python]
+        stages: [pre-commit]
+
+      - id: commit-msg
+        name: mensaje convencional y trailer OpenSpec-Change
+        entry: uv run --frozen python scripts/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
+
+      - id: just-check
+        name: comprobación completa (just check)
+        entry: just check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
