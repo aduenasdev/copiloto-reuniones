@@ -2,9 +2,9 @@
 
 ### Requirement: Transcripción etiquetada de las dos fuentes
 La sesión en vivo SHALL recibir el audio de una o varias fuentes, cada una con su hablante (Yo para el micrófono y
-Otros para la salida). SHALL pasar el audio de cada fuente por su propio detector de voz y SHALL transcribir cada trozo
-de voz fuera del hilo de la fuente. Cada frase SHALL llevar el hablante de su fuente, y la transcripción SHALL quedar
-ordenada por el momento de inicio.
+Otros para la salida). SHALL pasar el audio de cada fuente por su propio detector de voz y SHALL transcribir cada
+trozo de voz en su propio hilo de trabajo, nunca en el de la fuente. Cada frase SHALL llevar el hablante de su fuente,
+y la transcripción SHALL quedar ordenada por el momento de inicio.
 
 #### Scenario: Yo y Otros
 - **WHEN** la fuente de Yo y la de Otros entregan trozos sintéticos con voz, generados en la prueba (el banco de
@@ -14,6 +14,15 @@ ordenada por el momento de inicio.
 #### Scenario: Frase vacía
 - **WHEN** el motor de voz devuelve un texto vacío o solo con espacios para un trozo
 - **THEN** ese trozo no añade ninguna frase ni avisa a quien escucha
+
+### Requirement: Reloj común
+Todas las fuentes de una sesión SHALL poner la hora de sus trozos con el mismo reloj, que la sesión les pasa al
+arrancar, y no contando muestras desde su propio arranque.
+
+#### Scenario: Una fuente arranca más tarde
+- **WHEN** la fuente de Otros arranca en el segundo 0 con voz a partir de 0,5 s y la de Yo arranca en el segundo 1
+  con voz desde el principio (trozos sintéticos generados en la prueba)
+- **THEN** la transcripción tiene primero la frase de Otros, que empieza en 0,5 s, y después la de Yo, en 1 s
 
 ### Requirement: Avisos a quien escucha
 La sesión SHALL avisar a quien escucha (`SessionListener`) de cada frase nueva, del nivel de cada trozo de audio y de
@@ -26,6 +35,10 @@ cada error. Los avisos SHALL NOT pasar por ningún sistema de ventanas: la inter
 #### Scenario: Nivel
 - **WHEN** una fuente entrega un trozo de audio
 - **THEN** quien escucha recibe el nivel de ese trozo, entre 0 y 1, con su hablante
+
+#### Scenario: Quien escucha falla
+- **WHEN** quien escucha lanza una excepción al recibir una frase o un nivel
+- **THEN** la sesión registra solo el tipo de la excepción y sigue transcribiendo los trozos siguientes
 
 ### Requirement: Un fallo del motor no para la sesión
 Si el motor de voz falla con un trozo, la sesión SHALL avisar del error a quien escucha y SHALL seguir con los trozos
@@ -42,6 +55,19 @@ termine el hilo de trabajo antes de volver.
 #### Scenario: Voz al final
 - **WHEN** la última voz de una fuente no termina en una pausa y se para la sesión
 - **THEN** ese trozo se transcribe y está en la transcripción en cuanto `stop()` vuelve
+
+#### Scenario: Una fuente falla al parar
+- **WHEN** una fuente lanza una excepción al pararla
+- **THEN** las demás fuentes se paran igual, lo pendiente se transcribe, se avisa del error sin el texto de la reunión
+  y la sesión queda parada
+
+#### Scenario: Una fuente falla al arrancar
+- **WHEN** la segunda fuente lanza una excepción al arrancar
+- **THEN** se paran la primera y la segunda, la sesión queda parada y la excepción original llega a quien llamó
+
+#### Scenario: Dos paradas a la vez
+- **WHEN** se llama a `stop()` desde varios hilos a la vez y después se vuelve a arrancar
+- **THEN** la sesión queda parada una sola vez, y la segunda vuelta también transcribe
 
 #### Scenario: Doble arranque
 - **WHEN** se llama a `start()` en una sesión que ya está en marcha

@@ -33,7 +33,7 @@ def _check_samples(samples: Samples) -> None:
 
 @dataclass(frozen=True, slots=True, eq=False)
 class AudioFrame:
-    """Trozo de audio de 16 kHz mono de una fuente. `start`: segundos desde que empezó."""
+    """Trozo de audio de 16 kHz mono de una fuente. `start`: segundos en el reloj de la sesión."""
 
     speaker: Speaker
     samples: Samples
@@ -84,8 +84,10 @@ class Transcript:
     _utterances: list[Utterance] = field(default_factory=list[Utterance])
 
     def add(self, utterance: Utterance) -> None:
-        keys = [u.start for u in self._utterances]
-        self._utterances.insert(bisect.bisect_right(keys, utterance.start), utterance)
+        bisect.insort_right(self._utterances, utterance, key=lambda u: u.start)
+
+    def copy(self) -> Transcript:
+        return Transcript(list(self._utterances))
 
     @property
     def utterances(self) -> tuple[Utterance, ...]:
