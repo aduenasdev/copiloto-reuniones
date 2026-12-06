@@ -1,6 +1,18 @@
 # Copiloto de reuniones: decisiones de partida
 
-Comprobado el 6-dic-2026. Lista para decidir **antes de crear el repositorio**. Cada decisión lleva número, opciones, la que recomiendo y por qué. Basta con contestar «todo lo recomendado salvo 7, 22 y 44», por ejemplo.
+Comprobado el 6-dic-2026. Lista para decidir **antes de crear el repositorio**. Cada decisión lleva número, opciones, la que recomiendo y por qué.
+
+> **Decidido por Alejandro el 6-dic-2026: «todo lo recomendado, repo privado, CI local».** En lo que se aparta de la recomendación o lo concreta:
+>
+> - **Alcance de «100 % local» (pregunta 1):** solo la herramienta en marcha. Claude y Gemini programan desde sus nubes.
+> - **Punto 18, nombre:** `copiloto-reuniones`; el paquete de Python es `meeting_copilot` (identificadores en inglés, punto 7).
+> - **Punto 19, repositorio:** privado.
+> - **Punto 22, CI:** sin GitHub Actions. `just check` corre en el gancho `pre-push`, en el gancho de Claude Code y antes de cada PR.
+> - **Punto 23, seguridad:** con GitHub Free, un repositorio privado no tiene protección de `main` ni bloqueo de secretos al subir. Quedan las alertas de Dependabot y las barreras locales (ADR 0004).
+> - **Puntos 10 y 11, Gemini:** revisa con el *workflow* `revisar-pr` de Antigravity. Gemini CLI no se instala.
+> - **Punto 44, interfaz:** PySide6.
+>
+> Las decisiones de fondo están en `docs/adr/`.
 
 ## Punto de partida
 
