@@ -1,0 +1,28 @@
+# Entorno y cachés
+.venv/
+venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.hypothesis/
+.import_linter_cache/
+build/
+dist/
+
+# Datos que nunca entran en el repositorio
+*.env
+.env*
+transcripciones/
+modelos/
+*.onnx
+
+# Audio: solo las grabaciones de prueba, que se añaden de forma explícita
+*.wav
+!tests/audio/**/*.wav
+
+# Ajustes locales de los agentes
+.claude/settings.local.json
