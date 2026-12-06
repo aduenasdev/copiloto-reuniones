@@ -63,8 +63,11 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
 ## Reglas no negociables
 
 - **100 % local.** La aplicación no abre conexiones fuera del equipo; con `127.0.0.1` sí puede, porque la fase 2
-  hablará con un servidor local de modelos. Los modelos se descargan solo con una orden explícita, y ese será el
-  único módulo con librerías de red, aprobado en su propio cambio. Las pruebas lo hacen cumplir (`tests/test_local_only.py`).
+  hablará con un servidor local de modelos. Los modelos se descargan solo con `just modelos descargar` (ADR 0006):
+  `adapters/models/download.py` es el único módulo con red, solo con `urllib.request`, solo hacia Hugging Face por
+  HTTPS, con revisión fijada y SHA-256 por fichero, y solo lo importa `adapters/models/cli.py`. Las pruebas lo hacen
+  cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. La aplicación carga los modelos desde
+  su carpeta y nunca descarga nada por su cuenta.
 - **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
   nunca lo que se dijo.
 - **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
@@ -115,6 +118,7 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `src/meeting_copilot/` | La aplicación, hexagonal: `core` (dominio y puertos), `app`, `adapters`, `ui` y `bootstrap.py` |
 | `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/` |
 | `tests/audio/` | Banco de audio: WAV sintéticos, `banco.toml` (generado, con hashes) y `umbrales.toml` por combinación de motores |
+| `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
 | `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
@@ -135,6 +139,7 @@ just check                              # todo; termina en verde o dice qué fal
 just test -k nombre                     # una prueba
 just banco --vad fake --asr fake        # métricas de un detector y un motor con el banco de audio
 just banco-generar                      # regenera el banco (necesita las voces Sabina y Raúl)
+just modelos                            # estado de los modelos locales; `descargar <id>|todos` (red) y `verificar`
 just fmt                                # arregla formato y lint automático
 just audit                              # vulnerabilidades en dependencias (necesita red)
 just openspec validate --all --strict   # specs

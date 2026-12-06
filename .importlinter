@@ -30,3 +30,4 @@ modules =
     meeting_copilot.adapters.asr
     meeting_copilot.adapters.llm
     meeting_copilot.adapters.storage
+    meeting_copilot.adapters.models

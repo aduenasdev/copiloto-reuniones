@@ -35,8 +35,12 @@ NETWORK_MODULES = frozenset(
 )
 DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
 # Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
-# (decisión 48) podrá entrar aquí, y con su propio cambio de OpenSpec.
-ALLOWED: dict[str, frozenset[str]] = {}
+# (ADR 0006), con `urllib.request` y nada más. Ensanchar esta lista pide un ADR y la aprobación de
+# Alejandro: `test_la_excepcion_de_red_no_se_ensancha` lo vigila.
+DOWNLOAD_MODULE = "meeting_copilot.adapters.models.download"
+ALLOWED: dict[str, frozenset[str]] = {DOWNLOAD_MODULE: frozenset({"urllib.request"})}
+# Quién puede importar el módulo de descarga: solo la orden `just modelos`.
+DOWNLOAD_USERS = frozenset({"meeting_copilot.adapters.models.cli"})
 
 
 def imported_names(node: ast.AST) -> list[str]:
@@ -104,3 +108,79 @@ def test_el_propio_equipo_esta_permitido() -> None:
         port = server.getsockname()[1]
         with socket.create_connection(("127.0.0.1", port), timeout=1):
             pass
+
+
+def resolve_from(module: str, node: ast.ImportFrom, *, is_package: bool) -> str:
+    """Módulo absoluto de un `from … import`, también si es relativo (`from .download import x`)."""
+    if node.level == 0:
+        return node.module or ""
+    parts = module.split(".") if is_package else module.split(".")[:-1]
+    base = parts[: len(parts) - (node.level - 1)]
+    return ".".join([*base, node.module] if node.module else base)
+
+
+def imports_module(source: str, module: str, target: str, *, is_package: bool = False) -> bool:
+    """Si `source` (el módulo `module`) importa `target`: absoluto, relativo o dinámico literal."""
+    package, _, name = target.rpartition(".")
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import) and any(a.name == target for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom):
+            origin = resolve_from(module, node, is_package=is_package)
+            if origin == target or (origin == package and name in {a.name for a in node.names}):
+                return True
+        elif any(n == target for n in imported_names(node) if not isinstance(node, ast.Import)):
+            return True
+    return False
+
+
+def importers_of(target: str) -> set[str]:
+    """Módulos de la aplicación que importan `target`, de cualquier forma que se pueda ver."""
+    found: set[str] = set()
+    for path in sorted(SRC.rglob("*.py")):
+        module = ".".join(path.relative_to(SRC).with_suffix("").parts)
+        is_package = path.name == "__init__.py"
+        if is_package:
+            module = module.removesuffix(".__init__")
+        if imports_module(path.read_text(encoding="utf-8"), module, target, is_package=is_package):
+            found.add(module)
+    return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import meeting_copilot.adapters.models.download\n",
+        "from meeting_copilot.adapters.models import download\n",
+        "from meeting_copilot.adapters.models.download import download\n",
+        "from .download import download\n",
+        "from . import download\n",
+        "from ..models import download\n",
+        "import importlib\nimportlib.import_module('meeting_copilot.adapters.models.download')\n",
+    ],
+)
+def test_detecta_importaciones_del_modulo_de_descarga(source: str) -> None:
+    assert imports_module(source, "meeting_copilot.adapters.models.otro", DOWNLOAD_MODULE)
+
+
+def test_no_confunde_otros_modulos() -> None:
+    module = "meeting_copilot.adapters.models.otro"
+    assert not imports_module("from . import store\n", module, DOWNLOAD_MODULE)
+    assert not imports_module("from ..asr import download\n", module, DOWNLOAD_MODULE)
+    package = "meeting_copilot.adapters"
+    source = "from .models import download\n"
+    assert imports_module(source, package, DOWNLOAD_MODULE, is_package=True)
+
+
+def test_la_excepcion_de_red_no_se_ensancha() -> None:
+    assert {DOWNLOAD_MODULE: frozenset({"urllib.request"})} == ALLOWED
+    source = (
+        (SRC / Path(*DOWNLOAD_MODULE.split("."))).with_suffix(".py").read_text(encoding="utf-8")
+    )
+    assert network_imports(source) == {"urllib.request"}
+    assert importers_of(DOWNLOAD_MODULE) == DOWNLOAD_USERS
+
+
+def test_detecta_quien_importa_un_modulo() -> None:
+    assert "meeting_copilot.adapters.models.cli" in importers_of(DOWNLOAD_MODULE)
+    assert importers_of("meeting_copilot.no.existe") == set()
