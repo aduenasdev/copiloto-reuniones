@@ -30,7 +30,6 @@ MAX_REDIRECTS = 5
 REDIRECT_CODES = frozenset({301, 302, 303, 307, 308})
 _CHUNK = 1 << 20
 
-Allowed = Callable[[str], bool]
 Progress = Callable[[str], None]
 
 
@@ -39,10 +38,24 @@ class DownloadError(RuntimeError):
 
 
 def allowed(url: str) -> bool:
-    """Solo HTTPS a huggingface.co o a su CDN (`*.hf.co`)."""
+    """Solo HTTPS a huggingface.co o a su CDN (`*.hf.co`).
+
+    Sin usuario en la URL, sin otro puerto que el 443, sin barra invertida ni espacios.
+    """
+    if "\\" in url or any(ord(c) < 0x21 for c in url):
+        return False
     parts = urlsplit(url)
+    try:
+        port = parts.port
+    except ValueError:
+        return False
     host = (parts.hostname or "").lower()
-    return parts.scheme == "https" and (host == HUB or host.endswith(".hf.co"))
+    return (
+        parts.scheme == "https"
+        and "@" not in parts.netloc
+        and port in (None, 443)
+        and (host == HUB or host.endswith(".hf.co"))
+    )
 
 
 def build_opener() -> urllib.request.OpenerDirector:
@@ -62,14 +75,14 @@ def build_opener() -> urllib.request.OpenerDirector:
     return opener
 
 
-def _open(opener: urllib.request.OpenerDirector, url: str, is_allowed: Allowed) -> IO[bytes]:
+def _open(opener: urllib.request.OpenerDirector, url: str) -> IO[bytes]:
     """Abre `url` siguiendo redirecciones solo hacia destinos permitidos."""
     for _ in range(MAX_REDIRECTS + 1):
-        if not is_allowed(url):
+        if not allowed(url):
             target = urlsplit(url)
             msg = f"Destino no permitido ({target.scheme}://{target.hostname})."
             raise DownloadError(msg)
-        # La URL acaba de pasar por `is_allowed`.
+        # La URL acaba de pasar por `allowed`; el opener no sabe abrir `file://` ni `ftp://`.
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
         try:
             return opener.open(request, timeout=TIMEOUT_S)
@@ -97,19 +110,15 @@ def free_space(root: Path, disk_usage: Callable[[Path], int] | None = None) -> i
     return disk_usage(probe)
 
 
-def download(
-    spec: ModelSpec,
-    root: Path,
-    *,
-    is_allowed: Allowed = allowed,
-    progress: Progress | None = None,
-    url_for: Callable[[ModelFile], str] | None = None,
-) -> Path:
-    """Baja todos los ficheros del modelo y devuelve su carpeta final, o lanza `DownloadError`."""
-    url_of = url_for or spec.url
+def download(spec: ModelSpec, root: Path, *, progress: Progress | None = None) -> Path:
+    """Baja todos los ficheros del modelo y devuelve su carpeta final, o lanza `DownloadError`.
+
+    Dos descargas a la vez del mismo modelo comparten la carpeta `.parcial`: no se protege, porque
+    solo se lanza a mano con `just modelos descargar`.
+    """
     for file in spec.files:
-        if not is_allowed(url_of(file)):
-            msg = f"{file.name}: destino no permitido ({url_of(file)})."
+        if not allowed(spec.url(file)):
+            msg = f"{file.name}: destino no permitido ({spec.url(file)})."
             raise DownloadError(msg)
     opener = build_opener()
     final, partial = model_dir(spec, root), partial_dir(spec, root)
@@ -117,10 +126,8 @@ def download(
     partial.mkdir(parents=True)
     try:
         for file in spec.files:
-            _fetch(_open(opener, url_of(file), is_allowed), partial / file.name, file, progress)
-        if final.exists():
-            shutil.rmtree(final)  # estaba dañado: se sustituye entero
-        partial.replace(final)
+            _fetch(_open(opener, spec.url(file)), partial / file.name, file, progress)
+        _install(partial, final)
     except DownloadError:
         shutil.rmtree(partial, ignore_errors=True)
         raise
@@ -132,6 +139,25 @@ def download(
         shutil.rmtree(partial, ignore_errors=True)
         raise
     return final
+
+
+def _install(partial: Path, final: Path) -> None:
+    """Pone la carpeta verificada en su sitio.
+
+    Si había una dañada, se aparta y vuelve a su sitio si el cambio falla.
+    """
+    if not final.exists():
+        partial.replace(final)
+        return
+    old = final.with_name(f"{final.name}.viejo")
+    shutil.rmtree(old, ignore_errors=True)
+    final.replace(old)
+    try:
+        partial.replace(final)
+    except BaseException:
+        old.replace(final)
+        raise
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def _fetch(response: IO[bytes], target: Path, file: ModelFile, progress: Progress | None) -> None:

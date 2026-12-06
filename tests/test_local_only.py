@@ -110,20 +110,66 @@ def test_el_propio_equipo_esta_permitido() -> None:
             pass
 
 
-def importers_of(target: str) -> set[str]:
-    """Módulos de la aplicación que importan `target` (también con `from paquete import modulo`)."""
+def resolve_from(module: str, node: ast.ImportFrom, *, is_package: bool) -> str:
+    """Módulo absoluto de un `from … import`, también si es relativo (`from .download import x`)."""
+    if node.level == 0:
+        return node.module or ""
+    parts = module.split(".") if is_package else module.split(".")[:-1]
+    base = parts[: len(parts) - (node.level - 1)]
+    return ".".join([*base, node.module] if node.module else base)
+
+
+def imports_module(source: str, module: str, target: str, *, is_package: bool = False) -> bool:
+    """Si `source` (el módulo `module`) importa `target`: absoluto, relativo o dinámico literal."""
     package, _, name = target.rpartition(".")
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import) and any(a.name == target for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom):
+            origin = resolve_from(module, node, is_package=is_package)
+            if origin == target or (origin == package and name in {a.name for a in node.names}):
+                return True
+        elif any(n == target for n in imported_names(node) if not isinstance(node, ast.Import)):
+            return True
+    return False
+
+
+def importers_of(target: str) -> set[str]:
+    """Módulos de la aplicación que importan `target`, de cualquier forma que se pueda ver."""
     found: set[str] = set()
     for path in sorted(SRC.rglob("*.py")):
         module = ".".join(path.relative_to(SRC).with_suffix("").parts)
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Import) and any(a.name == target for a in node.names):
-                found.add(module)
-            elif isinstance(node, ast.ImportFrom) and node.level == 0:
-                names = {a.name for a in node.names}
-                if node.module == target or (node.module == package and name in names):
-                    found.add(module)
+        is_package = path.name == "__init__.py"
+        if is_package:
+            module = module.removesuffix(".__init__")
+        if imports_module(path.read_text(encoding="utf-8"), module, target, is_package=is_package):
+            found.add(module)
     return found
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import meeting_copilot.adapters.models.download\n",
+        "from meeting_copilot.adapters.models import download\n",
+        "from meeting_copilot.adapters.models.download import download\n",
+        "from .download import download\n",
+        "from . import download\n",
+        "from ..models import download\n",
+        "import importlib\nimportlib.import_module('meeting_copilot.adapters.models.download')\n",
+    ],
+)
+def test_detecta_importaciones_del_modulo_de_descarga(source: str) -> None:
+    assert imports_module(source, "meeting_copilot.adapters.models.otro", DOWNLOAD_MODULE)
+
+
+def test_no_confunde_otros_modulos() -> None:
+    module = "meeting_copilot.adapters.models.otro"
+    assert not imports_module("from . import store\n", module, DOWNLOAD_MODULE)
+    assert not imports_module("from ..asr import download\n", module, DOWNLOAD_MODULE)
+    package = "meeting_copilot.adapters"
+    source = "from .models import download\n"
+    assert imports_module(source, package, DOWNLOAD_MODULE, is_package=True)
 
 
 def test_la_excepcion_de_red_no_se_ensancha() -> None:
