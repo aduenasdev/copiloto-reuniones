@@ -140,3 +140,6 @@ just openspec validate --all --strict   # specs
   abierta antes de instalarlos no los ve: hay que abrir otra.
 - **`VIRTUAL_ENV` de otro proyecto:** uv avisa y usa el `.venv` de este. No pasa nada.
 - **`just` en Windows usa PowerShell** (`windows-shell`): en las recetas no vale la sintaxis de bash.
+- **`openspec archive` con una capacidad nueva** deja en `openspec/specs/<capacidad>/spec.md` un `## Purpose` de
+  relleno («TBD…»), y `validate --strict` lo rechaza. Hay que escribirlo en el mismo commit de archivo, antes de
+  subir.
