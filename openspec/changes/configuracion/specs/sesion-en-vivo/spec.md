@@ -13,6 +13,15 @@ inicio y duración). Cuando el motor termina, con texto, vacío o con un fallo, 
 - **WHEN** el motor falla con un trozo
 - **THEN** quien escucha recibe `on_pending`, el error y `on_settled`
 
+### Requirement: Avisos y errores con código
+Los avisos (`on_warning`) y errores (`on_error`) que la sesión da a quien escucha SHALL ser un `Notice` con un código
+y sus parámetros (por ejemplo, `SOURCE_SILENT` con el hablante, o `ENGINE_FAILED` con el componente y el tipo de la
+excepción), sin texto de la reunión, para que la interfaz los muestre en su idioma.
+
+#### Scenario: Motor que falla
+- **WHEN** el motor lanza una excepción con un trozo
+- **THEN** quien escucha recibe un `Notice` con el código `ENGINE_FAILED`, el componente y el tipo de la excepción
+
 ### Requirement: Hora de inicio de la reunión
 Al empezar, la sesión SHALL guardar la fecha y hora de inicio con zona horaria, y la transcripción SHALL llevarla,
 para que cada frase tenga su hora de reloj.

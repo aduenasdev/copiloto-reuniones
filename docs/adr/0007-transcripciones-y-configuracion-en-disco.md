@@ -47,7 +47,7 @@ transcripción es texto de terceros: escribirla en disco toca la privacidad, y p
 
 - Las transcripciones son ficheros normales del usuario: puede leerlas, copiarlas o borrarlas fuera del programa.
 - Cifrar en reposo queda fuera. La carpeta está dentro del perfil del usuario de Windows, como cualquier documento.
-- No se usa pydantic-settings (decisión 36): la configuración tiene siete campos y se valida en `core` con una
+- No se usa pydantic-settings (decisión 36): la configuración tiene ocho campos y se valida en `core` con una
   dataclass. Se ahorra una dependencia.
 
 ## Alternativas descartadas
