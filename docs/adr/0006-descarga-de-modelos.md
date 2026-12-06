@@ -58,6 +58,8 @@ Los ficheros grandes redirigen al CDN de Hugging Face (`us.aws.cdn.hf.co`).
 - La barrera «100 % local» sigue siendo automática:
   - `test_local_only.py` permite red solo en `download.py`;
   - las pruebas de la descarga usan un servidor en `127.0.0.1`, porque `pytest-socket` bloquea lo demás.
+- Si el equipo tiene un proxy configurado (`HTTPS_PROXY`), la descarga pasa por él: el proxy ve a qué host se
+  conecta, pero no el contenido, porque TLS va de punta a punta con Hugging Face y los hashes se comprueban igual.
 - Actualizar un modelo pide cambiar la revisión y los hashes en un PR. No hay descargas de «la última versión».
 - Hay que citar a NVIDIA y Parakeet (CC-BY-4.0) en la aplicación y en `docs/licencias.md`. Silero baja con su licencia.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import io
 import re
@@ -51,7 +52,9 @@ class Server:
 
             def do_GET(self) -> None:
                 outer.headers.append(dict(self.headers.items()))
-                kind, _, name = self.path.lstrip("/").partition("/")
+                # /<ruta>/<repo>/resolve/<revisión>/<fichero>: la ruta dice qué hace el servidor.
+                parts = self.path.lstrip("/").split("/")
+                kind, name = parts[0], parts[-1]
                 if kind == "files" and name in outer.files:
                     self._send(outer.files[name])
                 elif kind == "redir":
@@ -92,8 +95,10 @@ class Server:
 
 
 @pytest.fixture
-def server() -> Iterator[Server]:
+def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[Server]:
     srv = Server()
+    # Mientras dura la prueba, el único destino permitido es este servidor (y no Hugging Face).
+    monkeypatch.setattr(dl, "allowed", srv.local)
     srv.thread.start()
     yield srv
     srv.httpd.shutdown()
@@ -101,12 +106,7 @@ def server() -> Iterator[Server]:
 
 
 def fetch(server: Server, root: Path, route: str = "files", spec: ModelSpec = TINY) -> Path:
-    return dl.download(
-        spec,
-        root,
-        is_allowed=server.local,
-        url_for=lambda f: f"{server.base}/{route}/{f.name}",
-    )
+    return dl.download(dataclasses.replace(spec, base=f"{server.base}/{route}"), root)
 
 
 def assert_nothing_left(root: Path, spec: ModelSpec = TINY) -> None:
@@ -130,6 +130,7 @@ def test_catalog_fijado() -> None:
                 f"https://huggingface.co/{spec.repo}/resolve/{spec.revision}/{file.name}"
             )
             assert dl.allowed(spec.url(file))
+        assert spec.base == "https://huggingface.co"
 
 
 def test_catalog_nombre_desconocido() -> None:
@@ -239,7 +240,7 @@ def test_download_demasiadas_redirecciones(server: Server, tmp_path: Path) -> No
 
 def test_download_destino_inicial_no_permitido(tmp_path: Path) -> None:
     with pytest.raises(dl.DownloadError, match="destino no permitido"):
-        dl.download(TINY, tmp_path, url_for=lambda f: f"http://huggingface.co/{f.name}")
+        dl.download(dataclasses.replace(TINY, base="http://huggingface.co"), tmp_path)
     assert_nothing_left(tmp_path)
 
 
@@ -248,6 +249,26 @@ def test_download_sustituye_un_modelo_danado(server: Server, tmp_path: Path) -> 
     (folder / "modelo.onnx").write_bytes(b"corto")
     fetch(server, tmp_path)
     assert store.verify(TINY, tmp_path) == []
+
+
+def test_download_sustitucion_fallida_conserva_lo_que_habia(
+    server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = write_model(tmp_path)
+    (folder / "modelo.onnx").write_bytes(b"corto")
+    real_replace = Path.replace
+
+    def failing_replace(self: Path, target: Path) -> Path:
+        if self.name.endswith(store.PARTIAL_SUFFIX):
+            raise PermissionError("carpeta bloqueada")
+        return real_replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", failing_replace)
+    with pytest.raises(dl.DownloadError, match="carpeta bloqueada"):
+        fetch(server, tmp_path)
+    assert (folder / "modelo.onnx").read_bytes() == b"corto"
+    assert not store.partial_dir(TINY, tmp_path).exists()
+    assert not folder.with_name(f"{folder.name}.viejo").exists()
 
 
 def test_download_ctrl_c_no_deja_nada(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -277,6 +298,12 @@ def test_download_ctrl_c_no_deja_nada(monkeypatch: pytest.MonkeyPatch, tmp_path:
         ("https://falsohf.co/x", False),
         ("ftp://huggingface.co/x", False),
         ("file:///C:/x", False),
+        ("https://evil.com\\@huggingface.co/x", False),
+        ("https://usuario@huggingface.co/x", False),
+        ("https://huggingface.co:8443/x", False),
+        ("https://huggingface.co:443/x", True),
+        ("https://huggingface.co:malo/x", False),
+        ("https://hugging face.co/x", False),
     ],
 )
 def test_download_destinos_permitidos(url: str, ok: bool) -> None:
@@ -323,6 +350,8 @@ def test_cli_estado(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out = capsys.readouterr().out
     assert str(tmp_path) in out
     assert "parakeet-v3" in out and "silero" in out and "falta" in out
+    for spec in CATALOG.values():
+        assert str(store.model_dir(spec, tmp_path)) in out
 
 
 @pytest.mark.usefixtures("tiny_catalog")

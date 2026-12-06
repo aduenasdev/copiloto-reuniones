@@ -27,6 +27,9 @@ class ModelSpec:
     repo: str
     revision: str
     files: tuple[ModelFile, ...]
+    # Origen de las URL. Es un dato del catálogo, que se revisa en el PR; las pruebas lo cambian por
+    # un servidor en 127.0.0.1.
+    base: str = f"https://{HUB}"
 
     @property
     def total_size(self) -> int:
@@ -37,7 +40,7 @@ class ModelSpec:
         return f"{HUB}/{self.repo}"
 
     def url(self, file: ModelFile) -> str:
-        return f"https://{HUB}/{self.repo}/resolve/{self.revision}/{file.name}"
+        return f"{self.base}/{self.repo}/resolve/{self.revision}/{file.name}"
 
 
 PARAKEET_V3 = ModelSpec(

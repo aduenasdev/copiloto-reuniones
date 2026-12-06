@@ -29,6 +29,7 @@ def show_status(root: Path, out: TextIO) -> int:
             f"  {spec.id:<12} {spec.name:<28} {size:>10}  {spec.license:<20} {status(spec, root)}"
         )
         print(line, file=out)
+        print(f"  {'':<12} {model_dir(spec, root)}", file=out)
     print("Para descargar: just modelos descargar <modelo>|todos", file=out)
     return 0
 
