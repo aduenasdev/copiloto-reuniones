@@ -1,6 +1,7 @@
 """Gancho Stop de Claude Code: ``just check`` antes de dar una tarea por terminada.
 
-Solo comprueba si hay cambios sin confirmar en el código, las pruebas o los scripts. Si falla,
+Solo comprueba si hay cambios sin confirmar fuera de ``docs/`` y de los ``.md`` de la raíz
+(código, pruebas, scripts, configuración de las comprobaciones o specs). Si falla,
 devuelve el final de la salida con código 2 y el agente sigue trabajando. Si el agente ya está
 continuando por un bloqueo anterior (``stop_hook_active``), le deja terminar para evitar un bucle.
 """
@@ -17,7 +18,7 @@ from pathlib import Path
 from typing import Any, cast
 
 BLOCK = 2
-WATCHED = ("src/", "tests/", "scripts/")
+IGNORED_DIRS = ("docs/",)
 TAIL_LINES = 40
 CHECK_TIMEOUT = 540
 
@@ -37,7 +38,11 @@ def changed_paths(porcelain: str) -> list[str]:
 
 
 def needs_check(porcelain: str) -> bool:
-    return any(path.startswith(WATCHED) for path in changed_paths(porcelain))
+    """Cualquier cambio salvo documentación pura (``docs/`` o un ``.md`` en la raíz)."""
+    return any(
+        not (path.startswith(IGNORED_DIRS) or ("/" not in path and path.endswith(".md")))
+        for path in changed_paths(porcelain)
+    )
 
 
 def default_runner(command: list[str], cwd: Path) -> tuple[int, str]:

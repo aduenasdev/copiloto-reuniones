@@ -12,34 +12,52 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 NETWORK_MODULES = frozenset(
     {
         "aiohttp",
+        "asyncio.open_connection",
         "ftplib",
+        "grpc",
         "http.client",
+        "http.server",
         "httpx",
         "huggingface_hub",
+        "imaplib",
+        "poplib",
         "requests",
         "smtplib",
         "socket",
+        "socketserver",
+        "ssl",
         "urllib.request",
         "urllib3",
         "websocket",
         "websockets",
+        "xmlrpc.client",
     }
 )
+DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
 # Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
 # (decisión 48) podrá entrar aquí, y con su propio cambio de OpenSpec.
 ALLOWED: dict[str, frozenset[str]] = {}
 
 
+def imported_names(node: ast.AST) -> list[str]:
+    """Nombres que importa un nodo: import, from … import o importación dinámica literal."""
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names]
+    if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+        return [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
+    if isinstance(node, ast.Call) and node.args:
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        first = node.args[0]
+        if name in DYNAMIC_IMPORTERS and isinstance(first, ast.Constant):
+            return [str(first.value)]
+    return []
+
+
 def network_imports(source: str) -> set[str]:
     found: set[str] = set()
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            names = [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
-        else:
-            continue
-        for name in names:
+        for name in imported_names(node):
             found.update(m for m in NETWORK_MODULES if name == m or name.startswith(f"{m}."))
     return found
 
@@ -47,6 +65,18 @@ def network_imports(source: str) -> set[str]:
 def test_detecta_importaciones_de_red() -> None:
     source = "import requests\nfrom urllib import request\nimport json\nfrom . import socket\n"
     assert network_imports(source) == {"requests", "urllib.request"}
+
+
+def test_detecta_importaciones_dinamicas_y_asyncio() -> None:
+    source = (
+        "import importlib\n"
+        "importlib.import_module('httpx')\n"
+        "__import__('ssl')\n"
+        "from asyncio import open_connection\n"
+        "importlib.import_module(nombre)\n"
+        "print('requests')\n"
+    )
+    assert network_imports(source) == {"httpx", "ssl", "asyncio.open_connection"}
 
 
 def test_la_aplicacion_no_importa_librerias_de_red() -> None:
