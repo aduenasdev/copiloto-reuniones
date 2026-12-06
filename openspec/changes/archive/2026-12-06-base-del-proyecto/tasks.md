@@ -12,6 +12,17 @@
 - [x] 2.4 `.pre-commit-config.yaml` para prek: gitleaks y Ruff antes de cada commit, mensaje en `commit-msg` y `just check` antes de cada push; `.gitleaks.toml` excluye las cachés (se comprueba con `prek install` y un commit con un token de prueba, que se rechaza)
 - [x] 2.5 Ganchos de Claude Code en `scripts/agent_hooks/` y sus pruebas: secreto bloqueado, claves bloqueadas, configuración con confirmación, gitleaks ausente bloquea y Stop sin bucle (se comprueba con `just test`)
 - [x] 2.6 `.claude/settings.json` con los ganchos y los permisos: denegados `gh pr merge`, el push forzado y `gh repo delete` (se comprueba ejecutando las órdenes de los ganchos desde Git Bash: `gh pr merge` dentro de una orden compuesta → 2, `git status` → 0, editar `justfile` → confirmación y sin `.venv` → 2)
+- [x] 2.7 Correcciones de la revisión del subagente:
+  - análisis de órdenes con `shlex`: opciones globales, comillas, heredocs, órdenes anidadas, desactivar ganchos y fusionar por la API;
+  - matcher `*`;
+  - claves con comodines y trozos entre comillas;
+  - escritura en la configuración desde órdenes;
+  - importaciones dinámicas de red;
+  - el gancho `Stop` mira todo menos la documentación;
+  - filtro previo para gitleaks;
+  - pruebas de configuración (`tests/test_barrier_config.py`), con un commit real con un secreto en un repositorio temporal.
+
+  Se comprueba con `just test`: 158 pruebas.
 
 ## 3. Agentes
 

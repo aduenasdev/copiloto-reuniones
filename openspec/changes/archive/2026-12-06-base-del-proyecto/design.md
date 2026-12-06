@@ -27,13 +27,28 @@ PATH.
 
 ### Ganchos de Claude Code
 
-- `PreToolUse` (Write, Edit, MultiEdit, NotebookEdit, Bash, Read, Grep, Glob):
-  - bloquea, con código 2, cualquier entrada que mencione `claves-fuera-repos`;
-  - pasa el contenido a escribir o la orden por `gitleaks stdin` y bloquea si encuentra algo;
-  - si gitleaks no está o falla, bloquea igual;
-  - para los ficheros de las barreras, devuelve `permissionDecision: "ask"`.
-- `Stop`: si `stop_hook_active` es verdadero, deja terminar. Si hay cambios sin confirmar en `src/`, `tests/` o
-  `scripts/`, ejecuta `just check` y, si falla, devuelve el final de la salida con código 2.
+- `PreToolUse`, con el matcher `*` (todas las herramientas: también PowerShell y las de servidores MCP como Serena):
+  - **Claves:** bloquea, con código 2, una ruta, un patrón o una orden que apunte a `claves-fuera-repos`. Cuenta
+    también las barras invertidas, las mayúsculas, los trozos entre comillas unidos con `+` y los comodines con al
+    menos 3 letras fijas (`clav*`). Un comodín corto (`c*`) no cuenta.
+  - **Órdenes prohibidas** (Bash y PowerShell):
+    - la orden se parte con `shlex` en órdenes simples, respetando comillas y quitando antes los cuerpos de los
+      heredocs;
+    - se quitan asignaciones de entorno y envoltorios (`env`, `uv run`, `uvx`, `npx`) y se saltan las opciones
+      globales de `git` (`-C`, `-c`) y de `gh` (`-R`);
+    - se analizan también las órdenes anidadas (`bash -c`, `powershell -Command`, `eval`, `$(…)`);
+    - si la orden no se puede analizar (comillas sin cerrar), se busca a lo bruto con expresiones regulares.
+  - **Secretos:** comprueba siempre que gitleaks existe (si no, bloquea). Solo lo arranca si el texto tiene algo que
+    gitleaks pudiera reconocer: un token de 20 o más caracteres sin espacios o una palabra clave de sus reglas
+    genéricas (`key`, `token`, `secret`, `password`…). En este equipo, arrancar gitleaks cuesta 1,5-4 s; así una orden
+    corta como `git status` no lo paga.
+  - **Configuración de las barreras:** devuelve `permissionDecision: "ask"` si una herramienta de escritura apunta a
+    esos ficheros (`file_path`, `notebook_path` o `relative_path`), o si una orden los nombra y además parece escribir
+    (`>`, `sed -i`, `rm`, `mv`, `Set-Content`…). Es un indicio, no una prueba.
+- `Stop`: si `stop_hook_active` es verdadero, deja terminar. Si hay cambios sin confirmar fuera de `docs/` y de los
+  `.md` de la raíz, ejecuta `just check` y, si falla, devuelve el final de la salida con código 2.
+- **Límite:** el análisis es de texto. Una variable (`G=gh; $G pr merge`) o un alias esconden el programa. No se intenta
+  cubrirlo: la última barrera es la revisión de Alejandro, que es quien fusiona.
 - Las órdenes se escriben como `"$CLAUDE_PROJECT_DIR/.venv/Scripts/python.exe" … || exit 2`. Si falta el entorno, el
   `|| exit 2` hace que la barrera bloquee en lugar de dejar pasar: Claude Code solo bloquea con el código 2.
 - Los ganchos usan el Python del entorno directamente, no `uv run`, para no añadir medio segundo a cada llamada.
@@ -64,8 +79,10 @@ instala. El *workflow* `.agents/workflows/revisar-pr.md` guía la revisión: lee
 
 ## Riesgos
 
-- **Un agente puede saltarse un gancho por otro camino** (otra herramienta u otra orden). Mitigación: la última
-  barrera está fuera del agente, en los ganchos de git, y la revisión es de una persona.
+- **Un agente puede saltarse un gancho por otro camino.** La primera revisión encontró varios: opciones globales,
+  formas de forzar el push, un `;` dentro de un mensaje, comodines, PowerShell y herramientas MCP. Todos son ya
+  pruebas. Mitigación del resto: la última barrera está fuera del agente, en los ganchos de git, y la revisión es de
+  una persona.
 - **`git commit --no-verify` desactiva los ganchos de git.** `AGENTS.md` lo prohíbe, y el gancho `pre-push` vuelve a
   comprobarlo todo, salvo que también se use `--no-verify` en el push.
 - **`just check` lento en el gancho `Stop`.** Solo corre si hay cambios en código, pruebas o scripts.

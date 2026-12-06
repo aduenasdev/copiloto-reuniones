@@ -88,12 +88,15 @@ bloquea.
 | `just check` | Gancho `pre-push`, gancho `Stop` de Claude Code y antes de cada PR | Formato, lint, tipos, capas, dependencias, pruebas con cobertura, secretos y OpenSpec |
 | Secretos | Gancho `pre-commit` (gitleaks sobre lo preparado), gancho del agente (gitleaks sobre lo que va a escribir o ejecutar) y `just secrets` (historial) | Bloquea, sin mostrar el secreto |
 | Mensajes de commit | Gancho `commit-msg` (`scripts/check_commit_msg.py`) | Formato convencional y trailer `OpenSpec-Change` |
-| Órdenes prohibidas | Permisos y gancho de Claude Code | `gh pr merge`, push forzado, `--no-verify` y `gh repo delete`, también dentro de una orden compuesta |
-| Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar `justfile`, `pyproject.toml`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `.claude/`, `.agents/workflows/`, `openspec/config.yaml` y `scripts/agent_hooks/` |
+| Órdenes prohibidas | Permisos y gancho de Claude Code (todas las herramientas, también PowerShell y MCP) | Fusionar (también por la API), forzar un push, borrar ramas remotas, desactivar los ganchos (`--no-verify`, `SKIP`, `core.hooksPath`, `prek uninstall`) y `gh repo delete`, también con opciones globales y en órdenes compuestas o anidadas |
+| Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar, o de escribir con una orden, en `justfile`, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `.claude/`, `.agents/workflows/`, `.git/hooks/`, `openspec/config.yaml` y `scripts/agent_hooks/` |
 | Red | `pytest-socket` y `tests/test_local_only.py` | Las pruebas fallan si algo se conecta fuera o la aplicación importa librerías de red |
 
 GitHub Free no protege `main` ni bloquea secretos en un repositorio privado (ADR 0004). Por eso la última barrera es
 local y la revisión es de una persona. Antigravity no tiene ganchos: con Gemini valen los ganchos de git y `just check`.
+
+Los ganchos del agente analizan órdenes y rutas como texto: una variable o un alias pueden esconder el programa. No se
+busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice en el PR y lo decide Alejandro.
 
 ## Dónde está cada cosa
 
