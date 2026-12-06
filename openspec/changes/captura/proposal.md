@@ -14,7 +14,8 @@ El estudio dejó tres trampas probadas en este equipo (`docs/estudio.md`, aparta
 
 Nivel de especificación: cambio de OpenSpec. Captura audio, pero no lo guarda en disco ni lo saca del equipo. La
 decisión de capturar micrófono y salida con PyAudioWPatch, sin audio en disco, ya está aprobada en
-`docs/decisiones.md` (40 y 51). El aviso visible de «escuchando» va en el cambio `panel`.
+`docs/decisiones.md` (40 y 51). El aviso visible de «escuchando» va en el cambio `panel`. No hay ADR propio porque estas decisiones y el ADR 0001
+(todo local) ya lo cubren. Si Alejandro lo prefiere, se escribe uno antes de fusionar: el PR lo pregunta.
 
 ## What Changes
 

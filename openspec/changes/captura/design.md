@@ -99,5 +99,9 @@ llega. El prototipo del estudio (`D:\tmp\bench-voz\estudio-groq\prueba_captura2.
 - **El *loopback* de un dispositivo HDMI silenciado** (el monitor de este equipo) entrega ceros. Es el caso que
   cubre el aviso.
 - **El jitter del *callback*** puede llegar a decenas de milisegundos. Es irrelevante para frases de segundos.
+- **Dos dispositivos con el mismo nombre** (por ejemplo, dos micrófonos USB iguales): se abre el primero. Si pasa,
+  se resuelve en `panel` con un identificador del sistema además del nombre.
+- **`stop()` desde `on_frame`** se bloquearía, porque el *callback* tiene el cerrojo mientras entrega. La sesión
+  nunca lo hace: solo encola.
 - **Calidad del remuestreo frente a soxr:** si la medición de `transcripcion` empeora con audio capturado frente al
   banco, se revisa aquí.

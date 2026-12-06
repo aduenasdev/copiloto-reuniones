@@ -200,26 +200,39 @@ class WasapiSource:
             )
             self._stream.start_stream()
         except AudioDeviceError:
-            self.stop()
+            self._release_quietly()
             raise
         except Exception as exc:
-            self.stop()
+            self._release_quietly()
             kind = type(exc).__name__
             msg = f"No se pudo abrir {self.device.kind.with_article} «{self.device.name}» ({kind})."
             raise AudioDeviceError(msg) from exc
 
     def stop(self) -> None:
+        """Para y cierra el flujo y libera la librería, aunque alguno de los pasos falle.
+
+        No se puede llamar desde `on_frame`: el *callback* tiene el cerrojo mientras entrega.
+        """
         with self._lock:
             self._running = False
         stream, pa = self._stream, self._pa
         self._stream, self._pa = None, None
         try:
             if stream is not None:
-                stream.stop_stream()
-                stream.close()
+                try:
+                    stream.stop_stream()
+                finally:
+                    stream.close()
         finally:
             if pa is not None:
                 pa.terminate()
+
+    def _release_quietly(self) -> None:
+        """Libera tras un arranque fallido sin tapar el error original con otro del cierre."""
+        try:
+            self.stop()
+        except Exception as exc:
+            logger.warning("Cerrar tras un arranque fallido también falló: %s", type(exc).__name__)
 
     def _callback(
         self, in_data: bytes | None, frame_count: int, time_info: Mapping[str, float], status: int
