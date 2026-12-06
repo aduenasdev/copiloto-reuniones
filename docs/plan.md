@@ -14,10 +14,9 @@ batería de `tests/contracts/` en verde.
 
 Cada punto es un cambio de OpenSpec, en este orden:
 
-1. **`banco-de-audio`:**
-   - grabaciones de prueba en `tests/audio/` con su transcripción de referencia: voces de Windows y, con permiso, voces
-     reales; silencio, ruido y dos personas que se pisan;
-   - error por palabra con jiwer y latencia p50/p95, con umbrales en `just check`.
+1. **`banco-de-audio`:** en revisión. Banco sintético con las voces de Windows, `just banco`, y umbrales en
+   `just check`, de momento sin ninguno.
+   - Pendiente: voces reales, con permiso, en su propio cambio con ADR (son datos personales).
 2. **`descarga-de-modelos`:**
    - orden explícita que descarga Parakeet v3 y Silero, comprueba su hash y los guarda en `%LOCALAPPDATA%`;
    - el único módulo con red, con ADR propio.
@@ -25,11 +24,11 @@ Cada punto es un cambio de OpenSpec, en este orden:
    - adaptador `adapters/audio/` del puerto `AudioSource`: micrófono y salida con PyAudioWPatch en modo *callback*;
    - elección de dispositivos, aviso de silencio o salida silenciada y remuestreo a 16 kHz mono.
 4. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
-   los 15 s.
+   los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.
 5. **`transcripcion`:**
    - adaptador Parakeet v3 con onnx-asr del puerto `SpeechRecognizer` (Whisper small, de respaldo); el hilo aparte
      y las etiquetas Yo y Otros ya los pone `LiveSession`;
-   - medición sostenida durante una hora.
+   - medición sostenida durante una hora y primera entrada de `tests/audio/umbrales.toml`.
 6. **`panel`:**
    - PySide6 siempre encima, Yo y Otros en dos colores con hora, Empezar/Parar, medidores y Guardar; la `ui`
      implementa `SessionListener` y el guardado es un adaptador de `TranscriptSink`;

@@ -10,12 +10,15 @@ import pytest
 from tests.synth import silence, tone
 
 from meeting_copilot.adapters.audio.fake import FakeAudioSource
+from meeting_copilot.adapters.audio.wav_file import WavFileSource
 from meeting_copilot.adapters.storage.fake import InMemoryTranscriptSink
 from meeting_copilot.core.model import AudioFrame, Speaker, Transcript, Utterance
 from meeting_copilot.core.ports import AudioSource, TranscriptSink
 
+AUDIO = Path(__file__).parents[1] / "audio"
 SOURCES: dict[str, Callable[[], AudioSource]] = {
     "fake": lambda: FakeAudioSource(Speaker.OTROS, [tone(0.2), silence(0.2)]),
+    "wav": lambda: WavFileSource(Speaker.YO, AUDIO / "limpio-raul.wav"),
 }
 SINKS: dict[str, Callable[[], TranscriptSink]] = {
     "memoria": InMemoryTranscriptSink,

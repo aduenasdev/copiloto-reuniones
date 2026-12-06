@@ -19,6 +19,7 @@ dev = [
     "deptry",
     "hypothesis",
     "import-linter",
+    "jiwer>=4,<5",
     "pip-audit",
     "pyright[nodejs]",
     "pytest",

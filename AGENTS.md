@@ -79,7 +79,10 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   - `bootstrap.py` es el único que lo une todo.
 
   **Motor nuevo** (voz, detector o modelo de texto): adaptador en `adapters/<familia>/`, registro por nombre en
-  `bootstrap.py` y la batería de `tests/contracts/` en verde. `app` y `ui` no se tocan.
+  `bootstrap.py` y la batería de `tests/contracts/` en verde. `app` y `ui` no se tocan. Un motor de voz o un
+  detector, además, se mide con `just banco` y deja su entrada en `tests/audio/umbrales.toml`, con la medición en el
+  PR. Un umbral se fija con margen sobre lo medido y no se sube para que algo pase. El banco no se edita a mano: se
+  regenera con `just banco-generar`.
 - **Tipos estrictos** (pyright `strict`) y cobertura mínima del 90 %. No se baja un umbral ni se desactiva una regla
   para que algo pase: se arregla el código. Si de verdad hace falta, va en la propuesta y lo aprueba Alejandro.
 - **Licencias:** el código de proyectos AGPL (por ejemplo, Natively) se puede leer, pero no copiar. Las licencias de
@@ -110,7 +113,9 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | Ruta | Qué hay |
 |---|---|
 | `src/meeting_copilot/` | La aplicación, hexagonal: `core` (dominio y puertos), `app`, `adapters`, `ui` y `bootstrap.py` |
-| `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/`; el banco de audio irá en `tests/audio/` |
+| `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/` |
+| `tests/audio/` | Banco de audio: WAV sintéticos, `banco.toml` (generado, con hashes) y `umbrales.toml` por combinación de motores |
+| `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
 | `justfile` | Órdenes del proyecto (`just --list`) |
@@ -128,6 +133,8 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 ```sh
 just check                              # todo; termina en verde o dice qué falla
 just test -k nombre                     # una prueba
+just banco --vad fake --asr fake        # métricas de un detector y un motor con el banco de audio
+just banco-generar                      # regenera el banco (necesita las voces Sabina y Raúl)
 just fmt                                # arregla formato y lint automático
 just audit                              # vulnerabilidades en dependencias (necesita red)
 just openspec validate --all --strict   # specs
