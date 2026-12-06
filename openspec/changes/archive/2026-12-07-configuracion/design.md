@@ -340,7 +340,7 @@ TEXTS = Texts(language_name="Español", start="Empezar", stop="Parar", listening
   - fechas y horas con `QLocale` del idioma activo, por ejemplo «06-dic-2026» en español y «Dec 6, 2026» en
     inglés.
 - **Avisos del dominio:**
-  - `core` define `NoticeCode` (por ejemplo, `SOURCE_SILENT`, `ENGINE_FAILED`, `DEVICE_MISSING`,
+  - `core` define `NoticeCode` (por ejemplo, `SOURCE_SILENT`, `COMPONENT_FAILED`, `DEVICE_MISSING`,
     `ENGINE_UNAVAILABLE`) y `Notice(code, params)`;
   - `on_warning` y `on_error` reciben un `Notice`, y `AudioDeviceError` y los problemas de `SessionSetup` también
     lo llevan;
