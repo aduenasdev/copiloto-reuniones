@@ -5,24 +5,37 @@ context: |
   All artifacts must be written in es.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  ## Idioma y estilo
+  Todos los artefactos en español (es-ES). En inglés solo los encabezados estructurales de OpenSpec,
+  las palabras SHALL/MUST, los identificadores del código y las rutas.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  ## El proyecto
+  Copiloto de reuniones para Windows: captura el micrófono («Yo») y la salida de audio («Otros»),
+  transcribe en vivo y, en la fase 2, sugiere respuestas rápidas. Funciona 100 % en local: ni el audio
+  ni el texto salen del equipo. Python 3.12 con uv, PySide6, PyAudioWPatch, Silero VAD y Parakeet v3
+  (onnx-asr), en un portátil sin gráfica dedicada (Intel Core 5 120U, 16 GB). Capas: ui → app →
+  audio | transcription → core. Plan en docs/plan.md y decisiones en docs/decisiones.md y docs/adr/.
+
+  ## Reglas
+  - Nada sale del equipo en ejecución. Solo la descarga explícita de modelos usará red, con su propio cambio.
+  - Sin audio en disco. La transcripción se guarda solo cuando el usuario lo pide. Los logs no llevan lo que se dijo.
+  - Nivel de especificación según el riesgo: lo que toca privacidad, audio en disco, red o secretos lleva ADR y la
+    aprobación de Alejandro antes de programar.
+  - No se bajan umbrales ni se desactivan reglas de las barreras para que algo pase.
+
+  ## Git
+  - Una rama corta y un PR por cambio: feat/<change-id>, fix/<change-id>, chore/<change-id>.
+  - Commits convencionales: <tipo>(<ámbito>): <descripción en español>, con el trailer
+    OpenSpec-Change: <change-id>.
+  - Sin CI en GitHub: `just check` en verde antes del PR, y su salida se pega en el PR.
+  - Los agentes nunca fusionan: revisa y fusiona Alejandro (rebase o merge commit, no squash), en otra sesión.
+  - El cambio se archiva en el mismo PR: el último commit es `openspec archive <id> --yes`.
+
+rules:
+  proposal:
+    - Decir qué queda fuera del alcance.
+    - Declarar el nivel de especificación y, si toca privacidad, red o secretos, enlazar el ADR.
+  specs:
+    - Cada escenario de audio o transcripción dice con qué grabación del banco de pruebas (tests/audio/) se comprueba.
+  tasks:
+    - Cada tarea dice cómo se comprueba (orden, prueba o comportamiento observable).

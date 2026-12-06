@@ -90,9 +90,18 @@ comprobación única. Si falla, el agente SHALL recibir el error y seguir trabaj
 - **WHEN** el agente ya está continuando por un bloqueo anterior al terminar
 - **THEN** se le deja terminar y la comprobación pendiente queda a la revisión
 
-### Requirement: Los agentes no fusionan
-Los agentes SHALL NOT fusionar pull requests, forzar un push ni borrar el repositorio. Fusiona Alejandro, en otra sesión.
+### Requirement: Órdenes prohibidas a los agentes
+Los agentes SHALL NOT fusionar pull requests, forzar un push, saltarse los ganchos de git ni borrar el repositorio,
+tampoco dentro de una orden compuesta. Fusiona Alejandro, en otra sesión.
 
 #### Scenario: El agente intenta fusionar
-- **WHEN** el agente intenta ejecutar `gh pr merge`
+- **WHEN** el agente intenta ejecutar `gh pr merge`, sola o detrás de otra orden
 - **THEN** la orden se deniega sin ejecutarse
+
+#### Scenario: El agente intenta saltarse los ganchos
+- **WHEN** el agente intenta un commit o un push con `--no-verify` (o `-n` en el commit)
+- **THEN** la orden se deniega sin ejecutarse
+
+#### Scenario: Orden normal
+- **WHEN** el agente sube su rama con `git push -u origin <rama>` o abre un PR con `gh pr create`
+- **THEN** la orden no se bloquea por esta regla
