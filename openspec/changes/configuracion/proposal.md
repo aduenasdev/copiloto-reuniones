@@ -22,8 +22,8 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
 ## What Changes
 
 - **Dominio y puertos (`core`):**
-  - `Settings`, la configuración mínima: micrófono, salida, detector, motor de voz, carpeta de guardado y siempre
-    encima;
+  - `Settings`, la configuración mínima: micrófono, salida, detector, motor de voz, carpeta de guardado, tema y
+    siempre encima;
   - `Meeting` y `MeetingSummary`: una transcripción con su fecha de inicio, título, dispositivos y motores;
   - puertos:
     - `EngineCatalog`: motores registrados, con su información y si están disponibles;
@@ -48,6 +48,8 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
     carpeta y Salir;
   - **notificaciones** de Windows con el estado, nunca con texto de la reunión;
   - **iconos** SVG propios y una sola instancia del programa;
+  - **tema claro y oscuro** que sigue al de Windows, o forzado en la configuración, con la paleta y las fuentes de
+    alejandroduenasreal.me;
   - puente de hilos: los avisos de la sesión llegan a la interfaz por señales de Qt.
 - **Raíz de composición:** registros `SETTINGS_STORES` y `ARCHIVES`, `EngineCatalog` a partir de los registros, y la
   fábrica de sesiones que recibe la interfaz.
@@ -75,7 +77,7 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
   desactivado, con «fase 2».
 - **Notas propias durante la reunión** (la alternativa B): se puede añadir más adelante.
 - **Editar el texto de una reunión guardada, buscar entre reuniones y exportar a otros formatos.**
-- **Idioma de la interfaz distinto del español, temas de color a elegir y opacidad de la ventana.**
+- **Idioma de la interfaz distinto del español, otras paletas de color y opacidad de la ventana.**
 - **Elegir dispositivos por un identificador del sistema** cuando dos tienen el mismo nombre (riesgo de `captura`).
 - **Instalador:** se abre con `just panel` (decisión 49).
 
