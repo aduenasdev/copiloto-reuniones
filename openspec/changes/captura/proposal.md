@@ -27,8 +27,9 @@ decisión de capturar micrófono y salida con PyAudioWPatch, sin audio en disco,
   - `wasapi.py`: dispositivos y fuentes con PyAudioWPatch en modo *callback*, detrás de una interfaz mínima que las
     pruebas sustituyen;
   - `fake.py`: dispositivos falsos, para las pruebas y para el panel sin hardware.
-- **Sesión en vivo (`app`):** avisa a quien escucha cuando una fuente entrega 3 s seguidos de silencio absoluto (todo
-  ceros), que es lo que llega de una salida o un micrófono silenciados.
+- **Sesión en vivo (`app`):** `SessionListener` gana `on_warning`, para avisos que no son fallos, y la sesión avisa
+  cuando una fuente entrega 3 s seguidos de silencio absoluto (todo ceros), que es lo que llega de una salida o un
+  micrófono silenciados.
 - **Raíz de composición:** registro `AUDIO_DEVICES` (`wasapi` y `fake`) y `EngineChoice.audio`.
 - **Orden `just captura`:** lista los dispositivos y, con `--segundos N`, escucha el micrófono y la salida y escribe
   en la consola el nivel de cada segundo. Nada va a disco.
