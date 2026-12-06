@@ -1,0 +1,14 @@
+title = "copiloto-reuniones"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Entornos y cachés que nunca entran en el repositorio"
+paths = [
+  '''(^|[\\/])\.venv[\\/]''',
+  '''(^|[\\/])node_modules[\\/]''',
+  '''(^|[\\/])\.(ruff|pytest)_cache[\\/]''',
+  '''(^|[\\/])\.hypothesis[\\/]''',
+  '''(^|[\\/])htmlcov[\\/]''',
+]

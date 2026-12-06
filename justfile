@@ -1,0 +1,56 @@
+# Órdenes del proyecto. `just` sin nada ejecuta `just check`.
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+openspec := "npx -y @fission-ai/openspec@2.3.0"
+
+# Todas las comprobaciones: la usan el gancho pre-push, el gancho Stop de Claude Code y la revisión
+check: lint types arch deps test secrets specs
+
+# Formato y lint, sin tocar ficheros
+lint:
+    uv run --frozen ruff format --check .
+    uv run --frozen ruff check .
+
+# Tipos en modo estricto
+types:
+    uv run --frozen pyright
+
+# Contrato de capas (.importlinter)
+arch:
+    uv run --frozen lint-imports
+
+# Dependencias declaradas frente a las usadas
+deps:
+    uv run --frozen deptry src
+
+# Pruebas con cobertura y sin conexiones hacia fuera
+test *args:
+    uv run --frozen pytest {{ args }}
+
+# Secretos en todo el historial, en lo preparado y en lo modificado sin preparar
+secrets:
+    gitleaks git . --no-banner --redact
+    gitleaks git . --pre-commit --staged --no-banner --redact
+    gitleaks git . --pre-commit --no-banner --redact
+
+# Specs y cambios de OpenSpec
+specs:
+    {{ openspec }} validate --all --strict --no-interactive
+
+# Vulnerabilidades conocidas en las dependencias (necesita red, por eso no está en check)
+audit:
+    uv run --frozen pip-audit --skip-editable
+
+# Arregla el formato y lo que Ruff sepa arreglar
+fmt:
+    uv run --frozen ruff format .
+    uv run --frozen ruff check --fix .
+
+# Instala los ganchos de git: pre-commit, commit-msg y pre-push
+hooks:
+    prek install --install-hooks
+
+# OpenSpec con la versión fijada, por ejemplo: just openspec list
+openspec *args:
+    {{ openspec }} {{ args }}
