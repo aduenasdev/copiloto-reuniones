@@ -1,0 +1,34 @@
+## 0. Aprobación
+
+- [x] 0.1 Alejandro elige el mínimo viable: A ahora, y el resumen como cambio propio después de `transcripcion` (se comprueba con su respuesta del 6-dic-2026)
+- [ ] 0.2 Alejandro aprueba el ADR 0007 y la maqueta `docs/diseno/panel.html` antes de programar (se comprueba con su respuesta y el ADR en «aceptada»)
+
+## 1. Núcleo y casos de uso
+
+- [ ] 1.1 `Settings`, `Meeting`, `MeetingSummary`, `EngineOption` y los puertos `EngineCatalog`, `SettingsStore` y `MeetingArchive` (sustituye a `TranscriptSink`) (se comprueba con `just test -k model` y `just arch`)
+- [ ] 1.2 `LiveSession`: `started_at`, `on_pending` y `on_settled` (se comprueba con `just test -k live_session`: orden de avisos con texto, vacío y fallo)
+- [ ] 1.3 `SessionSetup`: opciones, valores por defecto y validación (se comprueba con `just test -k setup`: primera vez, micrófono desconectado, motor no disponible)
+
+## 2. Adaptadores
+
+- [ ] 2.1 `adapters/settings/toml_file.py` y su falso (se comprueba con `just test -k settings`: ida y vuelta, fichero roto, valores raros)
+- [ ] 2.2 `adapters/storage/markdown_archive.py` y su falso (se comprueba con `just test -k archive`: guardar, nombre, sobrescribir, atómico, ida y vuelta con Hypothesis, lista con fichero raro, borrar, logs sin texto)
+- [ ] 2.3 Contratos de `SettingsStore` y `MeetingArchive` en `tests/contracts/` y familias nuevas en `.importlinter` (se comprueba con `just test -k contracts` y `just arch`)
+
+## 3. Interfaz
+
+- [ ] 3.1 PySide6 y pytest-qt; `ui/bridge.py` con señales (se comprueba con `just test -k bridge`: aviso desde otro hilo llega al de la interfaz)
+- [ ] 3.2 Vista en vivo: filas con hora, «transcribiendo», desplazamiento, estado, medidores, avisos, título, Guardar y pregunta al parar o cerrar (se comprueba con `just test -k panel` y `qtbot`)
+- [ ] 3.3 Diálogo de configuración: selectores desde los puertos, estado de motores, medidores de prueba y bloqueo mientras graba (se comprueba con `just test -k config_dialog`)
+- [ ] 3.4 Vista de reuniones: lista, lectura y borrar con confirmación (se comprueba con `just test -k reuniones`)
+- [ ] 3.5 Rendimiento: añadir una frase con 5 000 en la lista tarda menos de 5 ms (se comprueba con `just test -k rendimiento`)
+
+## 4. Composición y prueba real
+
+- [ ] 4.1 `bootstrap.py`: `EngineCatalog`, registros de configuración y archivo, fábrica de sesiones y `run_panel()`; `__main__.py` y `just panel` (se comprueba con `just test -k bootstrap`)
+- [ ] 4.2 Prueba a mano con `just panel`: elegir dispositivos, empezar con una voz por los altavoces, ver filas con hora y «transcribiendo», parar, guardar y abrir la reunión en la lista (se comprueba a mano, con capturas en el PR)
+
+## 5. Documentación y cierre
+
+- [ ] 5.1 ADR 0007 en «aceptada», `README.md` al día (estado, instalación y órdenes), `docs/licencias.md` (pytest-qt), `AGENTS.md` (mapa y `just panel`) y `docs/plan.md` (se comprueba leyendo los ficheros)
+- [ ] 5.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)

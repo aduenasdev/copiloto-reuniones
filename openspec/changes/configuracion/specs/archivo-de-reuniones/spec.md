@@ -1,0 +1,62 @@
+## ADDED Requirements
+
+### Requirement: Solo texto y solo a petición
+Una reunión SHALL guardarse solo como texto, nunca como audio, y solo cuando el usuario pulsa Guardar o contesta
+«Guardar» a la pregunta (ADR 0007). No SHALL haber autoguardado ni copia temporal.
+
+#### Scenario: Parar sin guardar
+- **WHEN** se para una reunión y se contesta «No guardar»
+- **THEN** no se escribe ningún fichero
+
+### Requirement: Pregunta antes de perder texto
+Si hay frases sin guardar, el panel SHALL preguntar «¿Guardar la transcripción?», con Guardar, No guardar y
+Cancelar, al pulsar Parar, al empezar otra reunión y al cerrar la ventana. Cancelar SHALL dejarlo todo como estaba.
+
+#### Scenario: Cerrar con frases
+- **WHEN** se cierra la ventana con frases sin guardar y se contesta Cancelar
+- **THEN** la ventana sigue abierta y la reunión sigue igual
+
+### Requirement: Markdown con cabecera
+Cada reunión SHALL guardarse como un Markdown en la carpeta de la configuración. SHALL llevar una cabecera con
+título, inicio, duración, dispositivos, motores y número de frases, y una línea por frase con su hora, su hablante y
+su texto. El nombre del fichero SHALL llevar la fecha, la hora y el título.
+
+#### Scenario: Guardar
+- **WHEN** se guarda la reunión «Revisión» empezada el 6-dic-2026 a las 10:30 con dos frases
+- **THEN** existe `2026-12-06 10-30 Revisión.md` con su cabecera y las dos frases con hora y hablante
+
+### Requirement: Escritura atómica y sobrescritura
+El fichero SHALL escribirse en un temporal de la misma carpeta y renombrarse. Volver a guardar la misma reunión SHALL
+sobrescribir su fichero, no crear otro.
+
+#### Scenario: Guardar dos veces
+- **WHEN** se guarda una reunión en marcha y después otra vez al pararla
+- **THEN** hay un solo fichero, con todas las frases, y ningún temporal
+
+### Requirement: Ida y vuelta
+Leer una reunión guardada SHALL devolver las mismas frases (hablante, hora y texto) y los mismos datos de cabecera,
+también con textos que llevan caracteres especiales de Markdown, dos puntos o saltos de línea.
+
+#### Scenario: Texto con símbolos
+- **WHEN** se guarda y se lee una frase con «**», «:» y un salto de línea
+- **THEN** la frase leída es igual a la guardada, con el salto de línea convertido en espacio
+
+### Requirement: Lista de reuniones
+La vista de reuniones SHALL listar los Markdown de la carpeta, de la más nueva a la más vieja, con fecha, título,
+duración y frases, y SHALL mostrar el texto de la elegida, solo para leer. Un fichero que no se entiende SHALL salir
+como «no se puede leer». Borrar SHALL pedir confirmación y borrar el fichero.
+
+#### Scenario: Dos reuniones y un fichero raro
+- **WHEN** la carpeta tiene dos reuniones y un Markdown sin cabecera
+- **THEN** la lista muestra las dos reuniones, la más nueva primero, y el tercero como «no se puede leer»
+
+#### Scenario: Borrar
+- **WHEN** se pide borrar una reunión y se confirma
+- **THEN** su fichero desaparece y la lista ya no la muestra
+
+### Requirement: Logs sin texto
+Al guardar, leer o borrar, los logs SHALL decir qué se hizo y dónde, nunca el texto ni el título de la reunión.
+
+#### Scenario: Guardar
+- **WHEN** se guarda una reunión
+- **THEN** el log dice que se guardó en la carpeta, sin su texto ni su título

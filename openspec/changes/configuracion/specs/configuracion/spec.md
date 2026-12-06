@@ -1,0 +1,59 @@
+## ADDED Requirements
+
+### Requirement: Configuración mínima
+La configuración SHALL tener seis campos: micrófono, salida, detector de voz, motor de voz, carpeta de guardado y
+siempre encima. Sin configuración guardada, SHALL usar los valores por defecto: los dispositivos predeterminados de
+Windows, el primer detector y el primer motor disponibles, `Documentos\Copiloto de reuniones` y siempre encima.
+
+#### Scenario: Primera vez
+- **WHEN** se abre el panel sin configuración guardada
+- **THEN** la configuración tiene los dispositivos predeterminados, el primer detector y motor disponibles, la carpeta
+  por defecto y siempre encima activado
+
+### Requirement: Selectores desde los puertos
+Las opciones de cada selector SHALL salir de los puertos: los dispositivos de `AudioDevices` y los motores de
+`EngineCatalog`, que se construye con los registros de `bootstrap.py`. La interfaz SHALL NOT tener ninguna lista fija
+de dispositivos ni de motores. El selector del modelo de texto SHALL aparecer desactivado, con «fase 2».
+
+#### Scenario: Motor nuevo
+- **WHEN** se registra un motor de voz nuevo en `bootstrap.py`
+- **THEN** aparece en el selector del motor de voz sin cambiar `ui`
+
+### Requirement: Motor no disponible
+Cada motor SHALL mostrar si está disponible. Si no lo está, SHALL decir por qué y cómo arreglarlo (por ejemplo,
+`just modelos descargar parakeet-v3`), y la configuración SHALL NOT poder guardarse con ese motor.
+
+#### Scenario: Modelo sin descargar
+- **WHEN** se elige un motor cuyo modelo no está descargado
+- **THEN** se ve «falta» con la orden para descargarlo y el botón Guardar queda desactivado
+
+### Requirement: Validación al empezar
+Antes de empezar una reunión, `SessionSetup` SHALL comprobar la configuración. Si un dispositivo guardado no está o
+un motor no está disponible, SHALL devolver los problemas en español y la reunión SHALL NOT empezar, sin abrir otro
+dispositivo en su lugar.
+
+#### Scenario: Micrófono desconectado
+- **WHEN** el micrófono guardado ya no está y se pulsa Empezar
+- **THEN** la reunión no empieza y la vista en vivo dice qué micrófono falta y que se elija otro en la configuración
+
+### Requirement: Configuración en disco
+La configuración SHALL guardarse en `%APPDATA%\meeting-copilot\config.toml` al pulsar Guardar en el diálogo, y
+SHALL leerse al abrir el panel. SHALL contener solo preferencias, nunca texto de una reunión (ADR 0007). Un fichero
+que no se puede leer SHALL dar los valores por defecto y un aviso, sin parar el panel.
+
+#### Scenario: Ida y vuelta
+- **WHEN** se guarda una configuración y se vuelve a abrir el panel
+- **THEN** la configuración leída es la misma
+
+#### Scenario: Fichero roto
+- **WHEN** `config.toml` tiene un error de sintaxis
+- **THEN** el panel abre con los valores por defecto y avisa de que no pudo leer la configuración
+
+### Requirement: Medidores de prueba
+Mientras el diálogo de configuración está abierto, SHALL mostrar el nivel en vivo del micrófono y de la salida
+elegidos, y SHALL cerrar esas fuentes al salir. Mientras una reunión está en marcha, la configuración SHALL NOT
+poder abrirse.
+
+#### Scenario: Cambiar de micrófono
+- **WHEN** se elige otro micrófono en el diálogo
+- **THEN** el medidor pasa a mostrar el nivel de ese micrófono, y al cerrar el diálogo no queda ninguna fuente abierta
