@@ -81,7 +81,7 @@ class LevelMeter(QWidget):
         painter.drawRoundedRect(self.rect(), 4, 4)
         width = round(self.width() * self._shown)
         if width:
-            painter.setBrush(QColor(p.accent if self.speaker is Speaker.YO else p.text_2))
+            painter.setBrush(QColor(p.accent if self.speaker is Speaker.YO else p.others))
             painter.drawRoundedRect(QRect(0, 0, width, self.height()), 4, 4)
         painter.end()
 

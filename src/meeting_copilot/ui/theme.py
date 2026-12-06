@@ -1,4 +1,4 @@
-"""Tema claro y oscuro con la paleta de alejandroduenasreal.me («día» y «noche», acento menta).
+"""Tema claro y oscuro: grises neutros de Windows 11 (como Recortes) con el acento menta.
 
 Es el único módulo con colores: monta la paleta de Qt y una hoja de estilos corta. Los widgets solo
 llevan un `objectName` o una propiedad, y aquí se les da color. Por defecto sigue a Windows
@@ -49,36 +49,36 @@ class Palette:
 
 NIGHT = Palette(
     dark=True,
-    background="#1b1d1c",
-    background_2="#212322",
-    card="#202221",
-    border="#343736",
-    text="#edefee",
-    text_2="#bcbdbc",
-    text_3="#989a99",
+    background="#202020",
+    background_2="#2b2b2b",
+    card="#272727",
+    border="#3d3d3d",
+    text="#ffffff",
+    text_2="#d1d1d1",
+    text_3="#a0a0a0",
     accent="#3fcf8e",
-    accent_text="#3fcf8e",
+    accent_text="#4fd99a",
     on_accent="#0b1f16",
-    me="#3fcf8e",
-    others="#edefee",
-    danger="#ff6b6b",
-    warning="#e8c547",
+    me="#4fd99a",
+    others="#7cc4fa",
+    danger="#ff7b7b",
+    warning="#f2cd5c",
 )
 DAY = Palette(
     dark=False,
-    background="#fdfdfd",
-    background_2="#f4f5f4",
-    card="#ffffff",
-    border="#dcdddc",
-    text="#030303",
-    text_2="#464646",
-    text_3="#696969",
+    background="#f3f3f3",
+    background_2="#ebebeb",
+    card="#fbfbfb",
+    border="#dadada",
+    text="#1b1b1b",
+    text_2="#4a4a4a",
+    text_3="#616161",
     accent="#3fcf8e",
-    accent_text="#0e7e4e",
+    accent_text="#0b7a4a",
     on_accent="#0b1f16",
-    me="#0e7e4e",
-    others="#030303",
-    danger="#c62828",
+    me="#0b7a4a",
+    others="#0f5fb0",
+    danger="#c42b1c",
     warning="#7a5d00",
 )
 

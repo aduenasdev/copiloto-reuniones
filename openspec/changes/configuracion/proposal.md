@@ -51,8 +51,8 @@ Nivel de especificación: decisión aprobada antes de programar. Escribe transcr
   - **iconos** SVG propios y una sola instancia del programa;
   - **multidioma** (ADR 0008): inglés por defecto, el idioma de Windows si hay traducción, y por ahora inglés y
     español, en una dataclass `Texts` con un módulo por idioma. Un idioma nuevo es copiar `es.py` y traducirlo;
-  - **tema claro y oscuro** que sigue al de Windows, o forzado en la configuración, con la paleta y las fuentes de
-    alejandroduenasreal.me;
+  - **tema claro y oscuro** que sigue al de Windows, o forzado en la configuración, con los grises neutros de Windows 11, el acento
+    menta y las fuentes de alejandroduenasreal.me;
   - puente de hilos: los avisos de la sesión llegan a la interfaz por señales de Qt.
 - **Raíz de composición:** registros `SETTINGS_STORES` y `ARCHIVES`, `EngineCatalog` a partir de los registros, y la
   fábrica de sesiones que recibe la interfaz.
