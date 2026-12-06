@@ -36,13 +36,11 @@ def test_escritura_limpia_pasa(tmp_path: Path) -> None:
     assert pre.main(raw, ROOT) == (0, "", "")
 
 
+# gitleaks tarda segundos en arrancar en Windows: solo dos casos lo ejecutan de verdad.
 @pytest.mark.parametrize(
     ("tool", "fields"),
     [
         ("Write", {"file_path": "a.py", "content": f"TOKEN = '{FAKE_TOKEN}'"}),
-        ("Edit", {"file_path": "a.py", "old_string": "x", "new_string": FAKE_TOKEN}),
-        ("MultiEdit", {"file_path": "a.py", "edits": [{"new_string": FAKE_TOKEN}, "basura"]}),
-        ("NotebookEdit", {"notebook_path": "a.ipynb", "new_source": FAKE_TOKEN}),
         ("Bash", {"command": f"echo {FAKE_TOKEN} > fichero"}),
     ],
 )
@@ -57,11 +55,34 @@ def test_secreto_bloqueado(tool: str, fields: dict[str, Any]) -> None:
 @pytest.mark.parametrize(
     ("tool", "fields"),
     [
+        ("Edit", {"file_path": "a.py", "old_string": "x", "new_string": FAKE_TOKEN}),
+        ("MultiEdit", {"file_path": "a.py", "edits": [{"new_string": FAKE_TOKEN}, "basura"]}),
+        ("NotebookEdit", {"notebook_path": "a.ipynb", "new_source": FAKE_TOKEN}),
+        ("PowerShell", {"command": f"Write-Output {FAKE_TOKEN}"}),
+        ("mcp__otra__accion", {"datos": {"lista": [FAKE_TOKEN]}}),
+    ],
+)
+def test_cada_herramienta_entrega_su_contenido_al_buscador(
+    tool: str, fields: dict[str, Any]
+) -> None:
+    assert FAKE_TOKEN in pre.content_to_scan(tool, fields)
+    assert pre.content_to_scan("Read", {"file_path": "a.py"}) == ""
+
+
+@pytest.mark.parametrize(
+    ("tool", "fields"),
+    [
         ("Read", {"file_path": "D:/develop/claves-fuera-repos/groq.env"}),
         ("Grep", {"pattern": "KEY", "path": "D:\\develop\\Claves-Fuera-Repos"}),
         ("Glob", {"pattern": "**/claves-fuera-repos/*.env"}),
         ("Bash", {"command": "type D:\\develop\\claves-fuera-repos\\groq.env"}),
         ("Write", {"file_path": "D:/develop/claves-fuera-repos/nuevo.env", "content": "x"}),
+        ("Bash", {"command": "cat ../clav*/groq.env"}),
+        ("Bash", {"command": "cd .. && ls cla*"}),
+        ("Bash", {"command": "python -c \"open('claves-'+'fuera-repos/x')\""}),
+        ("Read", {"file_path": "../claves-fue*/x.env"}),
+        ("PowerShell", {"command": "Get-Content ..\\claves-fuera-repos\\groq.env"}),
+        ("mcp__serena__read_file", {"relative_path": "../claves-fuera-repos/groq.env"}),
     ],
 )
 def test_carpeta_de_claves_bloqueada(tool: str, fields: dict[str, Any]) -> None:
@@ -70,19 +91,54 @@ def test_carpeta_de_claves_bloqueada(tool: str, fields: dict[str, Any]) -> None:
     assert "claves-fuera-repos" in err
 
 
+@pytest.mark.parametrize("command", ["ls c*", "ls *.py", "cat docs/plan.md"])
+def test_comodines_cortos_no_se_confunden_con_las_claves(command: str) -> None:
+    assert not pre.touches_keys({"command": command})
+
+
 @pytest.mark.parametrize(
     "command",
     [
         "gh pr merge 3 --merge",
         "cd repo && gh pr merge --rebase",
+        "gh -R aduenasdev/copiloto-reuniones pr merge 3",
         "gh repo delete aduenasdev/copiloto-reuniones --yes",
+        "gh api -X PUT repos/a/b/pulls/3/merge",
+        "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+        "gh api --method=DELETE repos/a/b",
         "git push --force origin feat/x",
         "git push -f",
+        "git push -uf origin x",
+        "git push -fu",
+        "git -C . push -f",
+        "git -c a=b push -f",
         "git push origin --force-with-lease=main",
         "git push origin +main",
+        "git push origin HEAD:+main",
+        "git push --mirror",
+        "git push origin :main",
+        "git push origin --delete feat/x",
+        "git push --no-verify",
         "git commit --no-verify -m 'feat: x'",
         "git commit -an -m 'feat: x'",
-        "git push --no-verify",
+        'git commit -m "a; b" --no-verify',
+        'git commit -m "a && b" -n',
+        "git -c core.hooksPath=/dev/null commit -m 'feat: x'",
+        "git config core.hooksPath .sin-ganchos",
+        "SKIP=just-check git push",
+        "env SKIP=gitleaks git commit -m 'feat: x'",
+        "export SKIP=just-check",
+        "setx SKIP just-check",
+        "$env:SKIP = 'just-check'",
+        "prek uninstall",
+        "uvx prek uninstall",
+        "uv run --frozen pre-commit uninstall",
+        'bash -c "gh pr merge 1"',
+        'powershell -NoProfile -Command "gh pr merge 1"',
+        "echo $(gh pr merge 1)",
+        "eval gh pr merge 1",
+        "echo ok\ngit push -f",
+        "C:/Program\\ Files/GitHub\\ CLI/gh.exe pr merge 2",
     ],
 )
 def test_ordenes_prohibidas_bloqueadas(command: str) -> None:
@@ -95,14 +151,69 @@ def test_ordenes_prohibidas_bloqueadas(command: str) -> None:
     "command",
     [
         "git push -u origin feat/x",
+        "git push -n origin feat/x",
         "git commit -m 'feat(base): algo'",
+        'git commit -m "usar -n aquí"',
+        "git commit -am 'feat: x'",
+        "git commit -F - <<'EOF'\nfeat: algo\n\nusa -n o --no-verify y nunca pasa\nEOF",
+        "git -C . status",
+        "git config user.name 'Alejandro Dueñas'",
         "gh pr create --fill",
         "gh pr view 3",
+        "gh api repos/a/b/pulls/3",
         "git fetch --force-something; echo ok",
+        "prek install --install-hooks",
+        "just check",
+        "echo",
     ],
 )
 def test_ordenes_normales_permitidas(command: str) -> None:
     assert pre.forbidden_command(command) is None
+
+
+def test_orden_que_no_se_puede_analizar_usa_la_busqueda_bruta() -> None:
+    assert pre.split_commands('echo "sin cerrar') is None
+    assert pre.forbidden_command('git push --force "sin cerrar') == "forzar un push"
+    assert pre.forbidden_command('echo "sin cerrar') is None
+
+
+def test_powershell_tambien_pasa_por_el_gancho() -> None:
+    code, _, err = pre.main(event("PowerShell", command="gh pr merge 3"), ROOT)
+    assert code == pre.BLOCK
+    assert "fusionar" in err
+
+
+def test_herramientas_mcp_buscan_secretos_y_protegen_configuracion() -> None:
+    code, _, err = pre.main(
+        event("mcp__serena__create_text_file", relative_path="a.py", content=FAKE_TOKEN), ROOT
+    )
+    assert code == pre.BLOCK
+    assert "github-pat" in err
+    code, out, _ = pre.main(
+        event("mcp__serena__create_text_file", relative_path="justfile", content="x"), ROOT
+    )
+    assert code == 0
+    assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "ask"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "echo x > justfile",
+        "sed -i s/a/b/ .pre-commit-config.yaml",
+        "rm .git/hooks/pre-push",
+        "Set-Content -Path .claude\\settings.local.json -Value '{}'",
+    ],
+)
+def test_orden_que_escribe_en_la_configuracion_pide_confirmacion(command: str) -> None:
+    code, out, _ = pre.main(event("Bash", command=command), ROOT)
+    assert code == 0
+    assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "ask"
+
+
+@pytest.mark.parametrize("command", ["cat justfile", "just check > salida.txt", "git status"])
+def test_orden_que_solo_lee_la_configuracion_pasa(command: str) -> None:
+    assert pre.main(event("Bash", command=command), ROOT) == (0, "", "")
 
 
 def test_nombrar_la_carpeta_en_un_texto_esta_permitido(tmp_path: Path) -> None:
@@ -147,7 +258,10 @@ def test_gitleaks_que_falla_bloquea(monkeypatch: pytest.MonkeyPatch) -> None:
         return SimpleNamespace(returncode=126, stdout="", stderr="")
 
     monkeypatch.setattr(pre.subprocess, "run", broken)
-    assert pre.scan_secrets("x") == "gitleaks terminó con el código 126; se bloquea por seguridad."
+    assert (
+        pre.scan_secrets("api_key = 1")
+        == "gitleaks terminó con el código 126; se bloquea por seguridad."
+    )
 
 
 def test_gitleaks_que_no_arranca_bloquea(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -155,7 +269,7 @@ def test_gitleaks_que_no_arranca_bloquea(monkeypatch: pytest.MonkeyPatch) -> Non
         raise subprocess.TimeoutExpired("gitleaks", 20)
 
     monkeypatch.setattr(pre.subprocess, "run", explode)
-    reason = pre.scan_secrets("x")
+    reason = pre.scan_secrets("api_key = 1")
     assert reason is not None
     assert "no pudo ejecutarse" in reason
 
@@ -165,9 +279,26 @@ def test_informe_ilegible_de_gitleaks_bloquea(monkeypatch: pytest.MonkeyPatch) -
         return SimpleNamespace(returncode=1, stdout="no es json", stderr="")
 
     monkeypatch.setattr(pre.subprocess, "run", garbage)
-    reason = pre.scan_secrets("x")
+    reason = pre.scan_secrets("api_key = 1")
     assert reason is not None
     assert "regla: ?" in reason
+
+
+@pytest.mark.parametrize("text", ["git status", "just check", "x = 1\n", "cat docs/plan.md"])
+def test_texto_sin_pistas_no_arranca_gitleaks(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
+    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("no debería arrancar gitleaks")
+
+    monkeypatch.setattr(pre.subprocess, "run", forbidden)
+    assert pre.scan_secrets(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [FAKE_TOKEN, "export API_TOKEN=abc", "password: hunter2", "una_cadena_larga_sin_espacios_xx"],
+)
+def test_texto_con_pistas_pasa_por_gitleaks(text: str) -> None:
+    assert pre.SECRET_HINT.search(text)
 
 
 @pytest.mark.parametrize("raw", ["no es json", "[1, 2]"])
@@ -219,6 +350,10 @@ def test_el_script_bloquea_de_punta_a_punta() -> None:
         ("?? tests/test_nuevo.py\n", True),
         ('R  docs/a.md -> "scripts/b.py"\n', True),
         (" M docs/plan.md\n?? README.md\n", False),
+        (" M AGENTS.md\n", False),
+        (" M pyproject.toml\n", True),
+        (" M .importlinter\n", True),
+        ("?? openspec/changes/x/proposal.md\n", True),
         ("", False),
     ],
 )
