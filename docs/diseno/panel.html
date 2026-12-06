@@ -108,6 +108,37 @@
   tr.broken td { color: var(--bad); }
   .reader { height: 170px; overflow: hidden; border-top: 1px solid var(--line); background: #1a1b1e; padding: 6px 0; }
 
+  /* Bandeja del sistema */
+  .desk { width: 560px; height: 330px; position: relative; border-radius: 8px; overflow: hidden;
+          background: linear-gradient(135deg, #24324a, #1b2333 60%, #2a2238); box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgba(28,28,32,.96);
+             border-top: 1px solid #000; display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+             padding: 0 12px; color: var(--muted); font-size: 12px; }
+  .tray { position: relative; width: 26px; height: 26px; border-radius: 5px; background: #3a3d44;
+          display: grid; place-items: center; outline: 1px solid var(--accent); }
+  .tray svg { width: 18px; height: 18px; }
+  .tray .live { position: absolute; right: 2px; bottom: 2px; width: 8px; height: 8px; border-radius: 50%;
+                background: var(--rec); border: 1.5px solid #1c1c20; }
+  .tip { position: absolute; right: 70px; bottom: 48px; background: #2b2d31; border: 1px solid var(--line);
+         border-radius: 4px; padding: 3px 8px; font-size: 12px; color: var(--text); }
+  .menu { position: absolute; right: 44px; bottom: 46px; width: 230px; background: #2b2d31; border: 1px solid #45474e;
+          border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .menu div { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 5px; }
+  .menu div.hl { background: var(--accent); color: #fff; }
+  .menu div.off { color: #6b6d74; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+  .menu .k { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .toast { position: absolute; left: 14px; top: 14px; width: 300px; background: #2b2d31; border: 1px solid #45474e;
+           border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .toast .h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .toast .m { font-weight: 600; } .toast .s { color: var(--muted); font-size: 12px; }
+  .icons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; width: 560px; }
+  .ico { width: 64px; text-align: center; color: var(--muted); font-size: 11px; }
+  .ico span { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 8px;
+              background: var(--raised); border: 1px solid var(--line); }
+  .ico svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 1.8;
+             stroke-linecap: round; stroke-linejoin: round; }
+
   /* Pregunta al parar */
   .ask { width: 420px; }
   .ask .body { padding: 18px 18px 8px; }
@@ -231,7 +262,8 @@ audio: una «reunión» es su transcripción.</p>
   <div class="footer"><span class="btn">Cancelar</span><span class="btn">No guardar</span><span class="btn primary">Guardar</span></div>
 </div>
 <p class="caption"><b>4. Pregunta antes de perder texto.</b> Sale al pulsar Parar, al empezar otra reunión o al
-cerrar la ventana, si hay frases sin guardar (ADR 0007). Cancelar lo deja todo como estaba.</p>
+elegir Salir, si hay frases sin guardar (ADR 0007). Cerrar la ventana (✕) no pregunta, porque no sale: se va a la
+bandeja. Cancelar lo deja todo como estaba.</p>
 
 <div class="win ask" style="margin-top:24px">
   <div class="titlebar"><span class="t">Fichero guardado (vista del Markdown)</span></div>
@@ -255,6 +287,52 @@ frases: 212
 </div>
 <p class="caption"><b>Formato en disco:</b> <code>2026-12-06 10-30 Revisión de presupuesto.md</code>. Se lee con
 cualquier editor y se borra como cualquier fichero.</p>
+</div>
+
+<!-- 5. BANDEJA DEL SISTEMA -->
+<div>
+<div class="desk">
+  <div class="toast"><div class="h">
+    <svg viewBox="0 0 24 24" width="14" height="14" style="stroke:#e6e6e8;fill:none;stroke-width:1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    Copiloto de reuniones · ahora</div>
+    <div class="m">El copiloto sigue escuchando en la bandeja</div>
+    <div class="s">Para salir: clic derecho en el icono → Salir.</div></div>
+  <div class="menu">
+    <div class="hl">▶ Mostrar el panel</div>
+    <div>■ Parar <span class="k">00:12:41</span></div>
+    <div>💾 Guardar</div>
+    <hr>
+    <div>🗂 Reuniones…</div>
+    <div class="off">⚙ Configuración… <span class="k">solo parado</span></div>
+    <div>📂 Abrir la carpeta</div>
+    <hr>
+    <div>✕ Salir</div>
+  </div>
+  <div class="tip">Copiloto: escuchando 00:12:41</div>
+  <div class="taskbar"><span>^</span>
+    <span class="tray"><svg viewBox="0 0 24 24" style="stroke:#e6e6e8;fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i class="live"></i></span>
+    <span>ESP</span><span>10:43<br>06/12/2026</span></div>
+</div>
+<p class="caption"><b>5. Bandeja del sistema.</b> Cerrar la ventana (✕) la esconde aquí, siempre, y la reunión
+sigue. El icono es gris con el programa parado y lleva un punto rojo mientras escucha: así el aviso de «escuchando»
+sigue a la vista con la ventana escondida. Clic izquierdo muestra o esconde la ventana. Clic derecho abre el menú.
+Las notificaciones dicen solo el estado, nunca texto ni título de la reunión, porque pueden verse en una pantalla
+compartida.</p>
+
+<div class="icons">
+  <div class="ico"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>programa</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>empezar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>parar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span>guardar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>configuración</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>reuniones</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></span>carpeta</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>aviso</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>error</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span>salir</div>
+</div>
+<p class="caption"><b>Iconos:</b> un juego propio de SVG sencillos (estos son el borrador), pintados con el color del
+tema. Al ser propios, no hay licencia de terceros que anotar. Los emojis de la maqueta los sustituyen en el panel real.</p>
 </div>
 
 </div>

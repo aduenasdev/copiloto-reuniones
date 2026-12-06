@@ -22,8 +22,9 @@ transcripción es texto de terceros: escribirla en disco toca la privacidad, y p
    no una grabación.
 2. **La transcripción se guarda solo cuando el usuario lo pide:**
    - pulsando Guardar;
-   - o contestando «Guardar» a la pregunta que sale al pulsar Parar, al empezar otra reunión o al cerrar el panel con
-     una transcripción sin guardar.
+   - o contestando «Guardar» a la pregunta que sale al pulsar Parar, al empezar otra reunión o al salir del programa
+     (Salir, en el menú de la bandeja) con una transcripción sin guardar. Cerrar la ventana no sale: el programa
+     sigue en la bandeja del sistema, y la reunión con él.
 
    No hay autoguardado ni copia temporal: si el programa se cuelga, lo que no se guardó se pierde. Es el precio de la
    decisión 51.
@@ -38,7 +39,9 @@ transcripción es texto de terceros: escribirla en disco toca la privacidad, y p
 5. **Configuración:** `%APPDATA%\meeting-copilot\config.toml`, solo con preferencias (nombres de dispositivos y de
    motores, carpeta y opciones del panel), nunca con texto de una reunión. Se lee con `tomllib`, de la librería
    estándar, y se escribe con un escritor propio de pocas líneas, porque los valores son simples.
-6. **Los logs** siguen sin texto de la reunión: dicen «reunión guardada en <carpeta>», no lo que se dijo.
+6. **Las notificaciones de Windows** (las de la bandeja) dicen solo el estado, por ejemplo «Sigue escuchando» o
+   «Reunión guardada», nunca texto ni título de la reunión, porque pueden verse en una pantalla compartida.
+7. **Los logs** siguen sin texto de la reunión: dicen «reunión guardada en <carpeta>», no lo que se dijo.
 
 ## Consecuencias
 

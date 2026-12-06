@@ -10,11 +10,15 @@ Una reunión SHALL guardarse solo como texto, nunca como audio, y solo cuando el
 
 ### Requirement: Pregunta antes de perder texto
 Si hay frases sin guardar, el panel SHALL preguntar «¿Guardar la transcripción?», con Guardar, No guardar y
-Cancelar, al pulsar Parar, al empezar otra reunión y al cerrar la ventana. Cancelar SHALL dejarlo todo como estaba.
+Cancelar, al pulsar Parar, al empezar otra reunión y al elegir Salir. Cancelar SHALL dejarlo todo como estaba.
 
-#### Scenario: Cerrar con frases
-- **WHEN** se cierra la ventana con frases sin guardar y se contesta Cancelar
-- **THEN** la ventana sigue abierta y la reunión sigue igual
+#### Scenario: Salir con frases
+- **WHEN** se elige Salir con frases sin guardar y se contesta Cancelar
+- **THEN** el programa sigue abierto y la reunión sigue igual
+
+#### Scenario: Salir y guardar
+- **WHEN** se elige Salir con una reunión en marcha y se contesta Guardar
+- **THEN** la sesión se para, la reunión se guarda con todas sus frases y el programa termina
 
 ### Requirement: Markdown con cabecera
 Cada reunión SHALL guardarse como un Markdown en la carpeta de la configuración. SHALL llevar una cabecera con
