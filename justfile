@@ -51,6 +51,11 @@ banco *args:
 banco-generar:
     uv run --frozen python -m scripts.banco.generar
 
+# Modelos locales: `just modelos` (estado), `just modelos descargar <modelo>|todos` (necesita red, ADR 0006)
+# y `just modelos verificar`
+modelos *args:
+    uv run --frozen python -m meeting_copilot.adapters.models {{ args }}
+
 # Vulnerabilidades conocidas en las dependencias (necesita red, por eso no está en check)
 audit:
     uv run --frozen pip-audit --skip-editable
