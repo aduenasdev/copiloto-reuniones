@@ -72,7 +72,7 @@ def test_setup_primera_vez() -> None:
 def test_setup_reales_delante_y_falsos_al_final() -> None:
     options = setup().options()
     assert [e.name for e in options.recognizers] == ["parakeet-v3", "fake"]
-    assert [e.label for e in options.recognizers] == ["parakeet-v3", "Fake"]
+    assert [e.label for e in options.recognizers] == ["Parakeet v3", "Fake"]
     assert options.generators == ()
     assert [d.name for d in options.microphones] == ["Micrófono USB", "Micrófono Realtek"]
     assert setup().defaults().recognizer == "parakeet-v3"
