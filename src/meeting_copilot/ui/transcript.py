@@ -137,10 +137,14 @@ class TranscriptModel(QAbstractListModel):
         self.endInsertRows()
 
     def _find_pending(self, speaker: Speaker, start: float) -> int | None:
-        # Lo normal es que esté al final: se busca de atrás hacia delante.
-        for index in range(len(self._rows) - 1, -1, -1):
+        # Las filas van ordenadas por inicio: solo se miran las que empiezan en `start`. Recorrer la
+        # lista entera costaba milisegundos por frase en una reunión larga.
+        first = bisect.bisect_left(self._rows, start, key=lambda r: r.start)
+        for index in range(first, len(self._rows)):
             row = self._rows[index]
-            if row.pending and row.speaker is speaker and row.start == start:
+            if row.start != start:
+                return None
+            if row.pending and row.speaker is speaker:
                 return index
         return None
 
