@@ -9,7 +9,7 @@ transcribirse. Es la mitad del objetivo de la fase 1 (texto como mucho 2 s despu
 
 Nivel de especificación: decisión aprobada antes de programar. No guarda audio: carga un modelo ya descargado y
 verificado (ADR 0006) y lo ejecuta con onnxruntime. onnxruntime trae telemetría activada por defecto, y eso toca
-privacidad y red: [ADR 0010](../../../docs/adr/0010-telemetria-de-onnxruntime.md).
+privacidad y red: [ADR 0010](../../../../docs/adr/0010-telemetria-de-onnxruntime.md).
 
 ## What Changes
 
