@@ -24,7 +24,7 @@ En desarrollo, fase 1. El plan está en [docs/plan.md](docs/plan.md).
 | Captura del micrófono y de la salida con WASAPI (`just captura`) | Hecho |
 | Panel: vista en vivo, configuración, reuniones guardadas y bandeja del sistema (`just panel`) | Hecho |
 | Detector de voz Silero (corta cada frase en las pausas) | Hecho |
-| Motor de voz Parakeet v3 | Pendiente: hoy transcribe un motor de prueba («voz de N s») |
+| Motor de voz Parakeet v3 (texto unos 0,5 s después de cada corte) | Hecho |
 | Resumen al terminar y respuestas rápidas | Pendiente (fase 2) |
 
 ## Requisitos

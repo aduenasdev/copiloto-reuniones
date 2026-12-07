@@ -1,6 +1,6 @@
 # 0011. onnx-asr sin su descarga de Hugging Face
 
-- Estado: propuesta (pendiente de aprobar por Alejandro)
+- Estado: aceptada (aprobada por Alejandro el 7-dic-2026)
 - Fecha: 2026-12-07
 - Decide: Alejandro Dueñas
 

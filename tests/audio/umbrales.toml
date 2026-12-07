@@ -1,7 +1,7 @@
 # Umbrales del banco de audio. `just check` los hace cumplir.
 #
 # - [[combinacion]]: por combinación de detector y motor de voz. La primera la añade el cambio
-#   `transcripcion` después de medir Parakeet.
+#   `transcripcion` (Silero con Parakeet v3).
 # - [[detector]]: el detector por sí solo, con el motor de voz falso. Además de los umbrales, `pausas`
 #   tiene que dar al menos dos trozos y cada grabación con voz, al menos uno.
 # Un umbral se fija con la medición en la mano (`just banco --vad … --asr …`)
@@ -24,3 +24,19 @@ trozo_max_s = 15.2
 voz_sin_voz_max_s = 0.5
 retraso_p95_max_s = 0.9
 coste_max = 0.05
+
+# Silero con Parakeet v3 (int8, 4 hilos), medido el 7-dic-2026 en el Core 5 120U:
+# - `just banco --vad silero --asr parakeet-v3`, en frío, tres veces: WER 0 en voz limpia y difícil
+#   (voz sintética: el banco detecta empeoramientos, no promete esa calidad), 0 palabras inventadas,
+#   latencia p95 de 0,896 a 0,973 s y tiempo real de 0,090 a 0,098;
+# - lo mismo con el portátil caliente: p95 de 1,26 a 1,39 s;
+# - dentro de `just check` (con cobertura, que es donde se comprueba), tres veces: p95 de 1,47 a
+#   2,26 s y tiempo real de 0,14 a 0,18.
+# Los WER dejan margen para una o dos palabras. La latencia, sobre el peor caso de `just check`.
+[[combinacion]]
+vad = "silero"
+asr = "parakeet-v3"
+wer_limpio_max = 0.05
+wer_dificil_max = 0.10
+inventadas_max = 0
+p95_max_s = 3.0

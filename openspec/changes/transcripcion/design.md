@@ -72,11 +72,25 @@ cerrojo, igual que `_silero_model`. Así, empezar una segunda reunión no lo vue
 Hay un solo hilo de trabajo por sesión, y por tanto una sola llamada a la vez. Aun así, el adaptador protege `recognize`
 con un cerrojo: así no depende de cómo use el puerto cada sesión.
 
-### 4. Hilos de onnxruntime: los que dé la medición
+La primera llamada a onnx-asr tarda varias veces más que las siguientes: 4,4 s frente a 1,3 s con 7,9 s de voz, medido
+el 7-dic-2026. Por eso, al cargarse, el modelo transcribe 1 s de silencio, y la primera frase de la reunión no paga
+ese coste.
+
+### 4. Hilos de onnxruntime: 4, por medición
 
 El Core 5 120U tiene 2 núcleos de rendimiento y 8 de eficiencia, y con Whisper más hilos empeoraban. El valor de
-`intra_op_num_threads` se elige midiendo con el banco 1, 2 y 4 hilos y el valor por defecto de onnxruntime. Se fija el
-que da menor latencia p95, y la medición queda en este documento y en `umbrales.toml`.
+`intra_op_num_threads` se eligió midiendo con el banco (`silero` con `parakeet-v3`, dos vueltas cada uno, 7-dic-2026):
+
+| Hilos | Tiempo real | Latencia p50 | Latencia p95 |
+|---|---|---|---|
+| 1 | 0,56–0,67 | 2,38–2,80 s | 5,80–7,08 s |
+| 2 | 0,12–0,15 | 0,66–0,69 s | 1,23–1,91 s |
+| 3 | 0,11 | 0,50–0,53 s | 1,07–1,12 s |
+| **4** | **0,10** | **0,44–0,47 s** | **0,94–0,98 s** |
+| 6 | 0,11 | 0,54–0,55 s | 1,01 s |
+| por defecto (0) | 0,17 | 1,00 s | 1,26–1,30 s |
+
+Se fija 4 (`THREADS` en el adaptador). Silero sigue con 1 hilo: gasta un 1 % del tiempo del audio.
 
 `inter_op_num_threads` es 1, porque el grafo es secuencial. El nivel de log es 3, como Silero.
 
@@ -127,8 +141,10 @@ banco detecta empeoramientos, no promete calidad.
   separa los hilos en `LiveSession`.
 - **Memoria:** unos 700 MB más mientras la aplicación está abierta. Se acepta: es el motor elegido y se carga una sola
   vez.
-- **Primera reunión lenta en arrancar:** la carga tarda unos segundos al pulsar Empezar. El panel ya muestra el
-  estado; si la espera molesta, se puede precargar en otro cambio.
+- **El panel se congela al empezar la primera reunión:** `SessionSetup.build` crea el motor en el hilo de la interfaz,
+  y cargar Parakeet con su calentamiento tarda unos 3 a 4 s. Las reuniones siguientes reutilizan el modelo. Cargarlo en
+  segundo plano toca `app` o `ui`, que un motor nuevo no cambia: se comprueba en la prueba a mano y, si molesta, va en
+  otro cambio.
 - **WER medido con voz sintética:** sirve para comparar, no como calidad absoluta.
 
 ## Migration Plan
@@ -139,6 +155,6 @@ Nada que migrar:
 
 ## Open Questions
 
-- ¿Cuántos hilos de onnxruntime? Lo decide la medición (decisión 4).
+- ¿Cuántos hilos de onnxruntime? 4 (decisión 4).
 - ¿Aguanta una hora sin que la latencia p95 pase de 2 s? Lo dice la medición sostenida; si no aguanta, se anota en el
   PR y en `docs/plan.md`.

@@ -14,7 +14,7 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | Iconos del panel (`ui/icons/`) | Interfaz | Propios del proyecto | Ninguna: dibujados para este repositorio |
 | PyAudioWPatch | Captura | MIT | Conservar el aviso de copyright |
 | onnxruntime (1.32) | Ejecución de los modelos | MIT | Conservar el aviso de copyright. Trae telemetría: se apaga y se vigila (ADR 0010) |
-| onnx-asr (llega con `transcripcion`) | Ejecución de Parakeet | MIT | Conservar el aviso de copyright |
+| onnx-asr (0.12, sin extras) | Ejecución de Parakeet | MIT | Conservar el aviso de copyright. Trae una descarga de Hugging Face que no puede funcionar sin `huggingface_hub` (ADR 0011) |
 | pyannote community-1 (fase 3) | Separar voces | CC-BY-4.0, con acceso protegido en Hugging Face | Citar y aceptar sus condiciones con una cuenta |
 | Qwen (fase 2) | Respuestas | Apache-2.0 | Conservar el aviso y la licencia |
 | Gemma (fase 2) | Respuestas | Términos de uso de Gemma | Revisar sus términos antes de distribuir |

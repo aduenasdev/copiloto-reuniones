@@ -4,6 +4,9 @@ Uso: `just banco --vad fake --asr fake`. Cada grabación pasa por la sesión en 
 de WAV, como lo haría el audio de una reunión. Da el WER por tipo, las palabras inventadas en las
 grabaciones sin voz, la latencia por trozo (p50 y p95) y el factor de tiempo real. Del detector, por
 sí solo: trozos, el más largo, voz en las grabaciones sin voz, retraso del corte y coste de cálculo.
+
+Con `--minutos N` repite el banco con los mismos motores hasta que pasen N minutos y da una línea
+por vuelta: así se ve si el portátil se frena al calentarse. No guarda audio ni texto.
 """
 
 from __future__ import annotations
@@ -349,8 +352,8 @@ def evaluate(
     return Report(names[0], names[1], tuple(results))
 
 
-def evaluate_by_name(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Report:
-    """Como `evaluate`, eligiendo los motores por nombre en `bootstrap`.
+def prepare(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Callable[[], Report]:
+    """Carga los motores por nombre en `bootstrap`, una sola vez, y da una vuelta del banco.
 
     Lanza `ValueError` con un nombre fuera del registro y `EngineUnavailableError` si un motor
     registrado no puede cargarse.
@@ -358,7 +361,61 @@ def evaluate_by_name(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Report:
     vad_factory = pick(DETECTORS, "detector de voz", vad)
     vad_factory()  # si su modelo falta, `EngineUnavailableError` aquí y no dentro de la sesión
     recognizer = pick(RECOGNIZERS, "motor de voz", asr)()
-    return evaluate(load_manifest(audio_dir), audio_dir, vad_factory, recognizer, (vad, asr))
+    clips = load_manifest(audio_dir)
+    return lambda: evaluate(clips, audio_dir, vad_factory, recognizer, (vad, asr))
+
+
+def evaluate_by_name(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Report:
+    """Como `evaluate`, eligiendo los motores por nombre en `bootstrap` (ver `prepare`)."""
+    return prepare(vad, asr, audio_dir)()
+
+
+@dataclass(frozen=True, slots=True)
+class Lap:
+    """Una vuelta de la medición sostenida: cuándo acabó, desde el principio, y su informe."""
+
+    elapsed: float
+    report: Report
+
+
+def sustain(
+    lap: Callable[[], Report],
+    minutes: float,
+    clock: Callable[[], float] = time.monotonic,
+    on_lap: Callable[[int, Lap], None] = lambda _n, _lap: None,
+) -> list[Lap]:
+    """Da vueltas hasta que pasen `minutes`. Siempre al menos una."""
+    begin = clock()
+    laps: list[Lap] = []
+    while True:
+        report = lap()
+        laps.append(Lap(clock() - begin, report))
+        on_lap(len(laps), laps[-1])
+        if laps[-1].elapsed >= minutes * 60:
+            return laps
+
+
+def format_lap(number: int, lap: Lap) -> str:
+    return (
+        f"Vuelta {number:3d}  {elapsed_text(lap.elapsed)}  tiempo real {num(lap.report.rtf, 3)}"
+        f"  latencia p95 {_cell(lap.report.p95)} s  errores {lap.report.errores}"
+    )
+
+
+def elapsed_text(seconds: float) -> str:
+    total = int(seconds)
+    return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
+
+
+def format_sustained(laps: Sequence[Lap]) -> str:
+    first, last = laps[0], laps[-1]
+    return "\n".join(
+        [
+            f"{len(laps)} vueltas en {elapsed_text(last.elapsed)}.",
+            f"  Primera: {format_lap(1, first)}",
+            f"  Última:  {format_lap(len(laps), last)}",
+        ]
+    )
 
 
 # ------------------------------------------------------------------ umbrales
@@ -551,16 +608,35 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--vad", default="fake", help="detector de voz (registro de bootstrap)")
     parser.add_argument("--asr", default="fake", help="motor de voz (registro de bootstrap)")
+    parser.add_argument(
+        "--minutos",
+        type=float,
+        default=None,
+        help="repite el banco durante estos minutos y da una línea por vuelta",
+    )
     parser.add_argument("--audio-dir", type=Path, default=AUDIO_DIR, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
-        report = evaluate_by_name(args.vad, args.asr, args.audio_dir)
+        lap = prepare(args.vad, args.asr, args.audio_dir)
     except (ValueError, EngineUnavailableError) as exc:
         print(exc, file=sys.stderr)
         return 2
+    if args.minutos is not None:
+        return _sustained(lap, args.minutos)
+    report = lap()
     print(format_report(report))
     if report.errores:
         print(f"{report.errores} errores del detector o del motor.", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _sustained(lap: Callable[[], Report], minutes: float) -> int:
+    laps = sustain(lap, minutes, on_lap=lambda n, done: print(format_lap(n, done), flush=True))
+    print(format_sustained(laps))
+    errors = sum(done.report.errores for done in laps)
+    if errors:
+        print(f"{errors} errores del detector o del motor.", file=sys.stderr)
         return 1
     return 0
 

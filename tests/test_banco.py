@@ -587,3 +587,51 @@ def test_banco_muestra_las_metricas_del_detector(capsys: pytest.CaptureFixture[s
     assert "Detector fake:" in out
     assert "Retraso del corte p50/p95:" in out
     assert "más largo" in out
+
+
+# ------------------------------------------------------------------ medición sostenida
+
+
+def test_sostenida_da_vueltas_hasta_los_minutos() -> None:
+    ticks = iter([0.0, 60.0, 120.0, 180.0])
+    report = ev.Report("v", "a", ())
+    printed: list[str] = []
+    laps = ev.sustain(
+        lambda: report,
+        3,
+        clock=lambda: next(ticks),
+        on_lap=lambda n, lap: printed.append(ev.format_lap(n, lap)),
+    )
+    assert [lap.elapsed for lap in laps] == [60.0, 120.0, 180.0]
+    assert len(printed) == 3
+    assert printed[0].startswith("Vuelta   1  00:01:00")
+    summary = ev.format_sustained(laps)
+    assert summary.splitlines()[0] == "3 vueltas en 00:03:00."
+    assert "Vuelta   3" in summary.splitlines()[2]
+
+
+def test_sostenida_siempre_da_una_vuelta() -> None:
+    ticks = iter([0.0, 0.5])
+    laps = ev.sustain(lambda: ev.Report("v", "a", ()), 0, clock=lambda: next(ticks))
+    assert len(laps) == 1
+
+
+def test_sostenida_por_la_orden(capsys: pytest.CaptureFixture[str]) -> None:
+    assert ev.main(["--vad", "fake", "--asr", "fake", "--minutos", "0"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("Vuelta   1")
+    assert "1 vueltas en" in out
+
+
+def test_sostenida_con_errores_falla(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    clip = ev.Clip("c", "c.wav", "limpio", (), 1.0, "hola", "")
+    broken = ev.Report("v", "a", (ev.ClipResult(clip, "", (), 2),))
+
+    def prepare(*_: object) -> Callable[[], ev.Report]:
+        return lambda: broken
+
+    monkeypatch.setattr(ev, "prepare", prepare)
+    assert ev.main(["--minutos", "0"]) == 1
+    assert "2 errores" in capsys.readouterr().err
