@@ -1,0 +1,451 @@
+---
+title: Planificación del primer trimestre
+start: 2026-12-01T09:30:00+01:00
+duration_s: 3600
+microphone: Micrófono de prueba
+output: Altavoces de prueba
+detector: silero
+recognizer: parakeet-v3
+phrases: 433
+language: es
+label_me: Yo
+label_others: Otros
+---
+
+# Planificación del primer trimestre
+
+2026-12-01 09:30 - 10:30
+
+- **[09:30:06] Yo:** Buenos días a todos, vamos a empezar que es larga.
+- **[09:30:11] Otros:** Buenos días. Falta Rubén, pero ha dicho que entra en cinco minutos.
+- **[09:30:17] Yo:** Vale, pues empezamos sin él y lo de prioridades lo dejamos para cuando llegue, que ahí le necesitamos.
+- **[09:30:24] Otros:** Soy Javier, yo ya estoy. Me oís bien, ¿no? Es que estoy con los cascos nuevos y no me fío.
+- **[09:30:33] Yo:** Te oímos bien, Javier. Un poco bajo, pero bien.
+- **[09:30:37] Otros:** Aquí Marta, yo también estoy, y Lucía está a mi lado en la sala pequeña, compartimos micro.
+- **[09:30:44] Otros:** Hola, sí, soy Lucía, hola a todos.
+- **[09:30:48] Yo:** Perfecto. ¿Qué tal el puente? ¿Alguien hizo algo interesante o todos a dormir?
+- **[09:30:54] Otros:** Yo a dormir, la verdad. Y a montar el árbol, que mis hijos no me dejaban en paz.
+- **[09:31:02] Otros:** ¿Ya el árbol? Si estamos a uno de diciembre.
+- **[09:31:07] Otros:** Ya, ya, pero en mi casa es tradición, el puente se monta el árbol y no hay más que hablar.
+- **[09:31:15] Otros:** Yo estuve en el pueblo, en Soria, y hacía un frío que no veas. Menos tres grados por la mañana.
+- **[09:31:23] Yo:** Madre mía. Aquí en la oficina tampoco hace calor, que la calefacción sigue a medio gas, eso lo tengo que mirar con el casero.
+- **[09:31:33] Otros:** Sí, por favor, que Lucía y yo estamos aquí con el abrigo puesto.
+- **[09:31:39] Yo:** Lo miro esta semana, prometido. Bueno, al lío.
+- **[09:31:43] Yo:** Os cuento el orden del día para que no nos perdamos, que esto de la planificación trimestral siempre se alarga.
+- **[09:31:51] Yo:** Primero los resultados del trimestre que acabamos, luego las prioridades del primer trimestre, después lo de la contratación, el incidente del dieciocho de noviembre, el presupuesto de herramientas y al final las vacaciones de Navidad y las guardias.
+- **[09:32:06] Otros:** Y lo de la feria, que lo tengo pendiente desde hace dos semanas.
+- **[09:32:12] Yo:** Y lo de la feria, sí, Lucía, lo meto al final con lo demás.
+- **[09:32:18] Otros:** Una hora da para todo eso, ¿no? Lo digo porque a las diez y media tengo una llamada con un taller de Valladolid.
+- **[09:32:27] Yo:** Da si no nos enrollamos. Venga, resultados. Os he mandado esta mañana la hoja, no sé si la habéis podido mirar.
+- **[09:32:36] Otros:** Yo la he visto por encima en el tren, pero en el móvil no se ve casi nada.
+- **[09:32:44] Yo:** Vale, pues la resumo. Cerramos el trimestre con doscientos doce talleres activos pagando, que es el número que más me importa.
+- **[09:32:52] Otros:** ¿Doscientos doce? En septiembre éramos ciento noventa y algo, ¿no?
+- **[09:32:57] Yo:** Ciento noventa exactos. Hemos tenido treinta y una altas y nueve bajas, así que el neto son veintidós más.
+- **[09:33:05] Otros:** Pues no está nada mal, eh. El objetivo que pusimos en septiembre era doscientos cinco, ¿no?
+- **[09:33:12] Yo:** Doscientos cinco, sí. Lo hemos pasado por siete, que es la primera vez en el año que pasamos un objetivo de clientes, así que bien.
+- **[09:33:22] Otros:** Eso hay que celebrarlo, aunque sea con unos churros.
+- **[09:33:27] Otros:** Los churros los pongo yo el jueves, que es mi cumpleaños.
+- **[09:33:32] Otros:** ¿El jueves es tu cumpleaños, Javier? No lo sabía.
+- **[09:33:37] Otros:** Cuarenta, pero no se lo digáis a nadie.
+- **[09:33:41] Yo:** Felicidades adelantadas. Bueno, sigo.
+- **[09:33:44] Otros:** Las nueve bajas, ¿sabemos por qué son?
+- **[09:33:48] Yo:** De las nueve, cuatro son talleres que han cerrado o se han jubilado los dueños, eso no lo podemos evitar.
+- **[09:33:57] Yo:** Dos se han ido a la competencia por precio, uno por lo del módulo de recambios que no tenemos y los otros dos no han contestado a la encuesta.
+- **[09:34:08] Otros:** El del módulo de recambios es el de Burgos, ¿verdad? Ese me lo dijo claramente, que necesitaba conectar con su proveedor de piezas.
+- **[09:34:17] Yo:** Ese, sí, Marta. Lo apunto para cuando hablemos de prioridades, aunque ya os adelanto que este trimestre no entra.
+- **[09:34:25] Yo:** En dinero, la facturación recurrente mensual está en dieciocho mil cuatrocientos euros, un catorce por ciento más que en septiembre.
+- **[09:34:34] Otros:** Eso es con el descuento de los anuales o sin él?
+- **[09:34:39] Yo:** Es lo que entra de verdad cada mes, con los anuales prorrateados. O sea, la cifra limpia.
+- **[09:34:46] Otros:** Vale, vale. Es que la otra vez comparábamos peras con manzanas y luego nos salía otra cosa.
+- **[09:34:54] Yo:** Ya, por eso esta vez lo he hecho igual que en la hoja del año pasado, para que se pueda comparar.
+- **[09:35:02] Otros:** Bueno, perdón, ¿se me oye? Soy Rubén, ya estoy, se me ha colgado el portátil al conectar.
+- **[09:35:09] Yo:** Hola Rubén, se te oye. Estábamos con los resultados, te has perdido poca cosa, doscientos doce talleres y dieciocho mil cuatrocientos al mes.
+- **[09:35:19] Otros:** Ah, muy bien. Mejor de lo que pensaba, la verdad, con el lío de octubre.
+- **[09:35:25] Yo:** Y ahora viene la parte menos bonita, que es soporte. Marta, ¿lo cuentas tú que lo tienes más fresco?
+- **[09:35:33] Otros:** Sí, a ver. Este trimestre hemos tenido cuatrocientos treinta y siete tiques, que es bastante más que el anterior, unos trescientos diez.
+- **[09:35:42] Otros:** Pero ojo, que casi cien son de la semana del incidente, así que si quitas eso estamos más o menos igual.
+- **[09:35:51] Yo:** ¿Y el tiempo de respuesta?
+- **[09:35:55] Otros:** La primera respuesta, de media, en dos horas y cuarenta minutos en horario laboral. El objetivo era menos de tres, así que lo cumplimos, justito pero lo cumplimos.
+- **[09:36:06] Otros:** Lo que más se repite, con diferencia, es la impresión de las órdenes de reparación, que sale mal en algunas impresoras antiguas.
+- **[09:36:15] Otros:** Eso ya lo tengo mirado, eh, es lo de los márgenes en las impresoras de tinta viejas. Lo arreglo en el próximo es print, no es nada.
+- **[09:36:25] Yo:** Vale, Javier, pero eso no es de esta reunión, lo metes en el tablero como siempre y listo.
+- **[09:36:33] Otros:** Sí, sí, ya está metido, solo lo decía para que Marta sepa que va.
+- **[09:36:39] Otros:** Y lo segundo que más se repite es gente que no sabe cómo dar de alta a un cliente nuevo con varios coches. El on bording, vamos.
+- **[09:36:50] Yo:** Eso es interesante. ¿Cuántos más o menos?
+- **[09:36:54] Otros:** Unos cuarenta tiques. Y luego llamadas que no son tiques, que esas no las cuento y son muchas más.
+- **[09:37:02] Otros:** Ahí yo creo que con un vídeo corto de dos minutos nos quitábamos la mitad, lo hemos hablado alguna vez.
+- **[09:37:10] Yo:** Lo hemos hablado varias veces y nunca lo hacemos, Lucía. Pero bueno, sigamos, que si no no llegamos.
+- **[09:37:18] Yo:** Lucía, ventas. ¿Cómo ha ido el embudo?
+- **[09:37:22] Otros:** Pues bien. Hemos hecho ciento diez demostraciones en el trimestre, y de ahí han salido las treinta y una altas, que es un veintiocho por ciento, más o menos.
+- **[09:37:33] Otros:** El canal que mejor funciona sigue siendo la recomendación, de taller a taller. Más de la mitad de las altas vienen de ahí.
+- **[09:37:42] Otros:** Lo de los anuncios en buscadores, sinceramente, poco. Nos gastamos unos novecientos euros y salieron tres clientes.
+- **[09:37:49] Otros:** Tres clientes a dieciocho mil... bueno, no, a ochenta y tantos euros al mes cada uno, eso se paga en tres o cuatro meses, ¿no?
+- **[09:37:59] Otros:** Sí, si se quedan, se paga. Pero da mucho trabajo de demostración para pocos que cierran.
+- **[09:38:06] Otros:** Y las demostraciones, ¿cuánto duran ahora? Porque al principio eran de una hora y pico.
+- **[09:38:13] Otros:** Ahora las hago de cuarenta minutos. Más no aguantan, la verdad, a media demostración siempre hay alguien que tiene que bajar al foso o atender a un cliente.
+- **[09:38:24] Otros:** Y por videollamada o en persona?
+- **[09:38:28] Otros:** Casi todas por videollamada. Las de en persona son solo los de por aquí cerca, unas quince en el trimestre.
+- **[09:38:36] Otros:** Y esas cierran mucho mejor, eh. De las quince en persona, nueve han firmado.
+- **[09:38:42] Yo:** Eso es interesante, Lucía. Casi el sesenta por ciento en persona frente al veintipico por videollamada.
+- **[09:38:49] Otros:** Sí, pero no puedo ir a Galicia a hacer una demostración a un taller de ochenta euros al mes, no sale a cuenta.
+- **[09:38:59] Yo:** No, claro, no digo eso. Pero lo pensamos para los grandes, los de varios mecánicos. Lo hablamos otro día, que hoy no toca.
+- **[09:39:08] Otros:** Vale, me lo apunto para nuestra reunión de ventas.
+- **[09:39:12] Yo:** Vale. Una cosa que quería comentar con lo de ventas es el precio, que lo tenía apuntado para luego pero ya que estamos.
+- **[09:39:22] Otros:** Lo del diez por ciento.
+- **[09:39:25] Yo:** Exacto. Lucía propuso hace un mes subir la cuota un diez por ciento en enero a todos, porque llevamos dos años sin tocarla.
+- **[09:39:35] Otros:** Yo sigo pensando que es buena idea, eh. Estamos por debajo de casi todos y damos más cosas.
+- **[09:39:42] Otros:** Ya, pero después del incidente de noviembre subir el precio en enero me parece fatal, la verdad. Tengo talleres todavía mosqueados.
+- **[09:39:51] Otros:** Hombre, Marta, los mosqueados son quince, no doscientos.
+- **[09:39:55] Otros:** Catorce. Y son de los grandes, de los que más pagan.
+- **[09:40:01] Yo:** A ver, a ver. Yo estoy más con Marta en esto. Con lo que pasó, subir ahora va a sonar a que les cobramos la caída.
+- **[09:40:11] Otros:** Pues entonces cuándo, ¿en verano?
+- **[09:40:14] Yo:** Mi propuesta es que no subimos en enero, mantenemos los precios como están hasta junio y en junio lo revisamos con los datos del semestre.
+- **[09:40:24] Otros:** Por mí bien. Rubén, Javier, ¿algo?
+- **[09:40:28] Otros:** Yo de precios ni idea, lo que digáis.
+- **[09:40:32] Otros:** A mí me parece sensato. Y en junio ya tendremos lo nuevo que sacemos, que justifica más la subida.
+- **[09:40:40] Otros:** Vale, me convencéis. Pero que conste que en junio lo vuelvo a sacar, eh, que no se nos olvide.
+- **[09:40:48] Yo:** Que conste. Entonces queda así: no se sube la cuota en enero, los precios se quedan como están hasta junio y en junio se revisa.
+- **[09:40:58] Otros:** Apuntado.
+- **[09:41:02] Yo:** Bien. Antes de pasar a prioridades, ¿alguna pregunta de los números? Rubén, que acabas de llegar.
+- **[09:41:09] Otros:** No, una cosa nada más. La factura del servidor ha subido, ¿no? Lo vi en el correo.
+- **[09:41:16] Yo:** Ha subido un poco, sí, de trescientos diez a trescientos cuarenta al mes, por el disco extra que pusimos después del incidente. Lo vemos en presupuesto.
+- **[09:41:26] Otros:** Vale, perfecto, lo dejo para entonces.
+- **[09:41:30] Yo:** Venga, prioridades del primer trimestre, que es lo gordo de hoy.
+- **[09:41:36] Yo:** Tenemos tres candidatos encima de la mesa, ya lo sabéis, pero lo repito para que quede claro.
+- **[09:41:44] Yo:** Uno, la aplicación móvil para los mecánicos, para que puedan fichar las horas de cada reparación y hacer fotos del coche desde el foso sin ir al ordenador.
+- **[09:41:56] Yo:** Dos, la factura electrónica, que va a ser obligatoria para todos los talleres, aunque todavía no se sabe la fecha exacta.
+- **[09:42:06] Yo:** Y tres, las citas en línea, que el cliente final del taller pueda pedir hora desde una página web.
+- **[09:42:14] Otros:** Y lo del módulo de recambios, que lo han pedido varios.
+- **[09:42:20] Yo:** Lo de recambios no entra, Marta, ya lo he dicho antes. Es muy grande y depende de cada proveedor. Lo dejamos para la segunda mitad del año como pronto.
+- **[09:42:33] Otros:** Vale, vale, solo lo recuerdo.
+- **[09:42:36] Yo:** Rubén, ¿cómo lo ves tú técnicamente? Porque al final las tres no caben, eso está claro.
+- **[09:42:44] Otros:** Ni de broma caben las tres. Con la gente que somos, una grande y como mucho media de otra.
+- **[09:42:53] Otros:** La app móvil la tenemos bastante pensada. Javier ya hizo la prueba de concepto en verano y la a pi ya existe, es la misma que usa la web.
+- **[09:43:05] Otros:** Sí, lo de la prueba funcionaba. Lo que falta es todo lo demás, claro, pero el esqueleto está.
+- **[09:43:14] Otros:** Yo calculo unas seis semanas para tener una veta que se pueda dar a unos cuantos talleres.
+- **[09:43:22] Yo:** ¿Seis semanas de los dos o de Javier solo?
+- **[09:43:27] Otros:** De Javier casi entero y yo una parte del bacon, lo del fichaje de horas sobre todo.
+- **[09:43:35] Otros:** ¿Y la factura electrónica? Porque eso nos lo preguntan mucho, eh. Cada semana me llama alguien preguntando si lo vamos a tener.
+- **[09:43:45] Otros:** La factura electrónica es otra cosa. Hay que firmar, hay que mandar los registros, hay que guardar todo de una forma concreta... no lo he mirado a fondo, pero yo diría que más de seis semanas.
+- **[09:43:59] Otros:** Y como no hay fecha fija todavía, yo no me volvería loco. Si la fecha es para dentro de un año, tenemos margen.
+- **[09:44:10] Otros:** ¿Y las citas en línea? Que nadie dice nada de las citas y a mí me parece lo que más clientes nuevos nos traería.
+- **[09:44:20] Otros:** Porque el cliente del taller ve la página, pide cita, y el taller ve que eso le llena la agenda. Eso se vende solo.
+- **[09:44:31] Otros:** Las citas son más pequeñas, eso sí. Unas tres o cuatro semanas. Pero hay que hacer una parte pública, fuera de la aplicación, y eso trae otras cosas, spam, gente que reserva y no viene...
+- **[09:44:45] Otros:** Y llamadas a soporte de clientes finales, que no son nuestros clientes. Ya me veo a señoras llamándome para cambiar la cita del cambio de aceite.
+- **[09:44:57] Otros:** Ja, ja, ja. Bueno, eso se arregla poniendo bien el teléfono del taller.
+- **[09:45:03] Otros:** Se arregla en teoría, Lucía. En la práctica la gente llama al primer número que ve.
+- **[09:45:11] Yo:** Las citas me gustan, pero creo que no son lo más urgente. Los talleres pequeños, que son la mayoría, llevan la agenda por teléfono y en una libreta y les va bien.
+- **[09:45:25] Otros:** Ya, en eso tienes razón. Los de pueblo no la van a usar.
+- **[09:45:31] Yo:** Esa es un poco mi idea también. Lo que más nos piden en las demostraciones es lo de las fotos y las horas desde el móvil, ¿no, Lucía?
+- **[09:45:43] Otros:** En demostraciones sí, lo de las fotos les encanta. Es lo que más sonrisas saca, la verdad.
+- **[09:45:51] Otros:** Pero los que ya son clientes preguntan más por la factura, eso que lo sepáis.
+- **[09:45:59] Yo:** Ya. Bueno, mi propuesta, y luego decidimos, es esta. La prioridad número uno del trimestre es la app móvil, con una veta en marzo para unos veinte talleres.
+- **[09:46:11] Yo:** La fractura electrónica la dejamos para el segundo trimestre, cuando ya se sepa la fecha, y las citas en línea para después.
+- **[09:46:21] Otros:** Por mí, bien. Me da pena lo de las citas, pero tiene sentido.
+- **[09:46:27] Otros:** A mí me parece bien siempre que si sale la fecha de la factura y es pronto, lo volvamos a hablar.
+- **[09:46:37] Yo:** Claro, Lucía, si cambia algo lo revisamos. Pero de momento, ¿estamos de acuerdo?
+- **[09:46:44] Otros:** De acuerdo.
+- **[09:46:47] Otros:** Sí, adelante.
+- **[09:46:51] Otros:** Yo también, vamos con la app.
+- **[09:46:55] Yo:** Pues decidido: prioridad del primer trimestre, la app móvil, veta en marzo con unos veinte talleres. Factura electrónica al segundo trimestre.
+- **[09:47:04] Otros:** Entonces yo me pongo con las maquetas, ¿no? Para que lo veamos antes de Navidad.
+- **[09:47:12] Yo:** Eso iba a decir. Javier, ¿puedes tener las maquetas de las pantallas principales para el dieciocho de diciembre?
+- **[09:47:20] Otros:** El dieciocho, vale. Las pantallas de fichar, la de fotos y la lista de órdenes. Para el dieciocho lo tenéis.
+- **[09:47:29] Otros:** Y si puedes, pásamelas antes a mí, que yo sé lo que me preguntan los mecánicos y te digo si falta algo.
+- **[09:47:39] Otros:** Hecho, Marta, te las paso a ti primero.
+- **[09:47:44] Yo:** Bien. Lucía, tú vete pensando qué talleres meterías en la veta, pero eso ya en enero, no corre prisa.
+- **[09:47:53] Otros:** Sí, tengo ya unos cuantos en mente. Los de Logroño, seguro.
+- **[09:47:59] Otros:** Los de Logroño son los que tienen seis mecánicos, ¿no? Esos son perfectos, siempre se quejan de que los partes de horas los rellenan a mano al final del día.
+- **[09:48:11] Otros:** Esos. Y el dueño es majísimo, siempre dice que sí a probar cosas.
+- **[09:48:18] Otros:** Una pregunta técnica rápida, Rubén, la app sería para Android y para iPhone, ¿no? Porque en los talleres casi todos tienen Android.
+- **[09:48:28] Otros:** Las dos, con el mismo código. Eso ya lo decidimos en verano, no hay que volver a hablarlo.
+- **[09:48:36] Otros:** Vale, vale, solo preguntaba.
+- **[09:48:40] Yo:** Vale, siguiente tema, la contratación, que va muy ligado a esto porque si no contratamos a nadie no llegamos a nada.
+- **[09:48:50] Otros:** Eso digo yo cada trimestre, y aquí seguimos los mismos.
+- **[09:48:55] Yo:** Ya, Rubén, ya. Pero esta vez hay presupuesto de verdad, lo hablé con la gestoría la semana pasada y los números dan.
+- **[09:49:05] Yo:** Tenemos dinero para una persona a jornada completa todo el año, o para dos personas más junior, que más o menos sale parecido.
+- **[09:49:16] Otros:** Yo lo tengo bastante claro, pero bueno, que hable primero Javier, que a lo mejor piensa distinto.
+- **[09:49:24] Otros:** A ver, yo veo pros en las dos cosas. Con dos juniors somos más manos, y hay mucho trabajo que no es difícil, es trabajo de picar.
+- **[09:49:36] Otros:** Las impresoras, los informes, cambiar textos, todo eso lo puede hacer alguien que empieza.
+- **[09:49:43] Otros:** Ya, pero alguien que empieza hay que enseñarle, y quien le enseña soy yo o eres tú, Javier. Y eso son horas que no tenemos.
+- **[09:49:54] Otros:** Con dos juniors, los tres primeros meses vamos más lentos, no más rápido. Eso lo he vivido en mi anterior empresa y es así.
+- **[09:50:04] Yo:** ¿Y qué perfil querrías tú, Rubén?
+- **[09:50:09] Otros:** Alguien de bacon, senior, que se haya pegado con bases de datos de verdad y con servidores. Que pueda llevar la parte de sistemas, que ahora la llevo yo a ratos y mal.
+- **[09:50:23] Otros:** Lo de noviembre pasó, en parte, porque nadie mira los servidores con calma. Yo hago lo que puedo entre una cosa y otra.
+- **[09:50:33] Otros:** Bueno, eso es verdad. Yo con la app no voy a poder ayudar en sistemas nada.
+- **[09:50:41] Otros:** Y desde soporte también lo noto, eh. Cuando hay un problema de rendimiento, no hay a quién preguntarle, Rubén siempre está liado.
+- **[09:50:51] Yo:** ¿Lucía?
+- **[09:50:54] Otros:** Yo no sé valorar perfiles técnicos, pero si un senior hace que no se caiga el servidor, para mí eso vale oro. Cada caída me cuesta clientes.
+- **[09:51:06] Yo:** Vale. Pues yo también me inclino por el senior. Un perfil de bacon senior con experiencia en sistemas, a jornada completa, en lugar de dos juniors.
+- **[09:51:18] Otros:** ¿Y el sueldo? Porque un senior de verdad no viene por cuatro duros.
+- **[09:51:24] Yo:** Lo he mirado. Podemos poner una banda de cuarenta y dos a cuarenta y ocho mil euros brutos al año, según experiencia. Más arriba no llegamos.
+- **[09:51:36] Otros:** Cuarenta y ocho en remoto, desde cualquier sitio de España, está bien. En Madrid capital sería justito, pero en remoto se puede.
+- **[09:51:46] Otros:** ¿Remoto total? Porque nosotros venimos a la oficina dos días.
+- **[09:51:51] Yo:** Remoto total, con una semana al trimestre aquí, como Javier. Si no, no encontramos a nadie.
+- **[09:51:59] Otros:** Sí, eso lo firmo. Yo vengo cuando hay planificación y ya está, y funciona.
+- **[09:52:06] Yo:** Entonces decidido: contratamos un perfil de bacon senior, remoto, con banda de cuarenta y dos a cuarenta y ocho mil. Lo de los dos juniors queda descartado.
+- **[09:52:18] Otros:** Bien. ¿Y cuándo publicamos la oferta? Porque en diciembre nadie cambia de trabajo, eso lo sabe todo el mundo.
+- **[09:52:27] Yo:** Precisamente por eso, quiero que esté publicada antes de Navidad, para que la vean en las vacaciones, que es cuando la gente piensa en cambiar.
+- **[09:52:38] Yo:** Yo me encargo de redactarla y publicarla. La tendré publicada antes del quince de diciembre.
+- **[09:52:46] Otros:** Pásamela antes de publicarla, que te reviso la parte técnica, que la última vez pusiste cosas que no usamos.
+- **[09:52:54] Yo:** Ya, lo de las tecnologías que no tocábamos, me acuerdo. Te la paso, Rubén.
+- **[09:53:01] Otros:** Y otra cosa, la prueba técnica. No quiero hacer otra vez lo de las entrevistas sin prueba, que nos salió fatal con el último.
+- **[09:53:12] Yo:** Pues prepárala tú, que eres quien mejor sabe qué hay que mirar. ¿Para cuándo podrías?
+- **[09:53:20] Otros:** Antes de Navidad imposible, con lo del incidente y todo. Para el siete de enero la tengo. Una prueba corta, de dos o tres horas como mucho, que la gente no tiene tiempo.
+- **[09:53:34] Yo:** Siete de enero, perfecto, porque las primeras entrevistas serán a mediados de enero como pronto.
+- **[09:53:41] Otros:** ¿Y dónde la publicamos? Porque la última vez la pusimos en los portales de siempre y nos llegaron doscientos currículums, la mitad sin leer la oferta.
+- **[09:53:53] Otros:** Doscientos y casi ninguno de bacon, me acuerdo. Gente de diseño, de marketing, de todo.
+- **[09:54:00] Yo:** Esta vez la ponemos en un par de portales técnicos y la movemos por los grupos de programadores de la zona. Y le preguntamos a gente que conozcamos.
+- **[09:54:12] Otros:** Yo tengo un par de antiguos compañeros que a lo mejor conocen a alguien. Se la paso cuando esté publicada.
+- **[09:54:22] Otros:** Y yo la comparto en mis redes, aunque mis contactos son todos de talleres, igual tiene un primo programador, nunca se sabe.
+- **[09:54:32] Otros:** Ja, ja, el primo programador del mecánico. Ese es el bueno.
+- **[09:54:37] Yo:** Pues todo suma. Lo importante es que la oferta diga claro lo que hacemos y lo que pagamos, para que no nos lleguen doscientos que no encajan.
+- **[09:54:49] Otros:** Eso, que ponga el sueldo. Si no pone el sueldo, los buenos ni la abren.
+- **[09:54:57] Yo:** Lo pondrá, Rubén, la banda entera.
+- **[09:55:01] Otros:** Oye, y en las entrevistas quién está. Porque yo puedo estar en una o dos, pero no en diez.
+- **[09:55:10] Yo:** Primera entrevista yo, para filtrar. La técnica, Rubén y Javier. Y la final, otra vez yo con Rubén. Marta y Lucía, si queréis estar en alguna, encantados.
+- **[09:55:22] Otros:** Yo paso, de verdad, ya tengo bastante con los tiques.
+- **[09:55:27] Otros:** Yo sí me apunto a la final si puedo, que me gusta ver cómo explica las cosas a alguien que no es técnico.
+- **[09:55:37] Yo:** Me parece muy bien, Lucía. Eso es justo lo que necesitamos, que sepa hablar con talleres cuando hay un problema gordo.
+- **[09:55:47] Otros:** Una pregunta, ¿la persona nueva cuándo se incorporaría, realistamente?
+- **[09:55:52] Yo:** Siendo realistas, marzo. Con preaviso y todo, marzo o abril.
+- **[09:55:58] Otros:** O sea que para la app móvil no cuenta.
+- **[09:56:03] Yo:** Para el primer trimestre no cuenta, no. Esto es para el resto del año. Lo de este trimestre lo sacamos los que estamos.
+- **[09:56:13] Otros:** Ya, lo suponía. Vale.
+- **[09:56:17] Otros:** ¿Puedo decir una cosa del perfil antes de cerrar? Que sepa algo de seguridad, porque con lo de los datos de los clientes de los talleres, matrículas y todo eso, al final tenemos datos personales.
+- **[09:56:31] Yo:** Sí, lo meto en la oferta como algo valorable, no como obligatorio. Si lo pido obligatorio no viene nadie.
+- **[09:56:40] Otros:** Vale, valorable.
+- **[09:56:44] Otros:** Y cuando entre, ¿quién le hace la acogida? Porque al último le dimos un portátil y una contraseña y ya, y estuvo dos semanas perdido.
+- **[09:56:55] Otros:** Eso fue culpa mía, lo reconozco. Estábamos con la migración y no tenía tiempo para nada.
+- **[09:57:03] Yo:** Esta vez lo preparamos antes. Pero eso es para febrero, no para hoy. Me lo apunto para la reunión de enero.
+- **[09:57:12] Otros:** Vale, pero que no se nos olvide, que luego llega marzo y nos pilla el toro.
+- **[09:57:20] Yo:** Bien. Pasamos al incidente, que lo tenemos que cerrar bien porque todavía hay talleres preguntando.
+- **[09:57:27] Yo:** Rubén, ¿nos cuentas qué pasó exactamente? Que yo tengo la versión corta y Marta y Lucía tienen la versión de los clientes, que es otra.
+- **[09:57:38] Otros:** Vale. El dieciocho de noviembre, sobre las diez y cuarto de la mañana, se llenó el disco del servidor de la base de datos.
+- **[09:57:48] Otros:** Cuando el disco se llena, la base de datos deja de escribir, y la aplicación empieza a dar errores al guardar cualquier cosa. Órdenes, facturas, todo.
+- **[09:58:00] Otros:** Lo que llenó el disco fueron los locks, los registros de la aplicación. Teníamos activado el modo detallado desde una prueba de octubre y nadie lo quitó.
+- **[09:58:11] Otros:** Fui yo, eh. Lo dejé yo activado cuando estaba mirando lo de las impresoras. Lo digo antes de que lo diga nadie.
+- **[09:58:21] Otros:** Bueno, Javier, lo dejaste tú, pero tampoco había nada que avisara de que el disco se llenaba. Eso es culpa de todos.
+- **[09:58:31] Yo:** Sí, aquí no buscamos culpables, buscamos que no pase otra vez. Sigue, Rubén.
+- **[09:58:37] Otros:** Y el disco era pequeño, eso también. Cuando montamos el servidor pusimos cincuenta gigas pensando que sobraba, y con doscientos talleres ya no sobra.
+- **[09:58:48] Otros:** ¿Cuánto ocupaban los registros cuando se llenó?
+- **[09:58:52] Otros:** Treinta y un gigas. En un mes y medio. Con el modo detallado apunta cada clic de cada usuario.
+- **[09:59:01] Otros:** Madre mía. ¿Y eso no tiene datos de los clientes? Porque si apunta todo...
+- **[09:59:07] Otros:** Tenía algunas matrículas y nombres, sí. Ya está todo borrado, eso lo comprobé al día siguiente. Pero sí, es otra razón para no dejarlo activado nunca más.
+- **[09:59:19] Yo:** Eso que salga en el informe del incidente, lo de los datos personales en los registros. Es importante.
+- **[09:59:27] Otros:** Sí, que salga.
+- **[09:59:31] Otros:** Nos enteramos por los tiques, no por ninguna alarma, y eso es lo peor. A las diez y media Marta ya tenía quince tiques y me llamó.
+- **[09:59:42] Otros:** Diecisiete, en veinte minutos. Y el teléfono sin parar.
+- **[09:59:47] Otros:** Yo borré los registros viejos, pero la base de datos se quedó en un estado raro y tuve que restaurar una parte desde la copia de la noche.
+- **[09:59:59] Otros:** En total estuvimos tres horas y diez minutos sin poder guardar. Y catorce talleres perdieron lo que habían metido esa mañana entre las diez y la una.
+- **[10:00:11] Yo:** Los catorce son los que tenían más actividad a esa hora, ¿no?
+- **[10:00:17] Otros:** Sí, los grandes, los que tienen varios mecánicos y meten órdenes todo el rato. Ahí estuvo el problema, perdieron facturas que ya habían impreso y dado al cliente.
+- **[10:00:29] Otros:** Uno de Zaragoza tuvo que volver a meter a mano veintitrés órdenes. Me lo dijo llorando casi. Bueno, llorando no, pero muy enfadado.
+- **[10:00:39] Otros:** Y dos de esos catorce me han preguntado si les vamos a compensar de alguna forma. Directamente, por correo.
+- **[10:00:48] Otros:** ¿Alguno ha dicho que se va?
+- **[10:00:52] Otros:** Irse, irse, ninguno todavía. Pero el de Zaragoza me dijo que como pase otra vez, se lo piensa. Y es de la asociación de Aragón, que es la que más clientes nos manda.
+- **[10:01:05] Otros:** Ese me preocupa, sí. Le hice yo la demostración y es de los que hablan mucho con los demás talleres.
+- **[10:01:14] Yo:** Vale, a ese le tratamos con mimo. Marta, luego lo vemos.
+- **[10:01:20] Yo:** Vale, eso lo decidimos ahora. Primero lo técnico. ¿Qué hemos cambiado ya y qué falta?
+- **[10:01:28] Otros:** Ya hemos ampliado el disco, que es lo de los treinta euros más al mes que comentaba antes. Y he quitado el modo detallado, claro.
+- **[10:01:39] Otros:** Lo que falta es lo importante. Alertas de espacio en disco que avisen al móvil, y rotación de los registros, que se borren solos los de más de treinta días.
+- **[10:01:52] Yo:** ¿Cuándo puede estar eso?
+- **[10:01:56] Otros:** Las alertas y la rotación, para el viernes. Este viernes, el cuatro. Es una tarde de trabajo, no es más.
+- **[10:02:05] Yo:** Pues el viernes cuatro, Rubén, alertas de disco y rotación de registros. Que me escribas cuando esté y probamos una alerta de verdad.
+- **[10:02:16] Otros:** Hecho. La pruebo llenando un disco de pruebas, que no es el de producción, tranquilos.
+- **[10:02:23] Otros:** Y una cosa más, que a mí me preocupa: la copia de la noche. Si hubiera pasado a las siete de la tarde, habríamos perdido el día entero.
+- **[10:02:36] Otros:** Eso es verdad. Lo suyo sería tener copias cada hora o una réplica. Pero eso ya es más trabajo y es justo lo que haría la persona nueva.
+- **[10:02:48] Yo:** Vale, eso lo apuntamos para cuando llegue el senior, que sea lo primero que mire. No lo metemos ahora.
+- **[10:02:58] Otros:** Sí, mejor, que yo ahora no llego.
+- **[10:03:02] Yo:** Luego el informe del incidente, el post morten. ¿Quién lo escribe? Porque lo dijimos hace dos semanas y no está.
+- **[10:03:11] Otros:** Lo escribo yo, que fui el que dejó los registros activados y además estaba de guardia esa semana. Lo tengo medio hecho.
+- **[10:03:22] Yo:** ¿Para cuándo, Javier?
+- **[10:03:25] Otros:** Para el miércoles nueve. Con la cronología, la causa y lo que hemos cambiado. Y lo comparto con todos.
+- **[10:03:34] Otros:** Y una versión corta para los clientes, ¿no? Que no se entere todo el mundo de lo del modo detallado, pero que vean que hemos hecho algo.
+- **[10:03:46] Otros:** Sí, la versión para clientes la saco de ahí y la adapto yo, que sé cómo hablarles.
+- **[10:03:55] Yo:** Vale. Ahora lo de compensar. Marta, ¿qué propones?
+- **[10:04:00] Otros:** Yo creo que a los catorce afectados hay que darles algo, aunque no lo hayan pedido todos. Y pronto, que ya han pasado dos semanas.
+- **[10:04:11] Otros:** Mi idea era un mes gratis, pero sé que eso es mucho.
+- **[10:04:17] Otros:** Un mes gratis a catorce talleres grandes son... ¿cuánto, mil cuatrocientos euros? Eso es mucho para nosotros ahora mismo.
+- **[10:04:27] Yo:** Un poco menos, pero sí, más de mil. Yo había pensado en un veinte por ciento de descuento en la factura de diciembre. Que se note, pero que no nos hunda.
+- **[10:04:40] Otros:** Un veinte por ciento me parece poco para alguien que ha tenido que volver a meter veintitrés órdenes a mano.
+- **[10:04:50] Otros:** Bueno, pero junto con una llamada personal y una explicación, yo creo que vale. Lo que más les molestó es que nadie les dijo nada durante la caída.
+- **[10:05:02] Otros:** Eso es verdad. Lo que más me dijeron es que no sabían si era cosa suya o nuestra. Algunos reiniciaron el ordenador cinco veces.
+- **[10:05:13] Yo:** Pues entonces hacemos las dos cosas. Veinte por ciento de descuento en la factura de diciembre a los catorce talleres afectados, y una llamada o un correo personal.
+- **[10:05:26] Otros:** Vale, me parece bien así.
+- **[10:05:29] Yo:** Marta, ¿te encargas tú de escribirles?
+- **[10:05:34] Otros:** Sí. Les escribo a los catorce esta semana, antes del viernes, con la explicación corta y el descuento. Y a los dos que preguntaron les llamo, que es mejor.
+- **[10:05:46] Otros:** Yo te digo cómo aplicar el descuento en la herramienta de cobros, que tiene un truco.
+- **[10:05:54] Otros:** Gracias, Rubén, que la última vez lo apliqué dos veces a uno.
+- **[10:06:01] Yo:** Y para la próxima caída, que alguna habrá, ¿cómo avisamos a los clientes mientras está pasando?
+- **[10:06:09] Otros:** Un aviso en la propia aplicación, un banner arriba. Eso no es difícil, lo puedo hacer en una mañana.
+- **[10:06:18] Otros:** Y una página de estado, de esas que dicen si el servicio funciona o no.
+- **[10:06:25] Yo:** Lo del aviso dentro de la aplicación sí, la página de estado lo dejamos para el apartado de herramientas, que cuesta dinero. Javier, ¿el aviso cuándo?
+- **[10:06:37] Otros:** Lo meto antes de Navidad, sin prisa pero antes. Digamos el veintidós.
+- **[10:06:43] Yo:** Venga, el veintidós de diciembre el aviso dentro de la aplicación.
+- **[10:06:50] Otros:** Y que yo lo pueda activar sin pediros nada, que si no a las diez de la noche no hay nadie.
+- **[10:06:59] Otros:** Sí, te hago un interruptor en el panel de administración. Tú escribes el texto y le das.
+- **[10:07:08] Otros:** Genial, eso me encanta.
+- **[10:07:11] Otros:** Pero ojo con quitarlo luego, eh, que si se queda puesto una semana la gente se asusta.
+- **[10:07:20] Otros:** Le pongo que caduque solo a las veinticuatro horas, por si acaso.
+- **[10:07:26] Otros:** Perfecto. Y otra cosa del incidente, el teléfono. Ese día tuve que contestar yo sola treinta y tantas llamadas, y Lucía me ayudó con algunas.
+- **[10:07:37] Otros:** Sí, yo cogí unas diez, pero no sabía qué decirles, solo que lo estábamos mirando.
+- **[10:07:45] Otros:** Para la próxima, un guion de dos líneas, qué decir y qué no decir. Lo hago yo, eso es una tontería.
+- **[10:07:55] Yo:** Muy bien, Marta, eso hazlo cuando puedas, no corre tanta prisa como lo demás.
+- **[10:08:02] Otros:** Y el de Zaragoza, el de las veintitrés órdenes, ¿le llamo hoy?
+- **[10:08:08] Yo:** Llámale hoy, sí, antes del correo, y le explicas tú lo del descuento de primera mano.
+- **[10:08:16] Otros:** Vale, le llamo esta tarde.
+- **[10:08:20] Yo:** Bueno, pues con eso cerramos el incidente. Vamos a presupuesto de herramientas, que es rápido. O eso espero.
+- **[10:08:28] Otros:** Nunca es rápido.
+- **[10:08:32] Yo:** Esta vez sí. Ahora mismo gastamos unos cuatrocientos setenta euros al mes en herramientas, sin contar el servidor.
+- **[10:08:40] Yo:** Lo que más pesa es la herramienta de tiques, la de diseño, la de grabar pantalla, el correo y el gestor de tareas.
+- **[10:08:50] Otros:** La de grabar pantalla no la usa nadie, eh. La contratamos para los vídeos de ayuda y no hemos hecho ni uno.
+- **[10:09:00] Otros:** Culpable. Los vídeos eran míos.
+- **[10:09:03] Otros:** Y la de diseño la uso yo dos veces al año. Para las maquetas me apaño con otra cosa gratis.
+- **[10:09:12] Otros:** ¿Y el gestor de tareas? Ese lo usamos todos los días, ese no lo toquéis.
+- **[10:09:20] Yo:** Ese no se toca, Rubén. Ni el correo, claro. Son los dos que de verdad usamos.
+- **[10:09:27] Otros:** Del correo, una cosa: estamos pagando seis buzones y somos cinco. El sexto es el del antiguo compañero, que nadie lo ha dado de baja.
+- **[10:09:38] Otros:** ¿Todavía? Si se fue en mayo.
+- **[10:09:42] Otros:** Todavía. Lo vi el otro día al mirar las facturas. Son seis euros al mes, no es nada, pero es tirar el dinero.
+- **[10:09:52] Yo:** Pues los correos que le lleguen, que se redirijan al de soporte, y el buzón fuera. Eso lo hago yo, que soy el administrador.
+- **[10:10:02] Otros:** Vale, perfecto.
+- **[10:10:06] Yo:** Pues eso, la de grabar pantalla la damos de baja ya. La de diseño, ¿estás seguro, Javier? Porque ahora vas a hacer maquetas.
+- **[10:10:16] Otros:** Seguro, seguro. Lo que necesito lo tengo en la gratuita.
+- **[10:10:21] Yo:** Vale, pues las dos de baja. Eso son unos sesenta y cinco euros al mes menos.
+- **[10:10:29] Otros:** Y ahora la parte que nos cuesta: la herramienta de tiques. Yo llevo tiempo diciendo que la que tenemos se queda corta.
+- **[10:10:38] Otros:** No tiene respuestas automáticas decentes, el buscador es malísimo y los informes hay que sacarlos a mano en una hoja.
+- **[10:10:47] Otros:** He mirado otra que cuesta casi el doble, ciento ochenta al mes para tres usuarios, pero tiene de todo, incluso la página de estado que decíamos.
+- **[10:10:58] Yo:** ¿Ciento ochenta? Ahora pagamos noventa, ¿no?
+- **[10:11:02] Otros:** Noventa y cinco. Sí, es el doble. Pero me ahorraría, no sé, cinco o seis horas a la semana.
+- **[10:11:11] Otros:** Ya, pero migrar los tiques, los históricos, aprender la herramienta nueva, cambiar el formulario de la web... justo en el trimestre que estamos a tope con la app.
+- **[10:11:23] Otros:** Y la persona nueva no llega hasta marzo, así que eso lo haríamos Javier o yo.
+- **[10:11:30] Otros:** ¿Y no se puede hacer poco a poco? Primero los tiques nuevos y los viejos se quedan donde están.
+- **[10:11:39] Otros:** Se puede, pero entonces tienes dos sitios donde buscar durante meses. Para ti es peor, Marta, créeme.
+- **[10:11:47] Otros:** Bueno, puede ser. Tampoco lo he probado de verdad, solo he visto la demostración que te hacen ellos.
+- **[10:11:55] Yo:** Yo aquí estoy con Rubén. Me parece buena idea, Marta, pero no este trimestre. Ahora no cambiamos de herramienta de tiques.
+- **[10:12:04] Otros:** Vale, pero que conste que lo pido para el segundo.
+- **[10:12:10] Yo:** Que conste. Lo volvemos a mirar en marzo, cuando hagamos la siguiente planificación.
+- **[10:12:16] Otros:** ¿Y la monitorización? Porque las alertas de disco las hago con algo, y lo gratuito que tengo es bastante limitado.
+- **[10:12:25] Otros:** Hay un servicio de monito rización que cuesta unos noventa euros al mes y te vigila disco, memoria, tiempos de respuesta, y te avisa al móvil. Y trae la página de estado.
+- **[10:12:38] Otros:** Ah, pues entonces lo de la página de estado sale de ahí, Marta.
+- **[10:12:45] Otros:** Pues mira, si es así, eso sí lo firmo.
+- **[10:12:50] Yo:** Vale. Entonces: damos de baja grabación de pantalla y diseño, contratamos el servicio de monitorización por unos noventa euros al mes, y la herramienta de tiques se queda como está.
+- **[10:13:02] Yo:** Y el tope de gasto en herramientas para el trimestre, quinientos euros al mes en total. Si algo nuevo lo pasa, se habla antes.
+- **[10:13:13] Otros:** Con lo que quitamos y lo que ponemos nos quedamos en unos cuatrocientos noventa y cinco, ¿no? Justito.
+- **[10:13:21] Yo:** Justito, pero dentro. Rubén, ¿lo contratas tú, la monitorización?
+- **[10:13:26] Otros:** Sí, lo contrato yo esta semana y lo uso ya para las alertas del viernes. Así no hago el trabajo dos veces.
+- **[10:13:36] Otros:** Y las bajas de las otras dos las hago yo, que las tengo a mi nombre. Hoy mismo.
+- **[10:13:44] Yo:** Perfecto, Javier.
+- **[10:13:47] Otros:** Oye, y si quitamos el buzón del correo, son seis euros menos. Ya bajamos a cuatrocientos ochenta y nueve.
+- **[10:13:56] Otros:** Mira qué bien, ya tenemos margen para un café.
+- **[10:14:01] Otros:** Ja, ja. Para medio café.
+- **[10:14:05] Yo:** Bueno, bueno, no nos vengamos arriba. Con esto cerramos herramientas.
+- **[10:14:10] Otros:** Perdona, antes de pasar a Navidad, ¿puedo volver un momento a lo de las prioridades? Es que me acaba de llegar un correo y cambia las cosas.
+- **[10:14:21] Yo:** Dime, Lucía.
+- **[10:14:24] Otros:** Me escribe el de la asociación de talleres de Aragón, el que nos mandó a seis clientes este año. Dice que ya hay fecha para la factura electrónica.
+- **[10:14:36] Otros:** Dice que los talleres que son sociedades tienen que tenerla funcionando el primero de julio, y los autónomos seis meses después.
+- **[10:14:44] Otros:** ¿El uno de julio? ¿Del año que viene? Eso es ya mismo.
+- **[10:14:50] Otros:** Eso es. Y dice que todos sus asociados están preguntando a sus proveedores de programa, y que los que no lo tengan en primavera los van a cambiar.
+- **[10:15:01] Otros:** Y de los nuestros, ¿cuántos son sociedades?
+- **[10:15:05] Otros:** Lo he mirado rápido mientras hablabais del presupuesto. Unos ciento treinta de los doscientos doce. Y son los grandes, los que más pagan.
+- **[10:15:15] Yo:** Uf. Vale. Eso cambia bastante lo que decidimos antes.
+- **[10:15:19] Otros:** Cambia todo, la verdad. Si en julio tienen que tenerla y en abril no la tenemos, en abril empiezan a irse.
+- **[10:15:28] Otros:** Y no se van a ir de uno en uno, se van a ir los de la asociación todos juntos, que se hablan entre ellos.
+- **[10:15:38] Yo:** Rubén, antes dijiste que la factura electrónica era más de seis semanas. ¿Cuánto más?
+- **[10:15:45] Otros:** A ver, sin haberlo mirado bien, ocho o diez semanas mía y de Javier juntos. Y luego probarlo con unos cuantos talleres antes de dárselo a todos, que con facturas no se puede fallar.
+- **[10:15:58] Otros:** Y si encima hacemos la app, no llegamos ni de broma. Una de las dos.
+- **[10:16:04] Otros:** Y lo otro que quería decir, ya que estamos: he estado echando cuentas mientras hablabais y la app no son seis semanas. Con la parte de fotos sin conexión, porque en el foso no hay cobertura, son más bien diez.
+- **[10:16:19] Otros:** ¿Diez? Antes dijiste seis.
+- **[10:16:22] Otros:** Seis sin lo de trabajar sin conexión. Y Marta me ha dicho por el chat que sin eso no sirve, que en la mitad de los talleres no hay cobertura abajo.
+- **[10:16:34] Otros:** Es que es verdad, eh. En los talleres de polígono, abajo en el foso, ni una raya.
+- **[10:16:42] Yo:** Vale. Entonces tenemos una app que son diez semanas y una factura electrónica que es obligatoria en julio para ciento treinta clientes. Creo que la decisión de antes no se sostiene.
+- **[10:16:54] Otros:** No, no se sostiene.
+- **[10:16:58] Yo:** Propongo cambiarla. La prioridad del primer trimestre pasa a ser la factura electrónica, con el objetivo de tenerla funcionando para todos los clientes el treinta y uno de marzo.
+- **[10:17:09] Yo:** La app móvil se aplaza al segundo trimestre. No se cancela, se aplaza.
+- **[10:17:15] Otros:** Me da rabia, porque la app me apetecía mucho, pero es lo que toca.
+- **[10:17:22] Otros:** Sí, estoy de acuerdo. Y treinta y uno de marzo nos deja abril, mayo y junio de margen para los que tarden en pasarse.
+- **[10:17:31] Otros:** Y se lo puedo vender ya a los que preguntan, que eso ayuda a que no se vayan. Puedo decir marzo con seguridad, ¿no?
+- **[10:17:41] Yo:** Di finales de marzo. Rubén, ¿marzo es realista?
+- **[10:17:45] Otros:** Si no hacemos la a pe, sí. Con un piloto en febrero con unos pocos talleres y a todos el treinta y uno de marzo.
+- **[10:17:56] Otros:** Entonces lo de las maquetas de la app para el dieciocho, ¿lo hago o no?
+- **[10:18:02] Yo:** No, Javier, eso se cae. No hagas las maquetas de la app ahora, que luego en abril habrá cambiado todo.
+- **[10:18:11] Otros:** Vale. ¿Y qué hago en su lugar?
+- **[10:18:15] Otros:** Pues las pantallas de la factura electrónica, que alguien tendrá que pensar cómo se ve el envío, los errores, el estado de cada factura.
+- **[10:18:25] Yo:** Eso. Javier, maquetas de las pantallas de factura electrónica en lugar de las de la app. ¿Para cuándo?
+- **[10:18:32] Otros:** Para el ocho de enero. Antes de Navidad no me da, que primero tengo que entender bien qué hay que mandar.
+- **[10:18:41] Yo:** Ocho de enero, vale. Y Rubén, para entender qué hay que mandar necesitamos una estimación de verdad, no a ojo.
+- **[10:18:49] Otros:** Sí, me leo la normativa y la documentación técnica y te hago una estimación por partes. Para el viernes once de diciembre.
+- **[10:18:59] Yo:** El once, perfecto. Y Lucía, ¿los talleres del piloto?
+- **[10:19:03] Otros:** Te hago una lista de unos diez talleres para el pi loto de febrero. Algunos de la asociación de Aragón, que así quedamos bien con ellos. Para el veinte de diciembre.
+- **[10:19:15] Yo:** Muy bien. Y a la asociación contéstales tú que lo tenemos en marcha, pero sin fecha exacta hasta que Rubén haga la estimación.
+- **[10:19:25] Otros:** Sí, eso, que no prometa nada todavía.
+- **[10:19:29] Otros:** Tranquilo, Rubén, les digo que estamos en ello y ya.
+- **[10:19:34] Yo:** Entonces, para que quede claro, porque esto cambia lo de antes. Lo que decidimos al principio, la app móvil como prioridad con veta en marzo, queda anulado.
+- **[10:19:45] Yo:** La decisión es: prioridad del primer trimestre, factura electrónica, piloto en febrero y para todos el treinta y uno de marzo. La app móvil, al segundo trimestre. Y las maquetas de la app del dieciocho, anuladas.
+- **[10:19:59] Otros:** Clarísimo.
+- **[10:20:02] Otros:** Una cosa, ¿y lo que le digo a los que les enseñé lo de las fotos en las demostraciones? Porque a alguno le dije que en primavera lo tendría.
+- **[10:20:14] Yo:** Les dices que la app sigue en marcha, pero para después del verano, más o menos. Mejor quedarnos cortos que volver a fallar.
+- **[10:20:23] Otros:** ¿Después del verano? ¿No era el segundo trimestre?
+- **[10:20:27] Yo:** El desarrollo empieza en el segundo trimestre, pero entre una cosa y otra no la van a tener en la mano hasta septiembre. Por eso digo después del verano a los clientes.
+- **[10:20:40] Otros:** Vale, tiene sentido. Prefiero eso a tener que llamarles otra vez para decir que se retrasa.
+- **[10:20:47] Otros:** Y el código de la prueba de concepto lo dejo guardado en una rama, que no se pierda.
+- **[10:20:55] Otros:** Sí, guárdalo bien, que eso nos ahorra semanas en abril.
+- **[10:21:00] Otros:** Oye, y con esto, ¿la contratación sigue igual? Porque a lo mejor para la factura nos viene mejor otro perfil.
+- **[10:21:08] Yo:** Yo creo que sigue igual. El senior de bacon es justo lo que necesitamos para esto y para lo de sistemas. ¿Rubén?
+- **[10:21:17] Otros:** Igual, igual. Si acaso, en la oferta pon que se valora haber hecho algo de facturación o firma electrónica.
+- **[10:21:25] Yo:** Lo añado como valorable, junto con lo de seguridad.
+- **[10:21:30] Yo:** Venga, que se nos va la hora. Vacaciones de Navidad.
+- **[10:21:37] Otros:** Por fin lo bonito.
+- **[10:21:40] Yo:** La oficina cierra el veinticuatro y el veinticinco de diciembre, el treinta y uno y el uno de enero, y el seis de enero. Como el año pasado.
+- **[10:21:55] Otros:** ¿Y el resto de días quién está?
+- **[10:22:00] Yo:** El resto de días se trabaja normal, pero cada uno tiene sus días de vacaciones. Lo que necesito es que soporte esté cubierto todos los días laborables.
+- **[10:22:14] Otros:** Yo me voy del veintiuno al treinta, a casa de mis padres, pero desde allí puedo hacer guardia sin problema, tengo buena conexión.
+- **[10:22:27] Otros:** ¿Seguro, Marta? Que luego son vacaciones a medias.
+- **[10:22:32] Otros:** Seguro. En esas fechas entran muy pocos tiques, los talleres cierran casi todos. Prefiero eso y luego cogerme la semana de febrero entera.
+- **[10:22:45] Otros:** Pues yo hago del treinta y uno al ocho de enero. Yo no me voy a ningún sitio este año.
+- **[10:22:56] Yo:** Entonces: guardia de soporte Marta del veintiuno al treinta de diciembre, y Javier del treinta y uno al ocho de enero. Y Rubén de respaldo técnico si hay algo grave.
+- **[10:23:10] Otros:** Vale, de respaldo sí. Con las alertas nuevas al móvil, además, me entero antes que nadie.
+- **[10:23:19] Otros:** Y lo apunto en el calendario compartido, que el año pasado nadie sabía quién estaba el dos de enero.
+- **[10:23:30] Yo:** Sí, Javier, apúntalo tú. ¿Para cuándo?
+- **[10:23:35] Otros:** Lo dejo hecho antes del diez, con los teléfonos de cada uno.
+- **[10:23:42] Otros:** Y yo cambio el mensaje automático de los tiques y pongo el horario de Navidad en la web. Antes del quince, que algunos talleres ya preguntan.
+- **[10:23:56] Yo:** Perfecto, Marta, antes del quince el horario de Navidad.
+- **[10:24:02] Otros:** Y la comida de Navidad, que nadie la ha organizado y estamos a uno.
+- **[10:24:10] Otros:** Es verdad. El año pasado fuimos al asador y estuvo genial, pero hay que reservar ya, que se llena.
+- **[10:24:21] Yo:** ¿Qué día os viene bien? Yo propongo el viernes dieciocho, a mediodía, y por la tarde ya no se trabaja.
+- **[10:24:32] Otros:** El dieciocho perfecto, yo ese día ya estoy aquí en la oficina.
+- **[10:24:39] Otros:** A mí también me va bien. Y Javier viene esa semana, ¿no?
+- **[10:24:47] Otros:** Sí, vengo del dieciséis al dieciocho. Me cuadra perfecto.
+- **[10:24:53] Otros:** Por mí también. Y que no sea el asador, porfa, que yo no como carne y el año pasado comí patatas y ensalada.
+- **[10:25:05] Otros:** Ay, Marta, es verdad, perdona. Pues algo con más variedad.
+- **[10:25:12] Yo:** Entonces comida de Navidad el viernes dieciocho a mediodía, en un sitio donde Marta pueda comer. Lucía, ¿la organizas tú, que conoces los sitios?
+- **[10:25:25] Otros:** Sí, la reservo yo esta semana. Os paso dos o tres opciones por el chat y votamos.
+- **[10:25:35] Otros:** Y que pague la empresa, ¿no?
+- **[10:25:39] Yo:** Paga la empresa, como siempre. Hasta cuarenta euros por persona, no os paséis con el vino.
+- **[10:25:49] Otros:** Ja, ja, no prometo nada.
+- **[10:25:53] Otros:** Y la feria.
+- **[10:25:57] Yo:** Y la feria, sí, Lucía, cuéntalo rápido.
+- **[10:26:02] Otros:** La feria del motor de posventa de febrero. Nos ofrecen un estand pequeño, de dos por tres, por dos mil cuatrocientos euros, más el viaje y el hotel de dos personas tres días.
+- **[10:26:16] Otros:** Eso son fácil tres mil quinientos o cuatro mil euros en total.
+- **[10:26:24] Otros:** Ya, pero el año pasado los de la competencia sacaron allí muchos contactos.
+- **[10:26:32] Yo:** Lucía, con lo que hemos decidido hoy, en febrero vamos a estar con el piloto de la factura, todos a tope. No podemos tener a dos personas tres días en una feria.
+- **[10:26:46] Otros:** ¿Y si voy yo sola, sin estand? Como visitante, un día, a hablar con los distribuidores y los talleres que vayan.
+- **[10:26:57] Yo:** Eso sí. Nada de estand este año. Vas tú un día como visitante y si sale bien, el año que viene nos lo pensamos.
+- **[10:27:10] Otros:** Vale, me parece justo. Sacar la entrada de visitante es gratis si te registras antes de enero.
+- **[10:27:20] Yo:** Pues regístrate tú antes de fin de mes.
+- **[10:27:26] Otros:** Hecho, esta semana me registro.
+- **[10:27:30] Yo:** Bueno, vamos cerrando. Repaso rápido. Decisiones: no se sube el precio en enero, se revisa en junio. Prioridad del trimestre, la factura electrónica, para todos el treinta y uno de marzo, y la app al segundo trimestre.
+- **[10:27:44] Yo:** Contratamos un bacon senior remoto, descuento del veinte por ciento a los catorce afectados, herramientas con tope de quinientos, sin estand en la feria.
+- **[10:27:59] Otros:** Y la herramienta de tiques se queda, que no se me olvida.
+- **[10:28:08] Yo:** Y la de tiques se queda hasta marzo, sí. Yo mando el acta con todas las tareas hoy antes de las dos.
+- **[10:28:22] Otros:** Y la próxima, ¿cuándo?
+- **[10:28:26] Yo:** El doce de enero a las nueve y media, la revisión de seguimiento. Os mando la convocatoria con el acta.
+- **[10:28:39] Otros:** Doce de enero, apuntado.
+- **[10:28:44] Otros:** ¿Esa la hacemos en persona o en remoto?
+- **[10:28:50] Yo:** Híbrida, como hoy. Los que estéis por aquí, en la sala grande, que en la pequeña no se cabe.
+- **[10:29:03] Otros:** Y que funcione la cámara de la sala grande, que hoy por eso estamos en la pequeña.
+- **[10:29:14] Yo:** Lo miro junto con la calefacción. Lista de cosas de la oficina.
+- **[10:29:23] Otros:** Ya que estás, la cafetera también hace un ruido rarísimo.
+- **[10:29:30] Yo:** Vale, vale, la cafetera también. Venga, de verdad que cerramos.
+- **[10:29:38] Otros:** Gracias a todos. Yo me voy corriendo a la llamada de Valladolid.
+- **[10:29:47] Yo:** Gracias, buen trabajo a todos.

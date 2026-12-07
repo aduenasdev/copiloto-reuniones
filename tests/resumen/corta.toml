@@ -1,0 +1,44 @@
+minutos = 10
+
+[[decision]]
+texto = "Lanzar la reserva recurrente el lunes 23 solo en Android; iOS, sin fecha, cuando pase la revisión de la tienda"
+
+[[decision]]
+texto = "Congelar el código el jueves 19 por la tarde; después solo entra el arreglo de la doble reserva"
+
+[[decision]]
+texto = "Quitar de la pantalla de inicio el banner caducado de la promoción de octubre"
+
+[[tarea]]
+texto = "Arreglar la doble reserva (dos reservas de la misma pista a la misma hora) antes del viernes 20"
+responsable = "Iván"
+
+[[tarea]]
+texto = "Quitar hoy el banner de la promoción desde el panel, sin subir versión"
+responsable = "Iván"
+
+[[tarea]]
+texto = "Revisar los textos de la pantalla de pago para el jueves 19 por la mañana"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Leer los textos de pago nuevos como un usuario para comprobar que se entienden"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Preparar el correo a los clubes sobre la reserva recurrente: borrador el viernes 20 y envío el lunes 23 por la mañana"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Revisar el borrador del correo a los clubes el fin de semana"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Llamar al club de las Encinas y cerrar la demo de la reserva recurrente para el viernes 20 por la tarde, con el arreglo ya metido"
+responsable = "Yo"
+
+[[descartado]]
+texto = "Lanzar a la vez en iOS el lunes 23 (lo propone Iván y se rechaza por la revisión de la tienda y los textos de pago sin revisar)"
+
+[[descartado]]
+texto = "Retrasar el lanzamiento a diciembre para sacar Android e iOS juntos (lo propone Marta y lo retira)"

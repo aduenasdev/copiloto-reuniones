@@ -249,3 +249,24 @@ def test_ollama_abort_corta_la_espera_sin_respuesta() -> None:
     assert outcome
     assert outcome[0] is not None
     assert not model.busy
+
+
+# ------------------------------------------------------------------ memoria y estadísticas
+
+
+def test_ollama_memoria_del_modelo_cargado(server: FakeOllama) -> None:
+    server.tags = {"models": [{"name": "qwen3.5:4b", "size": 4096, "size_vram": 1024}]}
+    assert generator(server.port).memory() == ollama.Memory(4096, 1024)
+    server.tags = {"models": [{"name": "qwen3.5:4b", "size": "mucho"}]}
+    assert generator(server.port).memory() == ollama.Memory(0, 0)
+    server.tags = {"models": []}
+    assert generator(server.port).memory() is None  # no está cargado
+
+
+def test_ollama_memoria_sin_servidor() -> None:
+    assert generator(free_port()).memory() is None
+
+
+def test_ollama_estadisticas_raras_valen_cero() -> None:
+    stats = ollama.RequestStats.of({"prompt_eval_count": "?", "eval_duration": 2_000_000_000})
+    assert (stats.prompt_tokens, stats.output_s) == (0, 2.0)

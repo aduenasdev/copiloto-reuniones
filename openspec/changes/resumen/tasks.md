@@ -1,7 +1,7 @@
 ## 1. Medición previa (Ollama instalado a mano por Alejandro)
 
-- [ ] 1.1 Tres transcripciones de prueba en `tests/resumen/` (10, 30 y 60 minutos), escritas a mano, sin personas reales, con una lista de decisiones y tareas conocidas (se comprueba leyéndolas en el PR)
-- [ ] 1.2 `scripts/resumen/medir.py`: velocidad al leer y al escribir, tiempo total y memoria con un modelo de Ollama, sin guardar el texto en ningún log (se comprueba con `just test -k medir`, con un servidor falso)
+- [x] 1.1 Tres transcripciones de prueba en `tests/resumen/` (10, 30 y 60 minutos), escritas a mano, sin personas reales, con una lista de decisiones y tareas conocidas (se comprueba leyéndolas en el PR)
+- [x] 1.2 `scripts/resumen/medir.py`: velocidad al leer y al escribir, tiempo total y memoria con un modelo de Ollama, sin guardar el texto en ningún log (se comprueba con `just test -k medir`, con un servidor falso)
 - [ ] 1.3 Medir Qwen3.5 4B y Gemma 4 E4B y puntuar a mano aciertos e inventos; anotar la tabla y el ganador en `design.md`, y `num_ctx` si cambia (se comprueba con la tabla en el PR)
 
 ## 2. Núcleo y barreras

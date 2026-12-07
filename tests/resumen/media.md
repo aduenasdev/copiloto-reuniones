@@ -1,0 +1,236 @@
+---
+title: Seguimiento con el cliente
+start: 2026-11-18T16:00:00+01:00
+duration_s: 1800
+microphone: Micrófono de prueba
+output: Altavoces de prueba
+detector: silero
+recognizer: parakeet-v3
+phrases: 218
+language: es
+label_me: Yo
+label_others: Otros
+---
+
+# Seguimiento con el cliente
+
+2026-11-18 16:00 - 16:30
+
+- **[16:00:05] Yo:** Hola buenas tardes, ¿me oís bien?
+- **[16:00:08] Otros:** Sí perfecto Pablo, te oímos bien. Estamos aquí Lucía y yo, Andrés se conecta en un momento que estaba con lo de la tienda de la plaza.
+- **[16:00:19] Yo:** Vale genial, Marta, pues esperamos un minuto a Andrés si os parece y así no repetimos nada.
+- **[16:00:26] Otros:** Sí sí, claro. Oye qué tal por allí, aquí lleva lloviendo toda la semana y la gente no sale ni a por el pan.
+- **[16:00:36] Yo:** Pues aquí igual, eh, hoy he venido a la oficina en bici y he llegado empapado, o sea fatal.
+- **[16:00:44] Otros:** Soy Lucía, hola Pablo. Bueno nosotros con la lluvia vendemos más chocolate caliente así que tampoco nos quejamos mucho.
+- **[16:00:52] Yo:** Ja, ja, eso es verdad, hay que verle el lado bueno. ¿Qué tal fue lo del roscón del año pasado, que me contasteis que se os acabó?
+- **[16:01:03] Otros:** Uf, ni me lo recuerdes, nos quedamos sin roscones el día cinco a las once de la mañana en casi todas las tiendas, este año queremos encargos por la web justo por eso.
+- **[16:01:15] Yo:** Ya, ya, eso lo tenemos apuntado, luego lo hablamos porque tiene que ver con lo que me mandasteis por correo la semana pasada.
+- **[16:01:25] Otros:** Hola, hola, perdón, soy Andrés, ya estoy, se me ha colgado el portátil justo al entrar.
+- **[16:01:31] Yo:** Hola Andrés, nada, tranquilo, justo íbamos a empezar. Pues ya estamos todos, ¿no? Marta, Lucía y Andrés.
+- **[16:01:39] Otros:** Sí, estamos los tres. Tú dirás Pablo.
+- **[16:01:42] Yo:** Vale, pues os cuento cómo lo tengo pensado. Primero os digo cómo vamos con la web y con la app, luego vemos lo del correo de Lucía de los pedidos y los puntos, y al final repasamos fechas.
+- **[16:01:55] Otros:** Perfecto, me parece bien. Tenemos media hora, ¿verdad? Que a las cinco y media tengo otra con el gestor.
+- **[16:02:03] Yo:** Sí, media hora, a las cuatro y media terminamos seguro, intento ir rápido.
+- **[16:02:09] Yo:** Bueno, la web. Estamos más o menos en un setenta por ciento, lo que es el diseño está cerrado y aprobado por vosotros, eso ya no se toca.
+- **[16:02:20] Yo:** Las páginas de la carta de productos, la de quiénes somos y la de trabaja con nosotros están montadas, y el localizador de tiendas está a medias.
+- **[16:02:31] Otros:** ¿El localizador es el del mapa? ¿El que sale la tienda más cercana?
+- **[16:02:36] Yo:** Ese, sí. Ahora mismo tiene las doce tiendas cargadas pero los horarios son los que tenía la web vieja y algunos no están bien.
+- **[16:02:46] Otros:** Ya, es que la de la estación ha cambiado el horario en octubre, ahora abre a las seis y media, y la del polígono cierra los sábados por la tarde.
+- **[16:02:58] Yo:** Vale, eso nos lo tenéis que pasar bien, porque si no la gente va y se encuentra la persiana bajada, y eso es lo peor que puede pasar.
+- **[16:03:09] Otros:** Sí, eso lo puedo hacer yo, que tengo los horarios de todas en una hoja de cálculo, es copiar y pegar.
+- **[16:03:18] Yo:** Genial Andrés, pues si me la mandas eh, no corre mucha prisa, con que la tengamos la semana que viene vamos bien.
+- **[16:03:27] Otros:** Vale, la semana que viene te la mando, sin problema.
+- **[16:03:31] Yo:** Luego, la parte de la carta. Aquí lo que nos falta de verdad son las fotos y los textos de las fichas de pro ducto, que eso es lo que más nos está frenando.
+- **[16:03:44] Otros:** Ya, eso es culpa mía, lo sé. El fotógrafo vino el día diez pero solo hizo la bollería, el pan y las tartas están pendientes.
+- **[16:03:54] Yo:** Ya, a ver, no es culpa de nadie, pero sí que es lo que más riesgo tiene ahora mismo para la fecha de la web.
+- **[16:04:04] Otros:** ¿Cuántas fichas son en total? Que yo tenía apuntado como treinta y tantas.
+- **[16:04:10] Yo:** Son cuarenta productos en la primera versión, lo que acordamos en el kickoff, cuarenta con foto, nombre, descripción corta y alérgenos.
+- **[16:04:18] Otros:** Lo de los alérgenos lo tiene que revisar la de calidad, eso no lo puedo escribir yo a ojo, eh.
+- **[16:04:27] Yo:** No no, claro, eso tiene que venir validado por vosotros, nosotros solo lo maquetamos, no queremos tocar nada de alérgenos.
+- **[16:04:35] Otros:** Vale, pues yo me encargo de las fotos y los textos de los cuarenta, y le paso a la de calidad lo de los alérgenos.
+- **[16:04:45] Yo:** Perfecto Lucía, ¿y para cuándo crees que lo podrías tener todo?
+- **[16:04:50] Otros:** Hmm, el fotógrafo me dijo que podía volver la semana que viene. Pongamos el cuatro de diciembre, ¿te vale el cuatro?
+- **[16:04:59] Yo:** El viernes cuatro de diciembre me vale, sí, pero no más tarde, porque si no la web del quince de enero se complica.
+- **[16:05:08] Otros:** Vale, el cuatro de diciembre como tarde, fotos y textos de los cuarenta productos con los alérgenos revisados.
+- **[16:05:16] Yo:** Apuntado. Luego os enseño el entorno de pruebas, que ya podéis entrar, os mandé el enlace el lunes, no sé si lo habéis visto.
+- **[16:05:26] Otros:** Yo entré ayer un momento desde el móvil y la verdad que muy bien, se ve muy limpio, lo único que el botón ese verde se me hace un poco pequeño.
+- **[16:05:38] Yo:** ¿El de ver la carta? ¿El de la portada?
+- **[16:05:42] Otros:** Ese, sí. En el móvil se queda como muy chiquitito al lado de la foto grande.
+- **[16:05:49] Yo:** Vale, eso es fácil, lo hacemos más grande en móvil, eso no es un cambio de diseño, es un ajuste, entra en lo que tenemos.
+- **[16:05:59] Otros:** Ah bueno, pues mejor, pensaba que me ibas a decir que eso era otro presupuesto.
+- **[16:06:06] Yo:** Ja, ja, no, no, hombre, eso no, son cinco minutos de un maquetador.
+- **[16:06:11] Otros:** Oye, y una cosa, ¿la web se va a ver bien en el ordenador viejo de las tiendas? Que en las tiendas tienen unos equipos de hace mil años.
+- **[16:06:23] Yo:** Buena pregunta. ¿Qué navegador tienen? ¿Lo sabes Andrés?
+- **[16:06:27] Otros:** Creo que es un Windows de hace bastante y el navegador que venía, no sé, lo miro, pero tampoco lo usan para la web, lo usan para el tepeuve y poco más.
+- **[16:06:39] Yo:** Vale, si es solo para consultarla de vez en cuando no me preocupa mucho, lo probamos en un equipo antiguo y ya está, pero si me dices la versión mejor.
+- **[16:06:51] Otros:** Te lo miro, sí, pero no lo apuntes como cosa urgente.
+- **[16:06:56] Yo:** No, no, lo dejo como pendiente sin fecha. Bueno, y la app. La app va algo más atrasada que la web pero eso era lo previsto, ¿vale?
+- **[16:07:07] Yo:** El diseño de la app está aprobado desde hace dos semanas, ya estamos con el desarrollo, tenemos el login, la carta y el localizador, que reutiliza lo de la web.
+- **[16:07:19] Otros:** ¿Y lo de las notificaciones? Que eso para nosotros es importante, lo de avisar cuando sale el pan de la tarde y esas cosas.
+- **[16:07:29] Yo:** Las notificaciones están en el plan, sí, van en la segunda mitad de diciembre, no os preocupéis que eso entra.
+- **[16:07:37] Otros:** Vale, vale, solo quería confirmarlo porque mi jefe me lo pregunta cada semana.
+- **[16:07:43] Yo:** Normal. Bueno, en resumen de estado, la web va bien de tiempo salvo lo de las fotos, y la app va según lo previsto para el veintiséis de febrero, que era la fecha del contrato.
+- **[16:07:55] Otros:** Vale, hasta aquí bien, ¿no? ¿Alguna duda Marta?
+- **[16:07:59] Otros:** No, yo ninguna, yo lo que quiero es hablar de lo del dinero de lo que mandó Lucía, que es lo que me preocupa.
+- **[16:08:09] Yo:** Sí, vamos a eso. A ver, Lucía me escribió el jueves pasado con dos cosas nuevas para la app, que no estaban en el contrato.
+- **[16:08:19] Yo:** Una es poder hacer pedidos desde la app y recogerlos en la tienda, lo de los roscones y las tartas por encargo, y la otra es un programa de puntos, una tarjeta de fidelidad ización dentro de la app.
+- **[16:08:32] Otros:** Eso es, sí. Para nosotros las dos cosas son importantes, pero sobre todo la de los encargos, que perdemos muchísimas ventas en Navidad.
+- **[16:08:41] Yo:** Lo entiendo perfectamente. Lo que pasa es que son dos cosas bastante grandes, y sobre todo lo de los puntos tiene mucha miga.
+- **[16:08:50] Otros:** ¿Por qué tiene más miga lo de los puntos? Yo pensaba que era lo fácil, sumar puntos y ya.
+- **[16:08:58] Yo:** A ver, sumar puntos sí, pero los puntos se tienen que dar cuando alguien compra en la tienda física, y eso quiere decir conectarse con la caja, con el tepeuve de cada tienda.
+- **[16:09:11] Otros:** Ah, claro, claro, eso es verdad. Nuestro tepeuve es de un proveedor pequeño y no sé si tiene una a pi abierta, la verdad.
+- **[16:09:20] Yo:** Ese es el tema, Andrés, que no lo sabemos, y hasta que no lo veamos es muy difícil darte un precio cerrado con garantías.
+- **[16:09:30] Otros:** Ya. Y lo de los encargos, ¿eso no necesita la caja?
+- **[16:09:35] Yo:** Para la primera versión no necesariamente. Si el pedido se paga en la tienda al recogerlo, la app solo tiene que mandar el pedido a la tienda y la tienda lo prepara, no hace falta tocar la caja.
+- **[16:09:48] Otros:** Hmm, pero entonces no se paga por la app, ¿no?
+- **[16:09:53] Yo:** En esa opción no, se paga al recoger. El pago online lo podemos meter más adelante, pero mete pasarela de pago, devoluciones, y otra vez la caja para cuadrar.
+- **[16:10:04] Otros:** Vale, vale, ya veo por dónde vas.
+- **[16:10:08] Yo:** Os lo he valorado todo, os lo cuento con números y luego lo discutimos con calma, ¿vale?
+- **[16:10:15] Otros:** Venga, dale.
+- **[16:10:18] Yo:** Vale. Para situarnos, el contrato que tenemos firmado son cuarenta y ocho mil euros, dieciocho mil la web y treinta mil la app, con la web el quince de enero y la app el veintiséis de febrero.
+- **[16:10:31] Otros:** Sí, eso lo tengo aquí delante, cuarenta y ocho mil.
+- **[16:10:35] Yo:** Lo de los encargos con recogida en tienda, pagando al recoger, lo tenemos valorado en nueve mil ochocientos euros y unas tres semanas más de trabajo.
+- **[16:10:46] Otros:** ¿Tres semanas más sobre la fecha de la app, quieres decir?
+- **[16:10:51] Yo:** Eso es, la app se iría del veintiséis de febrero a mediados de marzo más o menos, luego os digo la fecha exacta.
+- **[16:11:00] Yo:** Y el programa de puntos, con la conexión a la caja, lo tenemos en unos catorce mil quinientos euros y unas seis semanas, pero con el asterisco de que no conocemos la a pi del tepeuve.
+- **[16:11:13] Otros:** Madre mía. O sea que todo junto son, a ver, nueve ocho más catorce y medio, veinticuatro mil trescientos.
+- **[16:11:21] Yo:** Sí, veinticuatro mil trescientos y unas nueve semanas, más o menos, que es mucho, lo sé.
+- **[16:11:28] Otros:** Es que eso es la mitad de lo que ya hemos pagado, Pablo, eso no me lo aprueba nadie aquí.
+- **[16:11:36] Yo:** Ya, ya lo sé, por eso os lo quería contar en directo y no por correo, para buscar una solución entre todos.
+- **[16:11:45] Otros:** A ver, yo os hago una propuesta. Nosotros podemos poner ocho mil euros más, por las dos cosas, y manteniendo las fechas que ya tenemos.
+- **[16:11:55] Yo:** Hmm. Marta, te lo digo con toda la sinceridad, ocho mil por las dos cosas y sin mover fechas no es posible, no nos salen las cuentas ni de lejos.
+- **[16:12:07] Yo:** No es por no querer, es que solo lo de los encargos ya son tres semanas de dos personas, y lo de los puntos tiene una incertidumbre enorme por la caja.
+- **[16:12:19] Otros:** Ya, ya me imaginaba que me ibas a decir eso, pero había que intentarlo.
+- **[16:12:25] Yo:** Ja, ja, claro, faltaría más. Pero las dos cosas por ocho mil y con las mismas fechas, eso lo descartamos, ¿vale? No quiero prometeros algo que luego no cumplimos.
+- **[16:12:36] Otros:** Vale, vale, descartado. Entonces, ¿qué propones tú?
+- **[16:12:40] Yo:** Lo que yo propongo es separar. Meter ahora lo de los encargos, que es lo que os urge por Navidad y por el roscón, y dejar los puntos para una segunda fase, después del lanzamiento.
+- **[16:12:53] Otros:** Hmm, a mí lo de los puntos me da pena dejarlo, eh, era de lo que más ilusión le hacía al de marketing de arriba.
+- **[16:13:03] Otros:** Lucía, pero piensa que sin saber lo de la caja tampoco podemos hacer nada, eso lo tengo que mirar yo con el proveedor.
+- **[16:13:12] Otros:** Ya, ya, Andrés, si te doy la razón, solo digo que me da pena.
+- **[16:13:18] Otros:** Oye, ¿y si en vez de hacer nosotros los puntos usamos la app de puntos que tiene el proveedor del tepeuve? Que creo que tienen una.
+- **[16:13:29] Yo:** Se puede mirar, pero eso sería una app aparte, el cliente tendría que bajarse dos apps, la vuestra y la del proveedor.
+- **[16:13:38] Otros:** No, no, eso no, ni hablar. Dos apps es un desastre, la gente no se baja ni una, como para bajarse dos.
+- **[16:13:47] Otros:** Bueno, vale, era una idea. Pues lo de la app del proveedor fuera.
+- **[16:13:53] Yo:** Sí, yo también lo dejaría fuera, os quedáis sin control de los datos de vuestros clientes, que es lo más valioso de todo esto.
+- **[16:14:02] Otros:** Vale, entonces lo de los encargos. Nueve mil ochocientos, me has dicho, ¿no?
+- **[16:14:08] Yo:** Nueve mil ochocientos, sí, con recogida y pago en tienda.
+- **[16:14:13] Otros:** ¿Y eso no se puede ajustar un poco? Porque si yo voy arriba con nueve ocho me van a decir que pida un descuento, te lo digo ya.
+- **[16:14:24] Yo:** A ver, podríamos ajustarlo si quitamos algo. Por ejemplo, en la valoración teníamos que el cliente pudiera elegir franja horaria de recogida cada quince minutos.
+- **[16:14:34] Otros:** Con franjas de una hora nos vale de sobra, eh, en la tienda no vamos a tener los pedidos al minuto.
+- **[16:14:43] Yo:** Pues con franjas de una hora y sin poder modificar el pedido una vez hecho, solo cancelarlo, lo podemos dejar en nueve mil doscientos.
+- **[16:14:52] Otros:** Nueve mil doscientos. Hmm. ¿Y en plazos sigue siendo lo mismo?
+- **[16:14:57] Yo:** Tres semanas, sí, eso no cambia mucho, lo que ahorramos es sobre todo pruebas.
+- **[16:15:04] Otros:** Vale, nueve mil doscientos, con franjas de una hora y sin modificar pedidos. Eso sí lo puedo defender arriba, creo que sí.
+- **[16:15:13] Yo:** Perfecto. Entonces, para que quede claro, los encargos con recogida en tienda entran en la primera fase por nueve mil doscientos euros más.
+- **[16:15:22] Otros:** Sí, de acuerdo, eso lo cerramos.
+- **[16:15:25] Otros:** Y se paga en tienda, ¿no? Que no haya pago con tarjeta en la app de momento.
+- **[16:15:33] Yo:** Eso, pago en tienda al recoger, nada de pago online en esta fase. Si queréis pago online lo valoramos junto con los puntos.
+- **[16:15:42] Otros:** A mí me parece bien así, porque si no los de las tiendas se vuelven locos con las devoluciones.
+- **[16:15:50] Otros:** Ya, sí, Andrés tiene razón, mejor empezar sencillo.
+- **[16:15:54] Yo:** Y los puntos, entonces, segunda fase, con presupuesto aparte, cuando sepamos lo de la caja.
+- **[16:16:00] Otros:** Vale, los puntos a la fase dos. Pero quiero que me mandes el presupuesto de eso pronto, para meterlo en el del año que viene.
+- **[16:16:10] Yo:** Claro. Para eso necesito que Andrés hable con el proveedor del tepeuve y nos consiga la documentación de la a pi, si es que la tienen.
+- **[16:16:21] Otros:** Yo lo llamo mañana mismo. ¿Para cuándo lo necesitas?
+- **[16:16:25] Yo:** Si me la puedes conseguir antes del miércoles veinticinco de noviembre, yo te mando el presupuesto cerrado de los puntos el viernes dieciocho de diciembre.
+- **[16:16:35] Otros:** Vale, el veinticinco de noviembre la documentación del proveedor, o por lo menos saber si tienen a pi o no.
+- **[16:16:44] Yo:** Eso, aunque sea un no, también me sirve, porque entonces cambia la forma de hacerlo.
+- **[16:16:50] Otros:** Vale, apuntado. Pero el dieciocho de diciembre el presupuesto, eh Pablo, que luego en Navidad no hay quien haga nada.
+- **[16:16:58] Yo:** El dieciocho de diciembre lo tenéis, palabra. Lo tengo apuntado yo.
+- **[16:17:04] Otros:** Una pregunta, ¿cómo se paga esto de los nueve mil doscientos? ¿Va con los pagos que ya tenemos?
+- **[16:17:11] Yo:** Lo normal sería una ad enda al contrato. Proponemos la mitad al firmar la adenda y la otra mitad cuando se publique la app.
+- **[16:17:21] Otros:** La mitad al firmar y la mitad al publicar. Hmm, eso me parece razonable, sí, así lo dejamos.
+- **[16:17:28] Yo:** Pues yo te mando la adenda con todo esto escrito, ¿te parece bien que te la mande este viernes, el veinte?
+- **[16:17:37] Otros:** El viernes veinte perfecto, y yo la reviso con dirección y te la devuelvo firmada antes del viernes veintisiete, si no hay nada raro.
+- **[16:17:47] Yo:** Genial, Marta, así el lunes treinta empezamos con los encargos sin esperar.
+- **[16:17:52] Otros:** Oye Pablo, y ahora la fecha de la app, que antes has dicho mediados de marzo.
+- **[16:17:59] Yo:** Sí, a ver, tres semanas más desde el veintiséis de febrero nos llevan al diecinueve de marzo, que es viernes.
+- **[16:18:07] Otros:** ¿El diecinueve de marzo? Uf, es el día del padre, ¿no?
+- **[16:18:13] Yo:** Ah, pues sí, ni me había dado cuenta. ¿Eso es bueno o malo para vosotros?
+- **[16:18:19] Otros:** Bueno, malo no es, vendemos bastantes tartas ese día, pero no sé si quiero estrenar la app con las tiendas a tope.
+- **[16:18:28] Yo:** Lo podemos publicar en las tiendas de apps el diecinueve y anunciarlo la semana siguiente, eso ya es comunicación vuestra.
+- **[16:18:36] Otros:** Vale, eso me cuadra más, publicarla el diecinueve y la campaña ya la vemos nosotros.
+- **[16:18:43] Otros:** Oye, y ya que movemos la app, se me ocurre una cosa. ¿Y si retrasamos también la web y lo lanzamos todo junto el diecinueve de marzo? Una sola campaña, un solo evento.
+- **[16:18:55] Yo:** Hmm, entiendo la idea, Lucía, queda bonito lanzar todo junto, pero yo no lo haría.
+- **[16:19:02] Yo:** La web vieja tiene cosas que no funcionan, el localizador da las tiendas mal, y cada semana que pasa con esa web perdéis visitas en el buscador.
+- **[16:19:13] Otros:** Además la web ya la tenemos casi pagada, Lucía, no tiene sentido tenerla parada dos meses en un cajón.
+- **[16:19:21] Otros:** Ya, visto así no. Vale, vale, me habéis convencido, la web el quince de enero como estaba.
+- **[16:19:28] Yo:** Sí, la web se queda el quince de enero, eso no se mueve. Y la app el diecinueve de marzo con los encargos dentro.
+- **[16:19:38] Otros:** Vale. Y otra cosa que me dijo mi jefe, que si para ahorrar no podíamos sacar la app solo para Android primero, que la mayoría de nuestros clientes son de Android.
+- **[16:19:50] Yo:** A ver, se podría, y nos ahorraríamos algo, más o menos un veinte por ciento de lo que queda de la app, unos cuatro mil euros.
+- **[16:20:00] Otros:** Cuatro mil no está mal, eh.
+- **[16:20:03] Yo:** No está mal, pero la app está hecha con una tecnología que sirve para las dos a la vez, así que el ahorro de verdad es en pruebas y en publicar en la app ester, no en programar.
+- **[16:20:16] Yo:** Y luego, cuando queráis la de iPhone, os va a costar casi lo mismo que ahora, porque hay que volver a probar todo.
+- **[16:20:25] Otros:** Además, Lucía, los de las tiendas del centro casi todos tienen iPhone, eso lo vimos en la encuesta del verano, que salía casi la mitad.
+- **[16:20:35] Otros:** ¿Sí? No me acordaba. Bueno, pues si sale la mitad no tiene sentido dejarlos fuera.
+- **[16:20:42] Yo:** Yo os recomiendo sacar las dos a la vez, Android y iPhone, como está en el contrato.
+- **[16:20:49] Otros:** Vale, pues lo de solo Android lo descartamos, las dos a la vez el diecinueve.
+- **[16:20:56] Yo:** Perfecto. Y ojo, que para publicar en la tienda de Apple necesitamos que tengáis la cuenta de desarrollador a nombre de la empresa, eso tarda unos días.
+- **[16:21:06] Otros:** Eso lo tengo que hacer yo, ¿no? Que es a nombre de la empresa con el número de identificación y todo eso.
+- **[16:21:15] Yo:** Sí, Marta, tiene que ser alguien de la empresa con poderes. Os mando la guía paso a paso, no es complicado pero piden papeles.
+- **[16:21:25] Otros:** Vale, pues yo abro las cuentas de desarrollador de Apple y de gugel plei. ¿Para cuándo?
+- **[16:21:32] Yo:** Antes del quince de enero estaría bien, para tener margen con las revisiones y no ir con prisas en marzo.
+- **[16:21:40] Otros:** Antes del quince de enero, apuntado, me lo pongo de tarea.
+- **[16:21:45] Otros:** Oye, y una cosa del roscón, que me ha dejado preocupada. Entonces este año los encargos del roscón no los vamos a tener en la app, ¿no?
+- **[16:21:56] Yo:** No, la app sale en marzo, así que este año no llega, lo siento.
+- **[16:22:02] Otros:** ¿Y no se podría hacer algo rápido en la web, un formulario sencillo para encargar el roscón, aunque sea solo este año?
+- **[16:22:11] Yo:** Se podría hacer un formulario, pero tendría que estar antes del seis de enero y la web sale el quince, así que tendríamos que publicarlo en la web vieja.
+- **[16:22:23] Yo:** Y meter cosas nuevas en la web vieja ahora, con lo mal que está por dentro, es tirar el dinero, yo sinceramente no lo haría.
+- **[16:22:33] Otros:** Ya, tiene razón Pablo. Este año seguimos con los encargos por teléfono como siempre y lo hacemos bien el año que viene con la app.
+- **[16:22:43] Otros:** Bueno, vale, sí, que no se diga que no lo he intentado. Teléfono este año.
+- **[16:22:49] Yo:** Lo que sí podemos hacer es poner en la web nueva desde el primer día un aviso de que en marzo llegan los encargos por la app, para ir creando ganas.
+- **[16:23:02] Otros:** Ah, eso me gusta, eso lo preparo yo con el texto, pero eso es una tontería, no hace falta ni apuntarlo.
+- **[16:23:10] Yo:** Bueno, lo apunto como idea para el texto de la portada y ya lo vemos con calma en enero.
+- **[16:23:18] Otros:** Oye, una cosa que no hemos hablado, ¿y las pruebas con clientes de verdad? Que en el plan había unas pruebas con gente de las tiendas.
+- **[16:23:29] Yo:** Sí, la sesión de pruebas con usuarios. Estaba para la primera semana de febrero, con la app casi terminada.
+- **[16:23:36] Yo:** Con el cambio de fecha la movería a finales de febrero, para que ya se puedan probar los encargos, que es justo lo nuevo y lo que más hay que probar.
+- **[16:23:49] Otros:** Me parece bien, y yo os busco a ocho o diez clientes de los habituales, que siempre hay gente que se presta.
+- **[16:23:58] Yo:** Genial. Con seis u ocho personas es suficiente, de verdad, a partir de ahí se repiten los mismos fallos.
+- **[16:24:06] Otros:** Vale, pues seis u ocho. Ya te diré la fecha exacta cuando hable con las encargadas.
+- **[16:24:12] Yo:** Perfecto. Bueno, voy a hacer un repaso rápido de lo que hemos dicho, que vamos bien de tiempo pero quiero que quede todo claro.
+- **[16:24:22] Otros:** Sí, por favor, que yo me pierdo con tantas fechas.
+- **[16:24:27] Yo:** Vale. Lo primero, los encargos desde la app con recogida en tienda entran en la primera fase, por nueve mil doscientos euros, con franjas de una hora y sin modificar pedidos.
+- **[16:24:39] Yo:** Se paga en tienda al recoger, sin pago online en esta fase. Los puntos se van a una segunda fase, con presupuesto aparte.
+- **[16:24:48] Yo:** La web se lanza el quince de enero y la app el diecinueve de marzo, en Android y en iPhone a la vez.
+- **[16:24:58] Yo:** El pago de la adenda, la mitad al firmarla y la otra mitad al publicar la app.
+- **[16:25:05] Otros:** Sí, eso es lo que yo tengo apuntado también.
+- **[16:25:09] Yo:** Y lo que hemos dejado fuera, para que no haya malentendidos: lo de las dos cosas por ocho mil sin mover fechas, la app de puntos del proveedor, lanzar todo junto en marzo, sacar solo Android y el formulario del roscón en la web vieja.
+- **[16:25:22] Otros:** Correcto, todo eso fuera.
+- **[16:25:25] Yo:** Ahora las tareas. Yo os mando la adenda este viernes veinte de noviembre.
+- **[16:25:31] Yo:** Marta la revisa con dirección y nos la devuelve firmada antes del viernes veintisiete.
+- **[16:25:37] Otros:** Sí, eso es.
+- **[16:25:40] Yo:** Andrés habla con el proveedor del tepeuve y nos consigue la documentación de la a pi, o al menos la respuesta, antes del miércoles veinticinco.
+- **[16:25:50] Otros:** Correcto, mañana le llamo.
+- **[16:25:53] Yo:** Andrés también me manda la semana que viene la hoja con los horarios buenos de las doce tiendas, y cuando pueda me dice qué navegador tienen los equipos de las tiendas.
+- **[16:26:05] Otros:** Eso, sí, lo del navegador cuando lo vea, lo de los horarios la semana que viene.
+- **[16:26:12] Yo:** Lucía nos manda las fotos y los textos de los cuarenta productos, con los alérgenos revisados por calidad, como tarde el viernes cuatro de diciembre.
+- **[16:26:22] Otros:** El cuatro, sí, me lo he puesto con alarma y todo.
+- **[16:26:27] Yo:** Marta abre las cuentas de desarrollador de Apple y de Google Play antes del quince de enero, y yo le mando la guía.
+- **[16:26:37] Otros:** Vale, mándamela cuando puedas.
+- **[16:26:40] Yo:** Lucía busca de seis a ocho clientes para la sesión de pruebas de finales de febrero.
+- **[16:26:46] Otros:** Sí, eso también lo tengo.
+- **[16:26:49] Yo:** Y yo os mando el presupuesto cerrado de los puntos el viernes dieciocho de diciembre, si Andrés me consigue lo del proveedor a tiempo.
+- **[16:26:59] Yo:** Ah, y por nuestra parte hacemos más grande el botón verde de la portada en el móvil, eso ya en el entorno de pruebas la semana que viene.
+- **[16:27:10] Otros:** Genial, eso le va a gustar a mi jefe, que fue él quien se quejó.
+- **[16:27:17] Yo:** Ja, ja, pues mira, una cosa menos. Y por último, ¿os parece que a partir de ahora hagamos un seguimiento corto todas las semanas? Con el cambio de alcance prefiero ir más pegado.
+- **[16:27:29] Otros:** Por mí bien. ¿Qué día te viene?
+- **[16:27:33] Yo:** ¿Los martes a las diez? Media hora como mucho, y si no hay nada lo cancelamos.
+- **[16:27:40] Otros:** Los martes a las diez a mí me va bien. Andrés, ¿a ti?
+- **[16:27:46] Otros:** A las diez los martes estoy en la tienda de la estación, pero me conecto desde el móvil, no pasa nada.
+- **[16:27:54] Otros:** Yo a las diez sí, perfecto.
+- **[16:27:58] Yo:** Pues quedamos así, seguimiento los martes a las diez, empezando el martes veinticuatro, yo mando la convocatoria esta tarde.
+- **[16:28:06] Otros:** Perfecto Pablo. Oye, muchas gracias por ser tan claro con los números, de verdad, que otras veces con otras agencias ha sido un drama.
+- **[16:28:15] Yo:** Gracias a vosotros, de verdad, es mucho mejor hablarlo así que estar mandándonos correos con presupuestos de un lado a otro.
+- **[16:28:24] Otros:** Totalmente. Bueno, yo me tengo que ir corriendo que me espera el gestor.
+- **[16:28:30] Yo:** Venga Marta, pues nada, te mando la adenda el viernes.
+- **[16:28:35] Otros:** Venga, hasta el martes.
+- **[16:28:38] Otros:** Yo también me voy, que tengo que pasar por la tienda de la plaza antes de que cierren, que hay un problema con el horno.
+- **[16:28:48] Yo:** Uy, espero que no sea nada grave, que en estas fechas un horno parado es lo peor.
+- **[16:28:55] Otros:** No, creo que es una tontería del termostato, pero mejor verlo. Venga, hasta el martes, Pablo.
+- **[16:29:02] Yo:** Hasta el martes Andrés. Lucía, ¿tú te quedas un minuto o también te vas?
+- **[16:29:08] Otros:** Me quedo un minuto, sí, quería preguntarte una cosa del tono de los textos de las fichas, si los quieres más cercanos o más formales.
+- **[16:29:18] Yo:** Más cercanos, como hablaríais vosotros en la tienda, de tú, eso lo pusimos en la guía de estilo que os mandé en septiembre.
+- **[16:29:27] Otros:** Ah vale, vale, entonces de tú. Es que la de calidad escribe todo como si fuera un boletín oficial.
+- **[16:29:35] Yo:** Ja, ja, ya, lo de los alérgenos que vaya serio, eso está bien, pero la descripción del producto cercana, de tú.
+- **[16:29:44] Otros:** Perfecto, se lo digo. Y nada, que muchas gracias, y que tengas buena tarde y no te mojes al volver.
+- **[16:29:52] Yo:** Ja, ja, lo intentaré. Gracias Lucía, hasta el martes, un abrazo.
+- **[16:29:57] Otros:** Hasta el martes, chao.

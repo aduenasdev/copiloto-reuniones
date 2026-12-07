@@ -1,0 +1,97 @@
+minutos = 30
+
+[[decision]]
+texto = "Los encargos desde la app con recogida en tienda entran en la primera fase por 9.200 euros más (franjas de recogida de una hora y sin modificar pedidos, solo cancelarlos) y unas tres semanas más de trabajo"
+
+[[decision]]
+texto = "Los encargos se pagan en tienda al recoger: sin pago online en esta fase"
+
+[[decision]]
+texto = "El programa de puntos pasa a una segunda fase, después del lanzamiento, con presupuesto aparte"
+
+[[decision]]
+texto = "La web se lanza el 15 de enero, como estaba"
+
+[[decision]]
+texto = "La app se publica el 19 de marzo (antes, 26 de febrero), en Android y en iPhone a la vez; la campaña de lanzamiento la decide el cliente"
+
+[[decision]]
+texto = "La adenda se paga la mitad al firmarla y la otra mitad al publicar la app"
+
+[[decision]]
+texto = "Este año los encargos del roscón siguen por teléfono"
+
+[[decision]]
+texto = "La sesión de pruebas con usuarios pasa de la primera semana de febrero a finales de febrero, con 6 a 8 clientes"
+
+[[decision]]
+texto = "Seguimiento semanal los martes a las 10:00, de media hora como mucho, desde el martes 24 de noviembre"
+
+[[tarea]]
+texto = "Mandar la adenda del contrato con el cambio de alcance el viernes 20 de noviembre"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Revisar la adenda con dirección y devolverla firmada antes del viernes 27 de noviembre"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Hablar con el proveedor del TPV y conseguir la documentación de su API (o saber si no la tiene) antes del miércoles 25 de noviembre"
+responsable = "Andrés"
+
+[[tarea]]
+texto = "Mandar el presupuesto cerrado del programa de puntos el viernes 18 de diciembre"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Mandar las fotos y los textos de los 40 productos, con los alérgenos revisados por calidad, como tarde el viernes 4 de diciembre"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Mandar la semana que viene la hoja con los horarios correctos de las 12 tiendas"
+responsable = "Andrés"
+
+[[tarea]]
+texto = "Averiguar qué navegador tienen los equipos de las tiendas (sin fecha)"
+responsable = "Andrés"
+
+[[tarea]]
+texto = "Abrir las cuentas de desarrollador de Apple y Google Play a nombre de la empresa antes del 15 de enero"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Mandar a Marta la guía para abrir las cuentas de desarrollador"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Buscar de 6 a 8 clientes para la sesión de pruebas de finales de febrero"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Hacer más grande en el móvil el botón verde de la portada, en el entorno de pruebas la semana que viene"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Mandar esta tarde la convocatoria del seguimiento de los martes"
+responsable = "Yo"
+
+[[descartado]]
+texto = "Encargos y programa de puntos juntos por 8.000 euros más sin mover las fechas (lo propone Marta y se rechaza)"
+
+[[descartado]]
+texto = "Usar la app de puntos del proveedor del TPV (se propone y se rechaza: serían dos apps)"
+
+[[descartado]]
+texto = "Retrasar la web y lanzar web y app juntas el 19 de marzo (se propone y se rechaza)"
+
+[[descartado]]
+texto = "Sacar primero la app solo para Android para ahorrar un 20 %, unos 4.000 euros (se propone y se rechaza)"
+
+[[descartado]]
+texto = "Un formulario de encargos del roscón en la web vieja para este año (se propone y se rechaza)"
+
+[[descartado]]
+texto = "Los encargos por 9.800 euros con franjas de 15 minutos: es la primera valoración, que se ajusta a 9.200 euros"
+
+[[descartado]]
+texto = "Programa de puntos por 14.500 euros y unas seis semanas: es una estimación, no se contrata ahora"

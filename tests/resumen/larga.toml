@@ -1,0 +1,196 @@
+minutos = 60
+
+# Decisiones (versión final; la prioridad del trimestre cambia al minuto 45)
+
+[[decision]]
+texto = "No se sube la cuota en enero: los precios se mantienen como están hasta junio y en junio se revisan con los datos del semestre"
+
+[[decision]]
+texto = "La prioridad del primer trimestre es la factura electrónica: piloto en febrero con unos diez talleres y funcionando para todos los clientes el 31 de marzo (cambia la decisión del principio de la reunión)"
+
+[[decision]]
+texto = "La app móvil para los mecánicos se aplaza al segundo trimestre (no se cancela); a los clientes se les dice que llegará después del verano"
+
+[[decision]]
+texto = "Se contrata un desarrollador backend senior con experiencia en sistemas, a jornada completa y en remoto (una semana al trimestre en la oficina), con una banda de 42.000 a 48.000 euros brutos al año; seguridad y facturación o firma electrónica, como valorables"
+
+[[decision]]
+texto = "Entrevistas: la primera la hace Yo, la técnica Rubén y Javier, y la final Yo con Rubén (Lucía, si puede)"
+
+[[decision]]
+texto = "Las copias de seguridad más frecuentes o una réplica de la base de datos se dejan para la persona nueva, que será lo primero que mire"
+
+[[decision]]
+texto = "Los 14 talleres afectados por la caída del 18 de noviembre reciben un 20 % de descuento en la factura de diciembre, más una llamada o un correo personal"
+
+[[decision]]
+texto = "Se dan de baja la herramienta de grabación de pantalla y la de diseño, y el buzón de correo del antiguo compañero; se contrata un servicio de monitorización de unos 90 euros al mes, que trae página de estado"
+
+[[decision]]
+texto = "La herramienta de tiques se queda como está este trimestre; se vuelve a mirar en marzo, en la siguiente planificación"
+
+[[decision]]
+texto = "Tope de gasto en herramientas de 500 euros al mes en total; lo que lo pase se habla antes"
+
+[[decision]]
+texto = "La oficina cierra el 24 y el 25 de diciembre, el 31 de diciembre, el 1 de enero y el 6 de enero"
+
+[[decision]]
+texto = "Guardias de soporte en Navidad: Marta del 21 al 30 de diciembre y Javier del 31 de diciembre al 8 de enero, con Rubén de respaldo técnico"
+
+[[decision]]
+texto = "Comida de Navidad el viernes 18 de diciembre a mediodía, en un sitio con opciones sin carne; paga la empresa hasta 40 euros por persona"
+
+[[decision]]
+texto = "No se alquila estand en la feria de posventa de febrero; Lucía va un día como visitante"
+
+[[decision]]
+texto = "La próxima reunión de seguimiento es el 12 de enero a las 9:30, híbrida, en la sala grande"
+
+# Tareas
+
+[[tarea]]
+texto = "Redactar y publicar la oferta del backend senior, con la banda salarial, antes del 15 de diciembre"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Revisar la parte técnica de la oferta antes de publicarla"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Pasar la oferta a antiguos compañeros cuando esté publicada"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Compartir la oferta en sus redes"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Preparar la prueba técnica (dos o tres horas como mucho) para el 7 de enero"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Llevar a la reunión de enero la acogida de la persona nueva"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Configurar alertas de espacio en disco al móvil y rotación de los registros de más de 30 días para el viernes 4 de diciembre, y avisar para probar una alerta"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Contratar el servicio de monitorización esta semana y usarlo para las alertas"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Escribir el informe del incidente (cronología, causa, cambios y datos personales en los registros) y compartirlo para el miércoles 9 de diciembre"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Adaptar el informe del incidente en una versión corta para los clientes"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Escribir a los 14 talleres afectados antes del viernes con la explicación y el descuento, y llamar a los dos que preguntaron"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Llamar esta tarde al taller de Zaragoza y explicarle el descuento"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Explicar a Marta cómo aplicar el descuento en la herramienta de cobros"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Preparar un guion corto para atender las llamadas durante una caída"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Aviso de caída dentro de la aplicación, con interruptor para soporte en el panel de administración y caducidad de 24 horas, para el 22 de diciembre"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Dar de baja hoy las herramientas de grabación de pantalla y de diseño"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Dar de baja el buzón del antiguo compañero y redirigir su correo al de soporte"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Arreglar los márgenes de impresión de las órdenes en impresoras antiguas en el próximo sprint"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Estimación detallada, por partes, de la factura electrónica para el viernes 11 de diciembre"
+responsable = "Rubén"
+
+[[tarea]]
+texto = "Maquetas de las pantallas de la factura electrónica para el 8 de enero"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Lista de unos diez talleres para el piloto de febrero de la factura electrónica, para el 20 de diciembre"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Contestar a la asociación de talleres de Aragón que la factura electrónica está en marcha, sin prometer fecha"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Guardar en una rama el código de la prueba de concepto de la app móvil"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Apuntar las guardias de Navidad en el calendario compartido, con los teléfonos, antes del 10 de diciembre"
+responsable = "Javier"
+
+[[tarea]]
+texto = "Cambiar el mensaje automático de los tiques y poner el horario de Navidad en la web antes del 15 de diciembre"
+responsable = "Marta"
+
+[[tarea]]
+texto = "Reservar la comida de Navidad esta semana, pasando dos o tres opciones por el chat para votar"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Registrarse como visitante en la feria esta semana"
+responsable = "Lucía"
+
+[[tarea]]
+texto = "Mandar hoy antes de las dos el acta con las tareas y la convocatoria del 12 de enero"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Mirar esta semana la calefacción con el casero, la cámara de la sala grande y la cafetera"
+responsable = "Yo"
+
+[[tarea]]
+texto = "Hablar en la reunión de ventas de hacer demostraciones en persona a los talleres grandes"
+responsable = "Lucía"
+
+# Descartados
+
+[[descartado]]
+texto = "La app móvil como prioridad del primer trimestre, con una beta en marzo para unos veinte talleres, y la factura electrónica al segundo trimestre (se decide al principio y se cambia al minuto 45)"
+
+[[descartado]]
+texto = "Maquetas de las pantallas de la app móvil de Javier para el 18 de diciembre (se anulan al cambiar la prioridad)"
+
+[[descartado]]
+texto = "Subir la cuota un 10 % a todos en enero"
+
+[[descartado]]
+texto = "Contratar dos desarrolladores junior en lugar de un senior"
+
+[[descartado]]
+texto = "Compensar a los talleres afectados con un mes gratis"
+
+[[descartado]]
+texto = "Cambiar este trimestre a otra herramienta de tiques de unos 180 euros al mes"
+
+[[descartado]]
+texto = "Alquilar un estand en la feria de febrero por 2.400 euros"
+
+[[descartado]]
+texto = "Citas en línea y módulo de recambios en el primer trimestre"
