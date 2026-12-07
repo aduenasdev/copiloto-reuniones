@@ -27,8 +27,9 @@ Comprobado el 7-dic-2026. Antes de añadir un modelo o una librería, se anota a
 
 El `.zip` de la versión 1.0.0 (`just ejecutable`) redistribuye los dos modelos, sin cambios, en `modelos\` junto al
 `.exe`, con la carpeta de Silero y su `LICENSE.txt` tal cual. CC-BY-4.0 y MIT lo permiten citando la autoría: el
-`.zip` lleva `LICENCIAS.txt` con las atribuciones de abajo y las licencias de las librerías, y los `OFL-*.txt` de las
-fuentes. Las DLL de Qt van sin modificar en `_internal\` y se pueden sustituir (LGPL-3.0).
+`.zip` lleva `LICENCIAS.txt` con las atribuciones de abajo, la carpeta `licencias\` con los ficheros de licencia y
+avisos de copyright que trae cada librería (PySide6, shiboken6, onnxruntime, onnx-asr, PyAudioWPatch y numpy) y los
+`OFL-*.txt` de las fuentes. PySide6 no trae el texto de la LGPL-3.0: `LICENCIAS.txt` da su enlace oficial. Las DLL de Qt van sin modificar en `_internal\` y se pueden sustituir (LGPL-3.0).
 
 ## Atribuciones
 
