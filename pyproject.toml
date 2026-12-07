@@ -1,6 +1,6 @@
 [project]
 name = "meeting-copilot"
-version = "0.1.0"
+version = "1.0.0"
 description = "Copiloto de reuniones 100 % local para Windows: transcripción en vivo y sugerencias de respuesta."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -26,6 +26,7 @@ dev = [
     "import-linter",
     "jiwer>=4,<5",
     "pip-audit",
+    "pyinstaller>=6,<7",
     "pyright[nodejs]",
     "pytest",
     "pytest-cov",

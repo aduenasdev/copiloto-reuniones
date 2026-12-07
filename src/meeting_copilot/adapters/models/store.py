@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import sys
 from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
@@ -11,6 +12,8 @@ from pathlib import Path
 from meeting_copilot.adapters.models.catalog import ModelSpec
 
 ENV_ROOT = "MEETING_COPILOT_MODELOS"
+BUNDLED_DIR = "modelos"
+"""Carpeta de los modelos junto al `.exe` en la versión empaquetada."""
 PARTIAL_SUFFIX = ".parcial"
 _CHUNK = 1 << 20
 
@@ -21,11 +24,28 @@ class Status(StrEnum):
     DANADO = "dañado"
 
 
-def models_root(env: Mapping[str, str] | None = None) -> Path:
-    """`MEETING_COPILOT_MODELOS` si está, y si no `%LOCALAPPDATA%\\meeting-copilot\\modelos`."""
+def bundled_root() -> Path | None:
+    """`modelos\\` junto al `.exe` si la aplicación está empaquetada (spec `ejecutable`)."""
+    if not getattr(sys, "frozen", False):
+        return None
+    return Path(sys.executable).resolve().parent / BUNDLED_DIR
+
+
+def models_root(env: Mapping[str, str] | None = None, bundled: Path | None = None) -> Path:
+    """La carpeta de modelos, en este orden:
+
+    1. `MEETING_COPILOT_MODELOS`, si está;
+    2. con la aplicación empaquetada, `modelos\\` junto al `.exe`, si existe (`bundled_root`);
+    3. `%LOCALAPPDATA%\\meeting-copilot\\modelos`.
+
+    `bundled` existe para las pruebas; por defecto es `bundled_root()`.
+    """
     env = os.environ if env is None else env
     if env.get(ENV_ROOT):
         return Path(env[ENV_ROOT])
+    bundled = bundled_root() if bundled is None else bundled
+    if bundled is not None and bundled.is_dir():
+        return bundled
     local = env.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return Path(local) / "meeting-copilot" / "modelos"
 
