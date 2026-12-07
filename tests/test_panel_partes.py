@@ -351,6 +351,64 @@ def test_reuniones_fechas_en_espanol(qapp: QApplication, tmp_path: Path) -> None
         cleanup(kit)
 
 
+def test_reuniones_abiertas_siguen_al_idioma_y_la_carpeta(kit: Kit, tmp_path: Path) -> None:
+    other = tmp_path / "otra"
+    archive = MarkdownArchive()
+    archive.save(meeting("Aquí"), kit.folder)
+    archive.save(meeting("Allí"), other)
+    kit.panel.open_meetings()
+    dialog = kit.panel.meetings_dialog
+    assert dialog is not None
+    assert dialog.windowTitle() == "Meetings"
+    kit.panel.apply_settings(replace(kit.panel.settings, language="es", folder=other))
+    assert dialog.folder == other
+    assert dialog.windowTitle() == "Reuniones"
+    assert dialog.list.headerItem().text(0) == "Fecha"
+    assert dialog.open_folder.text() == "Abrir carpeta"
+    item = dialog.list.topLevelItem(0)
+    assert item is not None
+    assert item.text(1) == "Allí"
+    assert item.text(0) == "6 dic 2026 10:30"
+    dialog.accept()
+
+
+def test_reuniones_abiertas_conservan_la_elegida(kit: Kit) -> None:
+    archive = MarkdownArchive()
+    archive.save(meeting("Vieja", START - timedelta(days=1)), kit.folder)
+    archive.save(meeting("Nueva"), kit.folder)
+    kit.panel.open_meetings()
+    dialog = kit.panel.meetings_dialog
+    assert dialog is not None
+    dialog.select(1)
+    kit.panel.theme.set_choice(ThemeChoice.DARK)
+    item = dialog.list.currentItem()
+    assert item is not None
+    assert item.text(1) == "Vieja"
+    kit.panel.theme.set_choice(ThemeChoice.SYSTEM)
+    dialog.accept()
+
+
+def test_dialogos_abiertos_repintan_los_iconos_con_el_tema(kit: Kit) -> None:
+    kit.panel.open_meetings()
+    meetings = kit.panel.meetings_dialog
+    kit.panel.open_settings()
+    settings = kit.panel.settings_dialog
+    assert meetings is not None
+    assert settings is not None
+    for choice in (ThemeChoice.DARK, ThemeChoice.LIGHT):
+        kit.panel.theme.set_choice(choice)
+        for button, which in (
+            (settings.refresh, Icon.REFRESH),
+            (settings.choose, Icon.FOLDER),
+            (meetings.open_folder, Icon.FOLDER),
+            (meetings.delete_button, Icon.DELETE),
+        ):
+            assert button.icon().cacheKey() == kit.panel.icon(which).cacheKey(), (choice, which)
+    kit.panel.theme.set_choice(ThemeChoice.SYSTEM)
+    settings.reject()
+    meetings.accept()
+
+
 # --- tema e iconos ---------------------------------------------------------------------------
 
 

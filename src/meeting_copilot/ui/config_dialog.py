@@ -43,7 +43,7 @@ from meeting_copilot.core.ports import AudioSource
 from meeting_copilot.ui.i18n import LANGUAGES
 from meeting_copilot.ui.i18n.notices import render
 from meeting_copilot.ui.icons import Icon
-from meeting_copilot.ui.look import Look
+from meeting_copilot.ui.look import IconFactory, Look
 from meeting_copilot.ui.main_window import LevelMeter
 
 logger = logging.getLogger(__name__)
@@ -339,6 +339,11 @@ class ConfigDialog(QDialog):
         self._fill(chosen)
         self._measure(Speaker.YO)
         self._measure(Speaker.OTROS)
+
+    def restyle(self, icon: IconFactory) -> None:
+        """Repinta los iconos con el color del tema, que Windows puede cambiar con esto abierto."""
+        self.refresh.setIcon(icon(Icon.REFRESH))
+        self.choose.setIcon(icon(Icon.FOLDER))
 
     def _choose_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(

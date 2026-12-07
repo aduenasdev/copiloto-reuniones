@@ -191,7 +191,7 @@ class Panel(QObject):
         self.tray.settings_clicked.connect(self.open_settings)
         self.tray.folder_clicked.connect(self.open_folder)
         self.tray.quit_clicked.connect(self.quit)
-        self.theme.changed.connect(self.refresh)
+        self.theme.changed.connect(self._on_theme_changed)
 
     def _texts(self) -> Texts:
         return self.t
@@ -251,6 +251,15 @@ class Panel(QObject):
         )
         self._update_status()
 
+    def _on_theme_changed(self) -> None:
+        """Cambió el tema (Windows o la configuración) o se guardó la configuración: se repintan
+        la ventana y los diálogos abiertos, con el idioma, los iconos y la carpeta de ahora."""
+        self.refresh()
+        if self.settings_dialog is not None:
+            self.settings_dialog.restyle(self.icon)
+        if self.meetings_dialog is not None:
+            self.meetings_dialog.relook(self.look(), self.settings.folder)
+
     def _update_status(self) -> None:
         t = self.t
         s = self.meeting.settings if self.meeting else self.settings
@@ -304,7 +313,7 @@ class Panel(QObject):
         previous.deleteLater()
         self.meeting = _Meeting(session, self.settings)
         self.window.model.clear(session.started_at)
-        self.window.new_phrases.hide()
+        self.window.scroll_to_end()
         self.window.set_listening(True)
         self.window.set_elapsed(0)
         self._clock.start()
@@ -423,7 +432,7 @@ class Panel(QObject):
 
     def _on_settled(self, speaker: object, start: float) -> None:
         if isinstance(speaker, Speaker) and self._current():
-            self.window.model.settle(speaker, start)
+            self.window.settle(speaker, start)
 
     def _on_warning(self, notice: object) -> None:
         if self._current():
@@ -521,7 +530,7 @@ class Panel(QObject):
         self.settings = settings
         self.language = choose(settings.language, self._system_languages)
         self._apply_on_top()
-        self.theme.set_choice(settings.theme)  # emite `changed`, que llama a `refresh`
+        self.theme.set_choice(settings.theme)  # emite `changed`: repinta la ventana y los diálogos
 
     def _apply_on_top(self) -> None:
         visible = self.window.isVisible()

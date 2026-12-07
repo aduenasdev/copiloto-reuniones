@@ -38,8 +38,8 @@ Cada motor SHALL mostrar si está disponible. Si no lo está, SHALL decir por qu
 
 ### Requirement: Validación al empezar
 Antes de empezar una reunión, `SessionSetup` SHALL comprobar la configuración. Si un dispositivo guardado no está o
-un motor no está disponible, SHALL devolver los problemas en español y la reunión SHALL NOT empezar, sin abrir otro
-dispositivo en su lugar.
+un motor no está disponible, SHALL devolver los problemas como avisos con código (`Notice`) y la reunión SHALL NOT
+empezar, sin abrir otro dispositivo en su lugar.
 
 #### Scenario: Micrófono desconectado
 - **WHEN** el micrófono guardado ya no está y se pulsa Empezar

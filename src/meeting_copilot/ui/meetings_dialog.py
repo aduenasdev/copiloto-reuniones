@@ -71,27 +71,24 @@ class MeetingsDialog(QDialog):
         confirm_delete: Callable[[], bool] | None = None,
     ) -> None:
         super().__init__(parent)
-        t, icon = look.t, look.icon
         self._archive = archive
         self._folder = folder
-        self._t = t
+        self._t = look.t
         self._locale = look.locale
-        self._confirm = confirm_delete or (lambda: ask_delete(self, t))
-        self.setWindowTitle(t.meetings_title)
+        self._confirm = confirm_delete or (lambda: ask_delete(self, self._t))
         self.resize(760, 560)
         root = QVBoxLayout(self)
         splitter = QSplitter(Qt.Orientation.Vertical, self)
         self.list = QTreeWidget(splitter)
         self.list.setRootIsDecorated(False)
-        self.list.setHeaderLabels([t.col_date, t.col_title, t.col_duration, t.col_phrases])
         self.text = QTextEdit(splitter)
         self.text.setReadOnly(True)
         root.addWidget(splitter, 1)
         buttons = QHBoxLayout()
-        self.open_folder = QPushButton(icon(Icon.FOLDER), t.open_folder, self)
-        self.open_editor = QPushButton(t.open_in_editor, self)
-        self.delete_button = QPushButton(icon(Icon.DELETE), t.delete, self)
-        self.close_button = QPushButton(t.close, self)
+        self.open_folder = QPushButton(self)
+        self.open_editor = QPushButton(self)
+        self.delete_button = QPushButton(self)
+        self.close_button = QPushButton(self)
         for button in (self.open_folder, self.open_editor, self.delete_button):
             buttons.addWidget(button)
         buttons.addStretch(1)
@@ -102,7 +99,33 @@ class MeetingsDialog(QDialog):
         self.open_editor.clicked.connect(self._open_selected)
         self.delete_button.clicked.connect(self.delete_selected)
         self.close_button.clicked.connect(self.accept)
+        self.relook(look, folder)
+
+    @property
+    def folder(self) -> Path:
+        return self._folder
+
+    def relook(self, look: Look, folder: Path) -> None:
+        """Textos, iconos, formato de fecha y carpeta: al abrir y cuando cambian el idioma, el tema
+        o la configuración con la ventana abierta. Si la reunión elegida sigue, sigue elegida."""
+        t = look.t
+        self._t = t
+        self._locale = look.locale
+        self._folder = folder
+        self.setWindowTitle(t.meetings_title)
+        self.list.setHeaderLabels([t.col_date, t.col_title, t.col_duration, t.col_phrases])
+        self.open_folder.setText(t.open_folder)
+        self.open_folder.setIcon(look.icon(Icon.FOLDER))
+        self.open_editor.setText(t.open_in_editor)
+        self.delete_button.setText(t.delete)
+        self.delete_button.setIcon(look.icon(Icon.DELETE))
+        self.close_button.setText(t.close)
+        chosen = self._selected()
         self.reload()
+        if chosen is not None:
+            paths = [s.path for s in self.summaries]
+            if chosen.path in paths:
+                self.select(paths.index(chosen.path))
 
     @property
     def summaries(self) -> list[MeetingSummary]:

@@ -111,13 +111,16 @@ class TranscriptModel(QAbstractListModel):
         changed = self.index(index)
         self.dataChanged.emit(changed, changed)
 
-    def settle(self, speaker: Speaker, start: float) -> None:
-        """Quita la fila pendiente, si sigue ahí (el motor no dio texto o falló)."""
+    def settle(self, speaker: Speaker, start: float) -> bool:
+        """Quita la fila pendiente, si sigue ahí (el motor no dio texto o falló). Dice si la quitó:
+        si ya era una frase, no hay nada que quitar."""
         index = self._find_pending(speaker, start)
-        if index is not None:
-            self.beginRemoveRows(QModelIndex(), index, index)
-            del self._rows[index]
-            self.endRemoveRows()
+        if index is None:
+            return False
+        self.beginRemoveRows(QModelIndex(), index, index)
+        del self._rows[index]
+        self.endRemoveRows()
+        return True
 
     def set_utterances(
         self, started_at: datetime | None, utterances: tuple[Utterance, ...]

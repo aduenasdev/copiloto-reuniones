@@ -195,6 +195,8 @@ class MainWindow(QMainWindow):
         self.listening = False
         self.allow_close = False
         self.model = TranscriptModel(self)
+        self._unseen: set[tuple[Speaker, float]] = set()
+        """Filas que llegaron con la lista subida: mientras quede alguna, sale «Nuevas frases»."""
         self.resize(720, 560)
 
         central = QWidget(self)
@@ -292,27 +294,46 @@ class MainWindow(QMainWindow):
     # --- filas -----------------------------------------------------------------------------
 
     def add_pending(self, speaker: Speaker, start: float, duration: float) -> None:
-        self._keeping_bottom(lambda: self.model.add_pending(speaker, start, duration))
+        self._keeping_bottom(
+            (speaker, start), lambda: self.model.add_pending(speaker, start, duration)
+        )
 
     def add_utterance(self, utterance: Utterance) -> None:
-        self._keeping_bottom(lambda: self.model.add_utterance(utterance))
+        key = (utterance.speaker, utterance.start)
+        self._keeping_bottom(key, lambda: self.model.add_utterance(utterance))
 
-    def _keeping_bottom(self, change: Callable[[], None]) -> None:
-        """Baja con la fila nueva solo si ya estaba abajo; si no, avisa con «Nuevas frases»."""
+    def _keeping_bottom(self, key: tuple[Speaker, float], change: Callable[[], None]) -> None:
+        """Baja con la fila nueva solo si ya estaba abajo; si no, la apunta como no vista y avisa
+        con «Nuevas frases»."""
         was_bottom = at_bottom(self.view)
         change()
         if was_bottom:
             self.view.scrollToBottom()
         else:
+            self._unseen.add(key)
             self.new_phrases.show()
+
+    def settle(self, speaker: Speaker, start: float) -> None:
+        """Quita la fila «transcribiendo» que quedó sin texto. Si era lo único sin ver, también se
+        quita «Nuevas frases». `settled` llega tras cada trozo: si el trozo ya es una frase, sigue
+        sin ver."""
+        if not self.model.settle(speaker, start):
+            return
+        self._unseen.discard((speaker, start))
+        if not self._unseen:
+            self.new_phrases.hide()
 
     def scroll_to_end(self) -> None:
         self.view.scrollToBottom()
-        self.new_phrases.hide()
+        self._seen()
 
     def _on_scroll(self, _value: int) -> None:
         if at_bottom(self.view):
-            self.new_phrases.hide()
+            self._seen()
+
+    def _seen(self) -> None:
+        self._unseen.clear()
+        self.new_phrases.hide()
 
     def _update_hint(self) -> None:
         self.hint.setVisible(self.model.rowCount() == 0 and not self.listening)
