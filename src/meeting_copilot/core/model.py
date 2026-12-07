@@ -201,6 +201,12 @@ class NoticeCode(StrEnum):
     """No hay ningún motor con ese nombre. Parámetros: `engine` (un `EngineKind`) y `name`."""
     MODEL_MISSING = "model_missing"
     """Falta el modelo del motor. Parámetros: `name` y `command` (la orden que lo descarga)."""
+    SERVER_MISSING = "server_missing"
+    """No responde el servidor local de modelos (Ollama). Parámetros: `name` (el servidor)."""
+    MODEL_REMOTE = "model_remote"
+    """El modelo se ejecutaría fuera del equipo («cloud»): no se usa. Parámetros: `name`."""
+    SUMMARY_FAILED = "summary_failed"
+    """El resumen paró con un fallo; la transcripción sigue intacta. Parámetros: `error`."""
 
 
 class Component(StrEnum):
@@ -234,12 +240,17 @@ class EngineKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class EngineOption:
-    """Un motor registrado, para el selector: su nombre, si se puede usar aquí y, si no, por qué."""
+    """Un motor registrado, para el selector: su nombre, si se puede usar aquí y, si no, por qué.
+
+    `fake` marca los motores de prueba: salen en el selector, pero nunca son el predeterminado de un
+    modelo de texto (se resumiría con un texto inventado).
+    """
 
     name: str
     label: str
     available: bool = True
     reason: Notice | None = None
+    fake: bool = False
 
 
 class ThemeChoice(StrEnum):
@@ -252,11 +263,13 @@ class ThemeChoice(StrEnum):
 
 SYSTEM_LANGUAGE = "system"
 """Idioma «Como el sistema» en `Settings.language`. Cualquier otro valor es un código (`es`)."""
+NO_GENERATOR = "none"
+"""Modelo de texto «Ninguno» en `Settings.generator`: no se resume."""
 
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    """La configuración mínima del panel: ocho campos, solo preferencias (ADR 0007).
+    """La configuración mínima del panel: nueve campos, solo preferencias (ADR 0007).
 
     Los dispositivos van por nombre (el índice cambia al enchufar). Un nombre vacío es «ninguno».
     """
@@ -269,6 +282,7 @@ class Settings:
     theme: ThemeChoice = ThemeChoice.SYSTEM
     language: str = SYSTEM_LANGUAGE
     always_on_top: bool = True
+    generator: str = NO_GENERATOR
 
 
 @dataclass(frozen=True, slots=True)
@@ -277,6 +291,7 @@ class Meeting:
 
     `label_me` y `label_others` son las etiquetas de los hablantes en el idioma con que se guardó.
     `path` es el fichero donde está guardada; `None` si todavía no se ha guardado.
+    `summary` es el resumen en Markdown (vacío: sin resumen); `summary_model`, el modelo que lo hizo
     """
 
     title: str
@@ -291,6 +306,10 @@ class Meeting:
     label_me: str
     label_others: str
     path: Path | None = None
+    summary: str = ""
+    summary_model: str = ""
+    label_summary: str = ""
+    label_transcript: str = ""
 
     def wall_clock(self, utterance: Utterance) -> datetime:
         return self.started_at + timedelta(seconds=utterance.start)

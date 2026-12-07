@@ -33,6 +33,16 @@ TEXTS = Texts(
     ),
     level_me="Me",
     level_others="Others",
+    summary_title="Summary",
+    transcript_heading="Transcript",
+    summary_working="Summarizing…",
+    summary_part="Summarizing, part {part} of {parts}…",
+    summary_joining="Joining the parts…",
+    summary_done="Done",
+    summary_cancelled="Cancelled",
+    summary_cancel="Cancel",
+    summary_collapse="Collapse",
+    summary_expand="Expand",
     ask_save_title="Save the transcript?",
     ask_save_body=(
         "The meeting has phrases that are not saved. If you don't save them, they are lost."
@@ -51,7 +61,7 @@ TEXTS = Texts(
     detector_label="Voice detector",
     recognizer_label="Speech engine",
     generator_label="Text model",
-    phase_two="— phase 2 —",
+    generator_none="None",
     engine_ready="ready",
     engine_missing="missing",
     folder_label="Folder",
@@ -94,6 +104,8 @@ TEXTS = Texts(
     notify_saved="Meeting saved",
     notify_warning="There is a warning: open the panel to see it.",
     notify_error="Something failed: open the panel to see it.",
+    notify_summary_done="Summary ready",
+    notify_summary_failed="The summary failed: open the panel to see it.",
     notice_source_silent=(
         "{speaker} only delivers absolute silence: is the output or the microphone muted, "
         "or is it another device?"
@@ -114,6 +126,11 @@ TEXTS = Texts(
     engine_recognizer="speech engine",
     engine_generator="text model",
     notice_model_missing="The model of «{name}» is missing. Download it with: {command}",
+    notice_server_missing="{name} is not running on this computer: start it or choose «None».",
+    notice_model_remote=(
+        "«{name}» is a cloud model and is not used: the text would leave the computer."
+    ),
+    notice_summary_failed="The summary failed ({error}). The transcript is intact.",
     notice_settings_unreadable="The settings could not be read: using the defaults.",
     notice_settings_save_failed=(
         "The settings could not be saved ({error}): they apply until you quit."

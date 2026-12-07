@@ -78,6 +78,7 @@ def cleanup(kit: Kit) -> None:
     panel = kit.panel
     if panel.meeting is not None and panel.meeting.session.running:
         panel.meeting.session.stop()
+    panel.cancel_summary()
     panel.tray.icon.hide()
     panel.window.allow_close = True
     panel.window.close()

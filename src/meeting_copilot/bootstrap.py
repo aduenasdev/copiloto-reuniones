@@ -24,6 +24,7 @@ from meeting_copilot.adapters.asr.parakeet import missing_model as parakeet_miss
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
+from meeting_copilot.adapters.llm.ollama import OllamaGenerator
 from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelSpec
 from meeting_copilot.adapters.models.store import Status, models_root, ready_dir, status, verify
 from meeting_copilot.adapters.settings.fake import InMemorySettings
@@ -43,7 +44,7 @@ from meeting_copilot.adapters.vad.silero import (
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.app.session_setup import SessionSetup
 from meeting_copilot.core.errors import EngineUnavailableError
-from meeting_copilot.core.model import EngineKind, EngineOption, Notice, NoticeCode
+from meeting_copilot.core.model import EngineInfo, EngineKind, EngineOption, Notice, NoticeCode
 from meeting_copilot.core.ports import (
     AudioDevices,
     AudioSource,
@@ -133,6 +134,22 @@ def parakeet_available() -> Notice | None:
     return parakeet_missing("no está descargado").notice
 
 
+TEXT_MODEL = "qwen3.5:4b"
+"""Modelo de Ollama para el resumen. Provisional hasta la medición (`resumen`, tarea 1.3)."""
+TEXT_MODEL_NAME = "qwen3.5-4b"
+TEXT_MODEL_INFO = EngineInfo(name="Qwen3.5 4B", license="Apache-2.0")
+
+
+def text_model() -> OllamaGenerator:
+    """El modelo de texto local, por Ollama en 127.0.0.1 (ADR 0012)."""
+    return OllamaGenerator(TEXT_MODEL, TEXT_MODEL_INFO)
+
+
+def text_model_available() -> Notice | None:
+    """¿Responde Ollama y tiene el modelo, local? Espera 1 s como mucho."""
+    return text_model().availability()
+
+
 AUDIO_DEVICES: Mapping[str, Callable[[], AudioDevices]] = {
     "fake": FakeAudioDevices,
     "wasapi": WasapiDevices,
@@ -146,6 +163,7 @@ RECOGNIZERS: Mapping[str, Callable[[], SpeechRecognizer]] = {
     "fake": FakeSpeechRecognizer,
 }
 GENERATORS: Mapping[str, Callable[[], TextGenerator]] = {
+    TEXT_MODEL_NAME: text_model,
     "fake": FakeTextGenerator,
 }
 SETTINGS_STORES: Mapping[str, Callable[[], SettingsStore]] = {
@@ -160,12 +178,14 @@ ARCHIVES: Mapping[str, Callable[[], MeetingArchive]] = {
 ENGINE_LABELS: Mapping[str, str] = {
     "silero": SILERO_LABEL,
     "parakeet-v3": PARAKEET_LABEL,
+    TEXT_MODEL_NAME: TEXT_MODEL_INFO.name,
     "fake": "Fake",
 }
 """Nombre de cada motor en los selectores. Son nombres propios: no se traducen."""
 AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {
     "silero": silero_available,
     "parakeet-v3": parakeet_available,
+    TEXT_MODEL_NAME: text_model_available,
 }
 """Comprobación ligera de cada motor (por ejemplo, ¿está su modelo?). Sin entrada: disponible."""
 MEETINGS_FOLDER = "Copiloto de reuniones"
@@ -189,6 +209,7 @@ class RegistryCatalog:
         }
         self._detectors = detectors
         self._recognizers = recognizers
+        self._generators = generators
         self._availability = availability
 
     def engines(self, kind: EngineKind) -> list[EngineOption]:
@@ -201,11 +222,16 @@ class RegistryCatalog:
     def recognizer(self, name: str) -> SpeechRecognizer:
         return self._build(self._recognizers, EngineKind.RECOGNIZER, name)
 
+    def generator(self, name: str) -> TextGenerator:
+        return self._build(self._generators, EngineKind.GENERATOR, name)
+
     def _option(self, name: str) -> EngineOption:
         check = self._availability.get(name)
         reason = check() if check else None
         label = ENGINE_LABELS.get(name, name)
-        return EngineOption(name, label, available=reason is None, reason=reason)
+        return EngineOption(
+            name, label, available=reason is None, reason=reason, fake=name == "fake"
+        )
 
     def _build[T](self, registry: Mapping[str, Callable[[], T]], kind: EngineKind, name: str) -> T:
         if name not in registry:

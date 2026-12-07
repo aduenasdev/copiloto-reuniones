@@ -34,6 +34,8 @@ class Icon(StrEnum):
     CLOSE = "close"
     DOT = "dot"
     DOWN = "down"
+    COLLAPSE = "collapse"
+    EXPAND = "expand"
 
 
 def svg(icon: Icon) -> str:

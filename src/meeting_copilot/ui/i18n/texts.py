@@ -45,6 +45,19 @@ class Texts:
     level_me: str
     level_others: str
 
+    # Resumen al parar (spec `resumen`)
+    summary_title: str
+    transcript_heading: str
+    """Título del apartado de las frases en el Markdown, cuando hay resumen."""
+    summary_working: str
+    summary_part: str
+    summary_joining: str
+    summary_done: str
+    summary_cancelled: str
+    summary_cancel: str
+    summary_collapse: str
+    summary_expand: str
+
     # Pregunta al parar, empezar otra o salir
     ask_save_title: str
     ask_save_body: str
@@ -64,7 +77,7 @@ class Texts:
     detector_label: str
     recognizer_label: str
     generator_label: str
-    phase_two: str
+    generator_none: str
     engine_ready: str
     engine_missing: str
     folder_label: str
@@ -111,6 +124,8 @@ class Texts:
     notify_saved: str
     notify_warning: str
     notify_error: str
+    notify_summary_done: str
+    notify_summary_failed: str
 
     # Avisos del dominio (`NoticeCode`) y de la interfaz
     notice_source_silent: str
@@ -130,6 +145,9 @@ class Texts:
     engine_recognizer: str
     engine_generator: str
     notice_model_missing: str
+    notice_server_missing: str
+    notice_model_remote: str
+    notice_summary_failed: str
     notice_settings_unreadable: str
     notice_settings_save_failed: str
     notice_save_failed: str

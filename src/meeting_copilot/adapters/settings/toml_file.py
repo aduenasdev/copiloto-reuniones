@@ -15,7 +15,7 @@ import tomllib
 from pathlib import Path
 
 from meeting_copilot.core.errors import SettingsError
-from meeting_copilot.core.model import Settings, ThemeChoice
+from meeting_copilot.core.model import NO_GENERATOR, Settings, ThemeChoice
 
 logger = logging.getLogger(__name__)
 
@@ -93,6 +93,7 @@ def render(settings: Settings) -> str:
         "folder": str(settings.folder),
         "theme": settings.theme.value,
         "language": settings.language,
+        "generator": settings.generator,
     }
     lines = ["# Configuración del copiloto de reuniones. Solo preferencias."]
     lines += [f"{key} = {quote(value)}" for key, value in values.items()]
@@ -123,6 +124,10 @@ def parse(text: str) -> Settings:
     except ValueError:
         msg = "El tema de la configuración no es «system», «dark» ni «light»."
         raise SettingsError(msg) from None
+    generator = data.get("generator", NO_GENERATOR)  # sin ella: configuración de antes del resumen
+    if not isinstance(generator, str) or not generator.strip():
+        msg = "El modelo de texto de la configuración no es texto."
+        raise SettingsError(msg)
     if not strings["folder"].strip():
         msg = "La carpeta de la configuración está vacía."
         raise SettingsError(msg)
@@ -135,6 +140,7 @@ def parse(text: str) -> Settings:
         theme=theme,
         language=strings["language"] or "system",
         always_on_top=on_top,
+        generator=generator,
     )
 
 

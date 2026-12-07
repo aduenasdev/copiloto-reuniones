@@ -75,6 +75,11 @@ RENDERERS: Mapping[NoticeCode, Callable[[Texts, Mapping[str, str]], str]] = {
     NoticeCode.MODEL_MISSING: lambda t, p: t.notice_model_missing.format(
         name=p.get("name", ""), command=p.get("command", "")
     ),
+    NoticeCode.SERVER_MISSING: lambda t, p: t.notice_server_missing.format(name=p.get("name", "")),
+    NoticeCode.MODEL_REMOTE: lambda t, p: t.notice_model_remote.format(name=p.get("name", "")),
+    NoticeCode.SUMMARY_FAILED: lambda t, p: t.notice_summary_failed.format(
+        error=p.get("error", "")
+    ),
 }
 """Un texto por código. Una prueba recorre `NoticeCode` para que ninguno se quede sin texto."""
 

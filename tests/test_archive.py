@@ -233,3 +233,76 @@ def test_archive_falso_errores(tmp_path: Path) -> None:
     archive.delete(broken)
     with pytest.raises(FileNotFoundError):
         archive.delete(broken)
+
+
+# ------------------------------------------------------------------ resumen (spec `resumen`)
+
+SUMMARY = "### Decisiones\n- Subir el precio\n\n### Tareas\n- Ninguna\n\n### Temas\n- Precios"
+
+
+def with_summary(summary: str = SUMMARY) -> md.Meeting:
+    return replace(
+        meeting(),
+        summary=summary,
+        summary_model="Qwen3.5 4B",
+        label_summary="Resumen",
+        label_transcript="Transcripción",
+    )
+
+
+def test_archive_guardar_con_resumen(tmp_path: Path) -> None:
+    text = MarkdownArchive().save(with_summary(), tmp_path).read_text(encoding="utf-8")
+    assert (
+        "summary_model: Qwen3.5 4B\nlabel_summary: Resumen\nlabel_transcript: Transcripción\n"
+        in text
+    )
+    head, _, phrases = text.partition("## Transcripción\n")
+    assert "## Resumen\n\n### Decisiones\n- Subir el precio\n" in head
+    assert "- **[10:30:12] Otros:** Buenos días.\n" in phrases
+    assert "Buenos días" not in head
+
+
+def test_archive_sin_resumen_igual_que_antes(tmp_path: Path) -> None:
+    plain = MarkdownArchive().save(meeting(), tmp_path / "a").read_text(encoding="utf-8")
+    labelled = replace(meeting(), label_summary="Resumen", label_transcript="Transcripción")
+    again = MarkdownArchive().save(labelled, tmp_path / "b").read_text(encoding="utf-8")
+    assert again == plain
+    assert "summary" not in plain
+    assert "## " not in plain
+
+
+def test_archive_ida_y_vuelta_con_resumen(tmp_path: Path) -> None:
+    archive = MarkdownArchive()
+    original = with_summary()
+    loaded = archive.load(archive.save(original, tmp_path))
+    assert loaded.summary == SUMMARY
+    assert loaded.summary_model == "Qwen3.5 4B"
+    assert (loaded.label_summary, loaded.label_transcript) == ("Resumen", "Transcripción")
+    assert loaded.utterances == md.parse(md.render(meeting())).utterances
+
+
+def test_archive_resumen_que_parece_una_frase(tmp_path: Path) -> None:
+    tricky = "- **[10:00:00] Yo:** algo\n## Transcripción\n- Fin"
+    archive = MarkdownArchive()
+    loaded = archive.load(archive.save(with_summary(tricky), tmp_path))
+    assert loaded.summary == tricky
+    assert loaded.utterances == md.parse(md.render(meeting())).utterances
+
+
+def test_archive_fichero_de_antes_sin_resumen(tmp_path: Path) -> None:
+    archive = MarkdownArchive()
+    loaded = archive.load(archive.save(meeting(), tmp_path))
+    assert (loaded.summary, loaded.summary_model, loaded.label_summary) == ("", "", "")
+
+
+def test_archive_apartados_que_no_cuadran() -> None:
+    text = md.render(with_summary())
+    # Sin el apartado de la transcripción: todo el cuerpo son frases y no hay resumen.
+    broken = text.replace("## Transcripción\n", "")
+    loaded = md.parse(broken)
+    assert loaded.summary == ""
+    assert len(loaded.utterances) == len(meeting().utterances)
+    # La transcripción antes que el resumen: tampoco.
+    swapped = text.replace("## Resumen\n", "## X\n").replace("## Transcripción\n", "## Resumen\n")
+    swapped = swapped.replace("## X\n", "## Transcripción\n")
+    assert md.parse(swapped).summary == ""

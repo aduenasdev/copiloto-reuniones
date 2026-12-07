@@ -31,6 +31,16 @@ TEXTS = Texts(
     empty_hint="Pulsa Empezar para escuchar. No se graba nada: solo el texto, si lo guardas.",
     level_me="Yo",
     level_others="Otros",
+    summary_title="Resumen",
+    transcript_heading="Transcripción",
+    summary_working="Resumiendo…",
+    summary_part="Resumiendo, parte {part} de {parts}…",
+    summary_joining="Juntando las partes…",
+    summary_done="Listo",
+    summary_cancelled="Cancelado",
+    summary_cancel="Cancelar",
+    summary_collapse="Plegar",
+    summary_expand="Desplegar",
     ask_save_title="¿Guardar la transcripción?",
     ask_save_body="La reunión tiene frases sin guardar. Si no las guardas, se pierden.",
     save_button="Guardar",
@@ -47,7 +57,7 @@ TEXTS = Texts(
     detector_label="Detector de voz",
     recognizer_label="Motor de voz",
     generator_label="Modelo de texto",
-    phase_two="— fase 2 —",
+    generator_none="Ninguno",
     engine_ready="listo",
     engine_missing="falta",
     folder_label="Carpeta",
@@ -90,6 +100,8 @@ TEXTS = Texts(
     notify_saved="Reunión guardada",
     notify_warning="Hay un aviso: abre el panel para verlo.",
     notify_error="Algo ha fallado: abre el panel para verlo.",
+    notify_summary_done="Resumen listo",
+    notify_summary_failed="El resumen ha fallado: abre el panel para verlo.",
     notice_source_silent=(
         "{speaker} solo entrega silencio absoluto: ¿está silenciada la salida o el micrófono, "
         "o es otro dispositivo?"
@@ -112,6 +124,11 @@ TEXTS = Texts(
     engine_recognizer="motor de voz",
     engine_generator="modelo de texto",
     notice_model_missing="Falta el modelo de «{name}». Descárgalo con: {command}",
+    notice_server_missing="{name} no está abierto en este equipo: ábrelo o elige «Ninguno».",
+    notice_model_remote=(
+        "«{name}» es un modelo en la nube y no se usa: el texto saldría del equipo."
+    ),
+    notice_summary_failed="El resumen ha fallado ({error}). La transcripción sigue intacta.",
     notice_settings_unreadable="No se pudo leer la configuración: se usan los valores por defecto.",
     notice_settings_save_failed=(
         "No se pudo guardar la configuración ({error}): vale hasta que salgas."

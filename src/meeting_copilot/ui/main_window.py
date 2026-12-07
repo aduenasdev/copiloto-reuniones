@@ -27,6 +27,7 @@ from meeting_copilot.ui.i18n.notices import render
 from meeting_copilot.ui.i18n.texts import Texts
 from meeting_copilot.ui.icons import Icon
 from meeting_copilot.ui.look import IconFactory
+from meeting_copilot.ui.summary_zone import SummaryZone
 from meeting_copilot.ui.theme import Palette
 from meeting_copilot.ui.transcript import TranscriptModel, at_bottom, elapsed, make_view
 
@@ -204,6 +205,8 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
         root.addWidget(self._build_bar(central, palette))
+        self.summary = SummaryZone(central)
+        root.addWidget(self.summary)
         root.addWidget(self._build_body(central, texts, palette), 1)
         self.notices = NoticeBand(central)
         root.addWidget(self.notices)
@@ -388,6 +391,7 @@ class MainWindow(QMainWindow):
         self.new_phrases.setText(t.new_phrases)
         self.new_phrases.setIcon(icon(Icon.DOWN))
         self.notices.retranslate(t, icon)
+        self.summary.retranslate(t, icon)
         self.view.doItemsLayout()
         self.view.viewport().update()
 

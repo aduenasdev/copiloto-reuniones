@@ -22,12 +22,14 @@ from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QSystemTrayIco
 
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.app.session_setup import SessionSetup
+from meeting_copilot.app.summary import Labels, Progress, Summarizer
 from meeting_copilot.core.errors import AudioDeviceError, SettingsError, SetupError
 from meeting_copilot.core.model import AudioLevel, Meeting, Notice, Settings, Speaker, Utterance
 from meeting_copilot.core.ports import MeetingArchive, SettingsStore
-from meeting_copilot.ui.bridge import SessionBridge
+from meeting_copilot.ui.bridge import SessionBridge, SummaryBridge
 from meeting_copilot.ui.config_dialog import ConfigDialog
 from meeting_copilot.ui.i18n import LANGUAGES, choose
+from meeting_copilot.ui.i18n.notices import render
 from meeting_copilot.ui.i18n.texts import Texts, plural
 from meeting_copilot.ui.icons import Icon, make_icon
 from meeting_copilot.ui.look import Look
@@ -67,6 +69,26 @@ def _save_failed(t: Texts, error: str) -> str:
     return t.notice_save_failed.format(error=error)
 
 
+def summary_progress(t: Texts, progress: Progress) -> str:
+    if progress.joining:
+        return t.summary_joining
+    if progress.parts > 1:
+        return t.summary_part.format(part=progress.part, parts=progress.parts)
+    return t.summary_working
+
+
+def _summary_done(t: Texts) -> str:
+    return t.summary_done
+
+
+def _summary_cancelled(t: Texts) -> str:
+    return t.summary_cancelled
+
+
+def _summary_failed(t: Texts, notice: Notice) -> str:
+    return render(t, notice)
+
+
 def ask_save(parent: QWidget, t: Texts) -> Answer:  # pragma: no cover - diálogo modal real
     box = QMessageBox(QMessageBox.Icon.Question, t.ask_save_title, t.ask_save_body, parent=parent)
     save = box.addButton(t.save_button, QMessageBox.ButtonRole.AcceptRole)
@@ -90,6 +112,10 @@ class _Meeting:
     saved_phrases: int = 0
     dismissed: bool = False
     stopped_at: datetime | None = None
+    summarizer: Summarizer | None = None
+    summary: str = ""
+    summary_model: str = ""
+    saved_summary: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +157,7 @@ class Panel(QObject):
         self.settings_dialog: ConfigDialog | None = None
         self.meetings_dialog: MeetingsDialog | None = None
         self._hidden_notified = False
+        self._summary_bridge: SummaryBridge | None = None
         self._icons: dict[tuple[Icon, str], QIcon] = {}
         unreadable = self._load_settings()
         self.language = choose(self.settings.language, self._system_languages)
@@ -183,6 +210,7 @@ class Panel(QObject):
         self.window.settings_clicked.connect(self.open_settings)
         self.window.meetings_clicked.connect(self.open_meetings)
         self.window.close_requested.connect(self.close_window)
+        self.window.summary.cancel_clicked.connect(self.cancel_summary)
         self.tray.show_clicked.connect(self.show_window)
         self.tray.toggle_clicked.connect(self.toggle_window)
         self.tray.start_stop_clicked.connect(self.toggle)
@@ -222,7 +250,9 @@ class Panel(QObject):
     @property
     def unsaved(self) -> bool:
         m = self.meeting
-        return m is not None and not m.dismissed and self.phrases > m.saved_phrases
+        if m is None or m.dismissed:
+            return False
+        return self.phrases > m.saved_phrases or m.summary != m.saved_summary
 
     def icon(self, which: Icon) -> QIcon:
         return self._colored(which, self.theme.palette.text)
@@ -297,6 +327,7 @@ class Panel(QObject):
     def start(self) -> None:
         if self.listening or not self._resolve_unsaved():
             return
+        self.cancel_summary()
         self.window.notices.clear()
         bridge = self._new_bridge()
         try:
@@ -312,6 +343,7 @@ class Panel(QObject):
         previous, self.bridge = self.bridge, bridge
         previous.deleteLater()
         self.meeting = _Meeting(session, self.settings)
+        self.window.summary.reset()
         self.window.model.clear(session.started_at)
         self.window.scroll_to_end()
         self.window.set_listening(True)
@@ -335,6 +367,7 @@ class Panel(QObject):
         elif answer is Answer.DISCARD:
             self.meeting.dismissed = True
         self._notify_hidden(self.t.notify_stopped)
+        self._summarize()
         self.refresh()
         return True
 
@@ -383,6 +416,10 @@ class Panel(QObject):
             label_me=t.me,
             label_others=t.others,
             path=m.path,
+            summary=m.summary,
+            summary_model=m.summary_model if m.summary else "",
+            label_summary=t.summary_title if m.summary else "",
+            label_transcript=t.transcript_heading if m.summary else "",
         )
 
     def save(self) -> bool:
@@ -399,6 +436,7 @@ class Panel(QObject):
             return False
         self.meeting.path = path
         self.meeting.saved_phrases = len(meeting.utterances)
+        self.meeting.saved_summary = meeting.summary
         self._notify(self.t.notify_saved)
         self.refresh()
         return True
@@ -411,12 +449,100 @@ class Panel(QObject):
         self._halt()
         if answer is Answer.SAVE and not self.save():
             return
+        self.cancel_summary()
         self._close_dialogs()
         self.tray.icon.hide()
         self.window.allow_close = True
         self.window.close()
         logger.info("Panel cerrado")
         self.quit_app()
+
+    # --- resumen (spec `resumen`) -----------------------------------------------------------
+
+    def _summarize(self) -> None:
+        """Al parar, con frases y un modelo de texto elegido, empieza el resumen en otro hilo.
+
+        Si el modelo no está (Ollama cerrado, el modelo sin descargar o en la nube), lo dice en la
+        franja de avisos y la reunión queda como estaba.
+        """
+        m = self.meeting
+        if m is None or not m.session.transcript.utterances:
+            return
+        try:
+            generator = self._setup.text_generator(m.settings)
+        except SetupError as exc:
+            for notice in exc.notices:
+                self._notice("warning", notice)
+            return
+        if generator is None:
+            return
+        bridge = SummaryBridge(self)
+        bridge.progress.connect(self._on_summary_progress)
+        bridge.text.connect(self._on_summary_text)
+        bridge.done.connect(self._on_summary_done)
+        bridge.failed.connect(self._on_summary_failed)
+        self._summary_bridge = bridge
+        summarizer = Summarizer(generator, bridge)
+        m.summarizer = summarizer
+        m.summary_model = summarizer.model
+        self.window.summary.begin()
+        t = self.t
+        summarizer.start(m.session.transcript, Labels(t.me, t.others))
+        logger.info("Resumen empezado")
+
+    @property
+    def summarizing(self) -> bool:
+        m = self.meeting
+        return m is not None and m.summarizer is not None and m.summarizer.running
+
+    def cancel_summary(self) -> None:
+        """Cancela el resumen en marcha: el hilo deja de leer y cierra la respuesta del modelo.
+        Lo que llegue tarde por el puente de ese resumen se descarta."""
+        m = self.meeting
+        if m is None or m.summarizer is None:
+            return
+        m.summarizer.cancel()
+        m.summarizer = None
+        self._drop_summary_bridge()
+        self.window.summary.finish(_summary_cancelled)
+
+    def _drop_summary_bridge(self) -> None:
+        bridge, self._summary_bridge = self._summary_bridge, None
+        if bridge is not None:
+            bridge.deleteLater()
+
+    def _summary_current(self) -> bool:
+        """Si el aviso viene del resumen de ahora, no de uno cancelado. Un puente ya borrado deja
+        `sender()` en `None`: por eso solo vale el puente vivo, nunca una llamada sin señal."""
+        return self._summary_bridge is not None and self.sender() is self._summary_bridge
+
+    def _on_summary_progress(self, progress: object) -> None:
+        if isinstance(progress, Progress) and self._summary_current():
+            self.window.summary.set_status(partial(summary_progress, progress=progress))
+
+    def _on_summary_text(self, text: str) -> None:
+        if self._summary_current():
+            self.window.summary.append(text)
+
+    def _on_summary_done(self, summary: str) -> None:
+        m = self.meeting
+        if m is None or not self._summary_current():
+            return
+        m.summarizer = None
+        m.summary = summary
+        self._drop_summary_bridge()
+        self.window.summary.finish(_summary_done, summary)
+        self._notify_hidden(self.t.notify_summary_done)
+        self.refresh()
+
+    def _on_summary_failed(self, notice: object) -> None:
+        m = self.meeting
+        if m is None or not isinstance(notice, Notice) or not self._summary_current():
+            return
+        m.summarizer = None
+        self._drop_summary_bridge()
+        self.window.summary.finish(partial(_summary_failed, notice=notice))
+        self._notify_hidden(self.t.notify_summary_failed)
 
     # --- avisos ----------------------------------------------------------------------------
 

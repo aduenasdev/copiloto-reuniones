@@ -128,8 +128,9 @@ def test_config_dialog_selectores_desde_los_puertos(kit: Kit) -> None:
     assert dialog.output.currentData() == SPEAKERS.name
     assert dialog.detector.currentText() == "Fake"
     assert dialog.recognizer_state.text() == "ready"
-    assert not dialog.generator.isEnabled()
-    assert dialog.generator.currentText() == "— phase 2 —"
+    assert dialog.generator.isEnabled()
+    assert dialog.generator.currentText() == "None"
+    assert dialog.generator_state.text() == ""
     assert [dialog.language.itemText(i) for i in range(dialog.language.count())] == [
         "Like the system",
         "English",
@@ -138,6 +139,32 @@ def test_config_dialog_selectores_desde_los_puertos(kit: Kit) -> None:
     assert dialog.save_button.isEnabled()
     dialog.reject()
     assert kit.panel.settings_dialog is None
+
+
+def test_config_dialog_modelo_de_texto(kit: Kit) -> None:
+    from meeting_copilot.bootstrap import TEXT_MODEL_NAME  # noqa: PLC0415
+    from meeting_copilot.core.model import NO_GENERATOR  # noqa: PLC0415
+
+    kit.panel.open_settings()
+    dialog = kit.panel.settings_dialog
+    assert dialog is not None
+    names = [dialog.generator.itemData(i) for i in range(dialog.generator.count())]
+    assert names == [NO_GENERATOR, TEXT_MODEL_NAME, "fake"]
+    # Ollama cerrado (conftest): sale como que falta y dice por qué, pero deja guardar.
+    dialog.generator.setCurrentIndex(1)
+    assert dialog.generator_state.text() == "missing"
+    assert "Ollama" in dialog.reason.text()
+    assert dialog.save_button.isEnabled()
+    dialog.generator.setCurrentIndex(2)
+    assert dialog.generator_state.text() == "ready"
+    dialog.save_button.click()
+    assert kit.store.settings is not None
+    assert kit.store.settings.generator == "fake"
+    kit.panel.open_settings()
+    dialog = kit.panel.settings_dialog
+    assert dialog is not None
+    assert dialog.generator.currentData() == "fake"
+    dialog.reject()
 
 
 def test_config_dialog_medidores_y_cierre(kit: Kit, qtbot: QtBot) -> None:

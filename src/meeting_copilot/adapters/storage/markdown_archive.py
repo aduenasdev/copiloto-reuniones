@@ -4,6 +4,9 @@ Solo texto, y solo cuando el usuario lo pide: este módulo no se llama solo. La 
 fijas en inglés (ADR 0008); el cuerpo tiene una línea por frase, `- **[hh:mm:ss] Etiqueta:** texto`,
 con las etiquetas que la cabecera anota. Se lee y se escribe sin YAML: `clave: valor` por línea.
 
+Si hay resumen (spec `resumen`), va en su apartado `## <label_summary>`, encima de las frases, que
+quedan bajo `## <label_transcript>`. Sin resumen, el fichero es igual que antes.
+
 Los logs dicen qué se hizo y en qué carpeta, nunca el título ni el texto: el nombre del fichero
 lleva el título, así que tampoco sale en los logs.
 """
@@ -61,9 +64,19 @@ def render(meeting: Meeting) -> str:
         "label_me": meeting.label_me,
         "label_others": meeting.label_others,
     }
+    summary = meeting.summary.strip()
+    if summary:
+        header |= {
+            "summary_model": meeting.summary_model,
+            "label_summary": meeting.label_summary,
+            "label_transcript": meeting.label_transcript,
+        }
     end = started + timedelta(seconds=meeting.duration_s)
     lines = [FENCE, *(f"{key}: {one_line(value)}" for key, value in header.items()), FENCE, ""]
     lines += [f"# {one_line(meeting.title)}", "", f"{started:%Y-%m-%d %H:%M} - {end:%H:%M}", ""]
+    if summary:
+        lines += [f"## {one_line(meeting.label_summary)}", "", *summary.splitlines(), ""]
+        lines += [f"## {one_line(meeting.label_transcript)}", ""]
     labels = {Speaker.YO: one_line(meeting.label_me), Speaker.OTROS: one_line(meeting.label_others)}
     for utterance in meeting.utterances:
         when = started + timedelta(seconds=int(utterance.start))
@@ -135,10 +148,28 @@ def _utterances(body: list[str], started: datetime, labels: dict[str, Speaker]) 
     return found
 
 
+def _split_summary(values: dict[str, str], body: list[str]) -> tuple[str, list[str]]:
+    """El resumen y las líneas de las frases. Sin resumen, todo el cuerpo son frases.
+
+    Las frases empiezan tras el último `## <label_transcript>`: ninguna frase empieza por `##`, y
+    así un resumen que nombre ese apartado no corta nada.
+    """
+    summary_head = f"## {values.get('label_summary', '')}"
+    transcript_head = f"## {values.get('label_transcript', '')}"
+    if "label_summary" not in values or summary_head not in body or transcript_head not in body:
+        return "", body
+    first = body.index(summary_head)
+    last = len(body) - 1 - body[::-1].index(transcript_head)
+    if last <= first:
+        return "", body
+    return "\n".join(body[first + 1 : last]).strip(), body[last + 1 :]
+
+
 def parse(text: str, path: Path | None = None) -> Meeting:
     """La reunión de un Markdown escrito por `render`. Lanza `MeetingFormatError` si no lo es."""
     lines = text.splitlines()
     values, body = _header(lines)
+    summary, phrases = _split_summary(values, lines[body:])
     started = _start(values)
     labels = {values["label_me"]: Speaker.YO, values["label_others"]: Speaker.OTROS}
     if len(labels) < 2:
@@ -152,11 +183,15 @@ def parse(text: str, path: Path | None = None) -> Meeting:
         output=values.get("output", ""),
         detector=values.get("detector", ""),
         recognizer=values.get("recognizer", ""),
-        utterances=tuple(_utterances(lines[body:], started, labels)),
+        utterances=tuple(_utterances(phrases, started, labels)),
         language=values.get("language", ""),
         label_me=values["label_me"],
         label_others=values["label_others"],
         path=path,
+        summary=summary,
+        summary_model=values.get("summary_model", "") if summary else "",
+        label_summary=values.get("label_summary", "") if summary else "",
+        label_transcript=values.get("label_transcript", "") if summary else "",
     )
 
 

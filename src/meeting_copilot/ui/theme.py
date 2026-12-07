@@ -153,6 +153,7 @@ QPushButton#primary[listening="true"] {{
 }}
 QPushButton#newPhrases {{ background: {p.accent}; color: {p.on_accent}; border-radius: 12px; }}
 #noticeBand {{ background: {p.background_2}; border-top: 1px solid {p.border}; }}
+#summaryZone {{ background: {p.background_2}; border-bottom: 1px solid {p.border}; }}
 QLabel[severity="warning"] {{ color: {p.warning}; }}
 QLabel[severity="error"] {{ color: {p.danger}; }}
 QLabel[engine="ready"] {{ color: {p.accent_text}; }}

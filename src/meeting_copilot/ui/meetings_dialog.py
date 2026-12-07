@@ -51,6 +51,19 @@ def transcript_lines(meeting: Meeting) -> list[str]:
     ]
 
 
+def reading_text(meeting: Meeting) -> str:
+    """Lo que se lee de la reunión: el resumen, si lo tiene, encima de las frases.
+
+    Va como texto plano, con los títulos que anota el fichero: el resumen se lee bien así, y las
+    frases no deben interpretarse como Markdown.
+    """
+    phrases = "\n".join(transcript_lines(meeting))
+    if not meeting.summary:
+        return phrases
+    parts = (meeting.label_summary, meeting.summary, meeting.label_transcript, phrases)
+    return "\n\n".join(parts)
+
+
 def ask_delete(parent: QWidget, t: Texts) -> bool:  # pragma: no cover - diálogo modal real
     box = QMessageBox(QMessageBox.Icon.Warning, t.delete_title, t.delete_body, parent=parent)
     delete = box.addButton(t.delete, QMessageBox.ButtonRole.DestructiveRole)
@@ -188,7 +201,7 @@ class MeetingsDialog(QDialog):
             logger.info("No se pudo leer una reunión: %s", type(exc).__name__)
             self.text.setPlainText(self._t.notice_load_failed)
             return
-        self.text.setPlainText("\n".join(transcript_lines(meeting)))
+        self.text.setPlainText(reading_text(meeting))
 
     def delete_selected(self) -> None:
         summary = self._selected()

@@ -15,6 +15,7 @@ from meeting_copilot.adapters.asr.parakeet import ParakeetRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
+from meeting_copilot.adapters.llm.ollama import OllamaGenerator
 from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelFile, ModelSpec
 from meeting_copilot.adapters.models.store import model_dir
 from meeting_copilot.adapters.vad.silero import SileroDetector
@@ -22,6 +23,7 @@ from meeting_copilot.app.session_setup import SessionSetup
 from meeting_copilot.bootstrap import (
     AVAILABILITY,
     DETECTORS,
+    GENERATORS,
     RECOGNIZERS,
     EngineChoice,
     RegistryCatalog,
@@ -233,3 +235,42 @@ def test_bootstrap_parakeet_segunda_reunion_sin_cargar_ni_verificar(
     assert StubParakeet.loads == 1
     assert len(verified) == 1  # los SHA-256 solo antes de cargar
     assert cast(StubParakeet, first.model).folder == small_parakeet
+
+
+# ------------------------------------------------- modelo de texto (spec `resumen`)
+
+
+def test_bootstrap_modelo_de_texto_registrado() -> None:
+    assert list(GENERATORS) == [bootstrap.TEXT_MODEL_NAME, "fake"]
+    generator = GENERATORS[bootstrap.TEXT_MODEL_NAME]()
+    assert isinstance(generator, OllamaGenerator)
+    assert generator.model == bootstrap.TEXT_MODEL
+    assert generator.info() == bootstrap.TEXT_MODEL_INFO
+
+
+def test_bootstrap_modelo_de_texto_en_el_catalogo() -> None:
+    catalog = RegistryCatalog()
+    real, fake = catalog.engines(EngineKind.GENERATOR)
+    assert (real.name, real.label, real.available, real.fake) == (
+        bootstrap.TEXT_MODEL_NAME,
+        bootstrap.TEXT_MODEL_INFO.name,
+        False,  # `conftest` cierra Ollama
+        False,
+    )
+    assert real.reason is not None
+    assert real.reason.code is NoticeCode.SERVER_MISSING
+    assert (fake.name, fake.fake) == ("fake", True)
+    assert isinstance(catalog.generator("fake"), FakeTextGenerator)
+
+
+def test_bootstrap_disponibilidad_del_modelo_de_texto_pregunta_a_ollama(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: list[str] = []
+
+    def availability(self: OllamaGenerator) -> None:
+        asked.append(self.model)
+
+    monkeypatch.setattr(OllamaGenerator, "availability", availability)
+    assert bootstrap.text_model_available() is None
+    assert asked == [bootstrap.TEXT_MODEL]

@@ -48,11 +48,19 @@ DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
 # Decidido en el ADR 0009.
 LOCAL_IPC = ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
 LOCAL_IPC_USERS = frozenset({"meeting_copilot.ui.single_instance"})
-# Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
-# (ADR 0006), con `urllib.request` y nada más. Ensanchar esta lista pide un ADR y la aprobación de
-# Alejandro: `test_la_excepcion_de_red_no_se_ensancha` lo vigila.
+# Módulo de la aplicación -> librerías de red permitidas:
+# - la descarga explícita de modelos (ADR 0006), con `urllib.request` y nada más;
+# - el adaptador de Ollama (ADR 0012), con `http.client` y nada más, solo hacia 127.0.0.1.
+# Ensanchar esta lista pide un ADR y la aprobación de Alejandro:
+# `test_la_excepcion_de_red_no_se_ensancha` lo vigila.
 DOWNLOAD_MODULE = "meeting_copilot.adapters.models.download"
-ALLOWED: dict[str, frozenset[str]] = {DOWNLOAD_MODULE: frozenset({"urllib.request"})}
+OLLAMA_MODULE = "meeting_copilot.adapters.llm.ollama"
+ALLOWED: dict[str, frozenset[str]] = {
+    DOWNLOAD_MODULE: frozenset({"urllib.request"}),
+    OLLAMA_MODULE: frozenset({"http.client"}),
+}
+# Quién puede importar el adaptador de Ollama: solo `bootstrap`.
+OLLAMA_USERS = frozenset({"meeting_copilot.bootstrap"})
 # Quién puede importar el módulo de descarga: solo la orden `just modelos`.
 DOWNLOAD_USERS = frozenset({"meeting_copilot.adapters.models.cli"})
 
@@ -218,7 +226,10 @@ def test_el_canal_local_solo_lo_usa_una_sola_instancia() -> None:
 
 
 def test_la_excepcion_de_red_no_se_ensancha() -> None:
-    assert {DOWNLOAD_MODULE: frozenset({"urllib.request"})} == ALLOWED
+    assert {
+        DOWNLOAD_MODULE: frozenset({"urllib.request"}),
+        OLLAMA_MODULE: frozenset({"http.client"}),
+    } == ALLOWED
     source = (
         (SRC / Path(*DOWNLOAD_MODULE.split("."))).with_suffix(".py").read_text(encoding="utf-8")
     )
@@ -323,3 +334,37 @@ def test_bootstrap_pone_hf_hub_offline() -> None:
         [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
     )
     assert result.stdout.strip() == "1"
+
+
+# ------------------------------------------------- adaptador de Ollama (ADR 0012)
+
+
+def module_source(module: str) -> str:
+    return (SRC / Path(*module.split("."))).with_suffix(".py").read_text(encoding="utf-8")
+
+
+def test_ollama_solo_http_client_y_solo_lo_importa_bootstrap() -> None:
+    assert network_imports(module_source(OLLAMA_MODULE)) == {"http.client"}
+    assert importers_of(OLLAMA_MODULE) == OLLAMA_USERS
+
+
+def test_ollama_solo_conecta_con_el_propio_equipo() -> None:
+    # Cada conexión se abre con la constante HOST, que es 127.0.0.1; nunca con otro valor.
+    tree = ast.parse(module_source(OLLAMA_MODULE))
+    hosts = {
+        node.value.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "HOST" for t in node.targets)
+        and isinstance(node.value, ast.Constant)
+    }
+    assert hosts == {"127.0.0.1"}
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "HTTPConnection"
+    ]
+    assert calls
+    assert all(isinstance(c.args[0], ast.Name) and c.args[0].id == "HOST" for c in calls)

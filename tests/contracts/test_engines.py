@@ -11,7 +11,7 @@ from collections.abc import Callable
 import pytest
 from tests.synth import silence, tone
 
-from meeting_copilot.bootstrap import DETECTORS, GENERATORS, RECOGNIZERS
+from meeting_copilot.bootstrap import AVAILABILITY, DETECTORS, GENERATORS, RECOGNIZERS
 from meeting_copilot.core.errors import EngineUnavailableError
 from meeting_copilot.core.model import (
     AudioFrame,
@@ -20,7 +20,7 @@ from meeting_copilot.core.model import (
     Speaker,
     SpeechSegment,
 )
-from meeting_copilot.core.ports import SpeechRecognizer, TextGenerator, VoiceActivityDetector
+from meeting_copilot.core.ports import SpeechRecognizer, VoiceActivityDetector
 
 
 def frames(speaker: Speaker, *chunks: float) -> list[AudioFrame]:
@@ -80,9 +80,12 @@ def test_contracts_motor_de_voz(factory: Callable[[], SpeechRecognizer]) -> None
     assert info.license.strip()
 
 
-@pytest.mark.parametrize("factory", GENERATORS.values(), ids=GENERATORS.keys())
-def test_contracts_generador_de_texto(factory: Callable[[], TextGenerator]) -> None:
-    generator = factory()
+@pytest.mark.parametrize("name", list(GENERATORS), ids=list(GENERATORS))
+def test_contracts_generador_de_texto(name: str) -> None:
+    check = AVAILABILITY.get(name)
+    if check is not None and (reason := check()) is not None:
+        pytest.skip(f"{name}: {reason.code.value} {dict(reason.params)}")
+    generator = GENERATORS[name]()
     messages = [
         ChatMessage(Role.SYSTEM, "Responde en una frase."),
         ChatMessage(Role.USER, "¿Puedes enviarme el informe?"),

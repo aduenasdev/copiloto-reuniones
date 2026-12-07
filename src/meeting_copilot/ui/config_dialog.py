@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 from meeting_copilot.app.session_setup import Options, SessionSetup
 from meeting_copilot.core.errors import AudioDeviceError
 from meeting_copilot.core.model import (
+    NO_GENERATOR,
     SYSTEM_LANGUAGE,
     AudioDevice,
     AudioFrame,
@@ -125,7 +126,7 @@ class _Form:
 
 
 class ConfigDialog(QDialog):
-    """La configuración mínima: ocho campos. Guardar devuelve `Accepted` y `settings()`."""
+    """La configuración mínima: nueve campos. Guardar devuelve `Accepted` y `settings()`."""
 
     def __init__(
         self,
@@ -155,6 +156,7 @@ class ConfigDialog(QDialog):
         self.output.currentIndexChanged.connect(self._on_output)
         self.detector.currentIndexChanged.connect(self._on_engine)
         self.recognizer.currentIndexChanged.connect(self._on_engine)
+        self.generator.currentIndexChanged.connect(self._on_engine)
         self.refresh.clicked.connect(self._refresh)
         self.choose.clicked.connect(self._choose_folder)
         self.cancel_button.clicked.connect(self.reject)
@@ -184,15 +186,14 @@ class ConfigDialog(QDialog):
         self.recognizer = QComboBox(self)
         self.recognizer_state = QLabel(self)
         form.field(t.recognizer_label, self.recognizer, self.recognizer_state)
+        self.generator = QComboBox(self)
+        self.generator_state = QLabel(self)
+        form.field(t.generator_label, self.generator, self.generator_state)
         self.reason = QLabel(self)
         self.reason.setObjectName("muted")
         self.reason.setWordWrap(True)
         self.reason.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         form.wide(self.reason)
-        self.generator = QComboBox(self)
-        self.generator.addItem(t.phase_two)
-        self.generator.setEnabled(False)
-        form.field(t.generator_label, self.generator)
 
     def _build_saving(self, form: _Form, look: Look) -> None:
         t = self._t
@@ -254,6 +255,7 @@ class ConfigDialog(QDialog):
             output=str(self.output.currentData() or ""),
             detector=str(self.detector.currentData() or ""),
             recognizer=str(self.recognizer.currentData() or ""),
+            generator=str(self.generator.currentData() or NO_GENERATOR),
             folder=Path(self.folder.text().strip() or str(self._current.folder)),
             theme=ThemeChoice(str(self.theme.currentData())),
             language=str(self.language.currentData()),
@@ -265,6 +267,9 @@ class ConfigDialog(QDialog):
         self._fill_devices(self.output, self._options.outputs, current.output)
         self._fill_engines(self.detector, self._options.detectors, current.detector)
         self._fill_engines(self.recognizer, self._options.recognizers, current.recognizer)
+        self._fill_engines(self.generator, self._options.generators, current.generator)
+        self.generator.insertItem(0, self._t.generator_none, NO_GENERATOR)
+        self.generator.setCurrentIndex(max(self.generator.findData(current.generator), 0))
         self._update_engines()
 
     def _fill_devices(self, combo: QComboBox, devices: Sequence[AudioDevice], chosen: str) -> None:
@@ -295,24 +300,36 @@ class ConfigDialog(QDialog):
         return next((e for e in engines if e.name == name), None)
 
     def _update_engines(self) -> None:
+        """El estado de cada motor.
+
+        Un detector o un motor de voz que falta impide guardar. Un modelo de texto que falta, no:
+        solo deja la reunión sin resumen (spec `configuracion`).
+        """
         reasons: list[str] = []
         ready = True
-        for combo, label, engines in (
-            (self.detector, self.detector_state, self._options.detectors),
-            (self.recognizer, self.recognizer_state, self._options.recognizers),
+        for combo, label, engines, required in (
+            (self.detector, self.detector_state, self._options.detectors, True),
+            (self.recognizer, self.recognizer_state, self._options.recognizers, True),
+            (self.generator, self.generator_state, self._options.generators, False),
         ):
             engine = self._engine(combo, engines)
+            if engine is None and not required:  # «Ninguno»
+                label.setText("")
+                continue
             available = engine is not None and engine.available
-            ready = ready and available
-            label.setText(self._t.engine_ready if available else self._t.engine_missing)
-            label.setProperty("engine", "ready" if available else "missing")
-            label.style().unpolish(label)
-            label.style().polish(label)
+            ready = ready and (available or not required)
+            self._show_state(label, available=available)
             if engine is not None and engine.reason is not None:
                 reasons.append(render(self._t, engine.reason))
         self.reason.setText("\n".join(reasons))
         self.reason.setVisible(bool(reasons))
         self.save_button.setEnabled(ready)
+
+    def _show_state(self, label: QLabel, *, available: bool) -> None:
+        label.setText(self._t.engine_ready if available else self._t.engine_missing)
+        label.setProperty("engine", "ready" if available else "missing")
+        label.style().unpolish(label)
+        label.style().polish(label)
 
     # --- medidores y acciones --------------------------------------------------------------
 

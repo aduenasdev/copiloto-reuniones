@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from meeting_copilot.adapters.settings import toml_file
 from meeting_copilot.adapters.settings.fake import InMemorySettings
 from meeting_copilot.adapters.settings.toml_file import TomlSettings
 from meeting_copilot.core.errors import SettingsError
-from meeting_copilot.core.model import Settings, ThemeChoice
+from meeting_copilot.core.model import NO_GENERATOR, Settings, ThemeChoice
 
 BASE = Settings("Mic", "Altavoces", "fake", "fake", Path("Reuniones"))
 
@@ -122,3 +123,24 @@ def test_settings_falso_roto() -> None:
 
 def test_settings_carpeta_documentos() -> None:
     assert toml_file.documents_folder().is_absolute()
+
+
+def test_settings_modelo_de_texto_ida_y_vuelta(tmp_path: Path) -> None:
+    store = TomlSettings(tmp_path / "config.toml")
+    store.save(replace(BASE, generator="qwen3.5-4b"))
+    loaded = store.load()
+    assert loaded is not None
+    assert loaded.generator == "qwen3.5-4b"
+
+
+def test_settings_de_antes_sin_modelo_de_texto_es_ninguno() -> None:
+    text = toml_file.render(BASE).replace('generator = "none"\n', "")
+    assert "generator" not in text
+    assert toml_file.parse(text).generator == NO_GENERATOR
+
+
+@pytest.mark.parametrize("value", ["3", '""', '"  "'])
+def test_settings_modelo_de_texto_raro(value: str) -> None:
+    text = toml_file.render(BASE).replace('generator = "none"', f"generator = {value}")
+    with pytest.raises(SettingsError, match="modelo de texto"):
+        toml_file.parse(text)

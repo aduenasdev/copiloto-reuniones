@@ -13,6 +13,7 @@ from pathlib import Path
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.core.errors import AudioDeviceError, EngineUnavailableError, SetupError
 from meeting_copilot.core.model import (
+    NO_GENERATOR,
     AudioDevice,
     DeviceKind,
     EngineKind,
@@ -21,7 +22,7 @@ from meeting_copilot.core.model import (
     NoticeCode,
     Settings,
 )
-from meeting_copilot.core.ports import AudioDevices, EngineCatalog, SessionListener
+from meeting_copilot.core.ports import AudioDevices, EngineCatalog, SessionListener, TextGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,10 @@ class SessionSetup:
         )
 
     def defaults(self) -> Settings:
-        """Predeterminados de Windows, el primer motor disponible y la carpeta por defecto."""
+        """Predeterminados de Windows, el primer motor disponible y la carpeta por defecto.
+
+        El modelo de texto es el primero real y disponible; si no hay, «Ninguno» (nunca el falso).
+        """
         options = self.options()
         return Settings(
             microphone=_default_device(options.microphones),
@@ -74,10 +78,16 @@ class SessionSetup:
             detector=_first_available(options.detectors),
             recognizer=_first_available(options.recognizers),
             folder=self._default_folder,
+            generator=next(
+                (e.name for e in options.generators if e.available and not e.fake), NO_GENERATOR
+            ),
         )
 
     def problems(self, settings: Settings, options: Options | None = None) -> list[Notice]:
-        """Lo que impide empezar con esta configuración. Vacío si se puede empezar."""
+        """Lo que impide empezar con esta configuración. Vacío si se puede empezar.
+
+        El modelo de texto no impide empezar: si falta, se avisa al parar y no se resume.
+        """
         options = options or self.options()
         found: list[Notice] = []
         for kind, name, devices in (
@@ -119,6 +129,23 @@ class SessionSetup:
             raise SetupError([exc.notice]) from exc
         catalog, detector = self._catalog, settings.detector
         return LiveSession(sources, lambda: catalog.detector(detector), recognizer, listener)
+
+    def text_generator(self, settings: Settings) -> TextGenerator | None:
+        """El modelo de texto para resumir, o `None` con «Ninguno». Lanza `SetupError` con el
+        motivo si no se puede usar ahora (por ejemplo, Ollama cerrado)."""
+        if settings.generator == NO_GENERATOR:
+            return None
+        options = self._catalog.engines(EngineKind.GENERATOR)
+        engine = next((e for e in options if e.name == settings.generator), None)
+        if engine is None:
+            params = {"engine": EngineKind.GENERATOR.value, "name": settings.generator}
+            raise SetupError([Notice(NoticeCode.ENGINE_MISSING, params)])
+        if not engine.available and engine.reason is not None:
+            raise SetupError([engine.reason])
+        try:
+            return self._catalog.generator(settings.generator)
+        except EngineUnavailableError as exc:
+            raise SetupError([exc.notice]) from exc
 
 
 def _default_device(devices: tuple[AudioDevice, ...]) -> str:

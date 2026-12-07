@@ -115,6 +115,10 @@ class EngineCatalog(Protocol):
         """El motor de voz. Lanza `EngineUnavailableError` si no se puede cargar."""
         ...
 
+    def generator(self, name: str) -> TextGenerator:
+        """El modelo de texto. Lanza `EngineUnavailableError` si no está registrado."""
+        ...
+
 
 class SettingsStore(Protocol):
     """Dónde vive la configuración. Solo guarda preferencias, nunca texto de una reunión."""

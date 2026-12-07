@@ -116,6 +116,9 @@ def sample(code: NoticeCode) -> Notice:
         NoticeCode.AUDIO_UNAVAILABLE: {},
         NoticeCode.ENGINE_MISSING: {"engine": EngineKind.RECOGNIZER.value, "name": "silero"},
         NoticeCode.MODEL_MISSING: {"name": "parakeet-v3", "command": "just modelos descargar"},
+        NoticeCode.SERVER_MISSING: {"name": "Ollama"},
+        NoticeCode.MODEL_REMOTE: {"name": "qwen3.5:4b"},
+        NoticeCode.SUMMARY_FAILED: {"error": "OllamaError"},
     }
     return Notice(code, params[code])
 

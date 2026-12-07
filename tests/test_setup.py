@@ -11,11 +11,13 @@ from tests.synth import silence, tone
 
 from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
+from meeting_copilot.adapters.llm.fake import FakeTextGenerator
 from meeting_copilot.adapters.vad.fake import FakeVoiceActivityDetector
 from meeting_copilot.app.session_setup import SessionSetup
 from meeting_copilot.bootstrap import RegistryCatalog, build_session_setup
 from meeting_copilot.core.errors import AudioDeviceError, EngineUnavailableError, SetupError
 from meeting_copilot.core.model import (
+    NO_GENERATOR,
     AudioDevice,
     DeviceKind,
     EngineKind,
@@ -169,3 +171,70 @@ def test_setup_desde_bootstrap(tmp_path: Path) -> None:
     s = build_session_setup(folder=tmp_path)
     assert s.defaults().folder == tmp_path
     assert build_session_setup().defaults().folder.name == "Copiloto de reuniones"
+
+
+# ------------------------------------------------------------------ modelo de texto (`resumen`)
+
+OLLAMA_CLOSED = Notice(NoticeCode.SERVER_MISSING, {"name": "Ollama"})
+
+
+def text_catalog(**availability: Notice | None) -> RegistryCatalog:
+    return RegistryCatalog(
+        detectors={"fake": FakeVoiceActivityDetector},
+        recognizers={"fake": FakeSpeechRecognizer},
+        generators={"fake": FakeTextGenerator, "qwen": FakeTextGenerator},
+        availability={name: (lambda n=n: n) for name, n in availability.items()},
+    )
+
+
+def test_setup_modelo_de_texto_por_defecto_el_real() -> None:
+    setup = SessionSetup(devices(), text_catalog(), FOLDER)
+    assert setup.defaults().generator == "qwen"
+
+
+def test_setup_sin_ollama_el_modelo_de_texto_es_ninguno_y_no_el_falso() -> None:
+    setup = SessionSetup(devices(), text_catalog(qwen=OLLAMA_CLOSED), FOLDER)
+    options = setup.options()
+    assert [(g.name, g.fake) for g in options.generators] == [("qwen", False), ("fake", True)]
+    assert setup.defaults().generator == NO_GENERATOR
+
+
+def test_setup_modelo_de_texto_que_falta_no_impide_empezar() -> None:
+    setup = SessionSetup(devices(), text_catalog(qwen=OLLAMA_CLOSED), FOLDER)
+    settings = replace(setup.defaults(), generator="qwen")
+    assert setup.problems(settings) == []
+    with pytest.raises(SetupError) as error:
+        setup.text_generator(settings)
+    assert error.value.notices == (OLLAMA_CLOSED,)
+
+
+def test_setup_modelo_de_texto_ninguno_y_disponible() -> None:
+    setup = SessionSetup(devices(), text_catalog(), FOLDER)
+    assert setup.text_generator(replace(setup.defaults(), generator=NO_GENERATOR)) is None
+    generator = setup.text_generator(replace(setup.defaults(), generator="fake"))
+    assert isinstance(generator, FakeTextGenerator)
+
+
+def test_setup_modelo_de_texto_que_no_existe() -> None:
+    setup = SessionSetup(devices(), text_catalog(), FOLDER)
+    with pytest.raises(SetupError) as error:
+        setup.text_generator(replace(setup.defaults(), generator="gpt-nube"))
+    (notice,) = error.value.notices
+    assert notice.code is NoticeCode.ENGINE_MISSING
+    assert notice.params == {"engine": "generator", "name": "gpt-nube"}
+
+
+def test_setup_modelo_de_texto_que_falla_al_crearse() -> None:
+    def broken() -> FakeTextGenerator:
+        raise EngineUnavailableError("No.", OLLAMA_CLOSED)
+
+    catalog = RegistryCatalog(
+        detectors={"fake": FakeVoiceActivityDetector},
+        recognizers={"fake": FakeSpeechRecognizer},
+        generators={"roto": broken},
+        availability={},
+    )
+    setup = SessionSetup(devices(), catalog, FOLDER)
+    with pytest.raises(SetupError) as error:
+        setup.text_generator(replace(setup.defaults(), generator="roto"))
+    assert error.value.notices == (OLLAMA_CLOSED,)
