@@ -15,4 +15,4 @@
 ## 4. Documentación y cierre
 
 - [x] 4.1 README (descargar el `.zip` y abrir el `.exe`), `docs/licencias.md` (modelos redistribuidos) y `AGENTS.md` (orden y carpeta nuevas) (se comprueba leyéndolos en el PR)
-- [ ] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida en el PR)
+- [x] 4.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida en el PR)
