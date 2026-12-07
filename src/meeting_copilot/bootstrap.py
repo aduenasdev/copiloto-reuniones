@@ -109,19 +109,21 @@ def silero_available() -> Notice | None:
 
 
 _PARAKEET_LOCK = threading.Lock()
-
-
-@functools.cache
-def _load_parakeet(folder: Path) -> ParakeetModel:
-    return ParakeetModel(folder)
+_PARAKEET_MODELS: dict[Path, ParakeetModel] = {}
+"""Modelos ya cargados, por carpeta. Uno por proceso en la práctica."""
 
 
 def parakeet_recognizer() -> SpeechRecognizer:
     """El motor Parakeet. El modelo se carga una vez por proceso: tarda segundos y ocupa cientos
-    de MB, así que una segunda reunión lo reutiliza."""
-    folder = parakeet_folder()
+    de MB, así que una segunda reunión lo reutiliza. Los SHA-256 (650 MB) se comprueban solo antes
+    de cargarlo: con el modelo ya en memoria, repetirlos solo congelaría el panel otra vez."""
     with _PARAKEET_LOCK:
-        return ParakeetRecognizer(_load_parakeet(folder))
+        loaded = ready_dir(PARAKEET_V3, models_root())
+        if loaded is not None and loaded in _PARAKEET_MODELS:
+            return ParakeetRecognizer(_PARAKEET_MODELS[loaded])
+        folder = parakeet_folder()
+        model = _PARAKEET_MODELS.setdefault(folder, ParakeetModel(folder))
+        return ParakeetRecognizer(model)
 
 
 def parakeet_available() -> Notice | None:

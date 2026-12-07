@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import cast
 
 import pytest
 from tests.listeners import Recorder
@@ -196,3 +197,39 @@ def test_bootstrap_parakeet_carga_el_modelo_una_vez(real_models: Path) -> None:
     assert isinstance(first, ParakeetRecognizer)
     assert isinstance(second, ParakeetRecognizer)
     assert first.model is second.model
+
+
+class StubParakeet:
+    """Modelo inventado: cuenta las cargas sin tocar onnx-asr."""
+
+    loads = 0
+
+    def __init__(self, folder: Path) -> None:
+        StubParakeet.loads += 1
+        self.folder = folder
+
+    def text(self, samples: object) -> str:
+        return ""
+
+
+def test_bootstrap_parakeet_segunda_reunion_sin_cargar_ni_verificar(
+    small_parakeet: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    verified: list[Path] = []
+
+    def verify(spec: ModelSpec, root: Path) -> list[str]:
+        verified.append(root)
+        return []
+
+    StubParakeet.loads = 0
+    monkeypatch.setattr(bootstrap, "verify", verify)
+    monkeypatch.setattr(bootstrap, "ParakeetModel", StubParakeet)
+    monkeypatch.setattr(bootstrap, "_PARAKEET_MODELS", {})
+    first = RECOGNIZERS["parakeet-v3"]()
+    second = RECOGNIZERS["parakeet-v3"]()
+    assert isinstance(first, ParakeetRecognizer)
+    assert isinstance(second, ParakeetRecognizer)
+    assert first.model is second.model
+    assert StubParakeet.loads == 1
+    assert len(verified) == 1  # los SHA-256 solo antes de cargar
+    assert cast(StubParakeet, first.model).folder == small_parakeet

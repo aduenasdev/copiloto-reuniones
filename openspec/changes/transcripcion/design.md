@@ -67,7 +67,8 @@ onnx_asr.load_model(
 ### 3. Un modelo por proceso
 
 Cargar Parakeet tarda unos segundos y ocupa unos 700 MB. `bootstrap` guarda el modelo con `functools.cache` y un
-cerrojo, igual que `_silero_model`. Así, empezar una segunda reunión no lo vuelve a cargar.
+cerrojo, como `_silero_model`. Así, empezar una segunda reunión no lo vuelve a cargar. Tampoco vuelve a calcular
+los SHA-256: son 650 MB y, con el modelo ya en memoria, solo congelarían el panel otra vez.
 
 Hay un solo hilo de trabajo por sesión, y por tanto una sola llamada a la vez. Aun así, el adaptador protege `recognize`
 con un cerrojo: así no depende de cómo use el puerto cada sesión.

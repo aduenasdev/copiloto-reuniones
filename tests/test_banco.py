@@ -635,3 +635,11 @@ def test_sostenida_con_errores_falla(
     monkeypatch.setattr(ev, "prepare", prepare)
     assert ev.main(["--minutos", "0"]) == 1
     assert "2 errores" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "-1", "media hora"])
+def test_sostenida_minutos_no_validos(value: str, capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        ev.main(["--minutos", value])
+    assert exit_info.value.code == 2
+    assert "no es un número de minutos válido" in capsys.readouterr().err
