@@ -47,6 +47,10 @@ specs:
 banco *args:
     uv run --frozen python -m scripts.banco.evaluar {{ args }}
 
+# Versión final: el .exe de Windows con los modelos dentro y su .zip, en dist\ (spec `ejecutable`)
+ejecutable *args:
+    uv run --frozen python -m scripts.empaquetar {{ args }}
+
 # Regenera las grabaciones del banco con las voces de Windows (Sabina y Raúl) y reescribe banco.toml
 banco-generar:
     uv run --frozen python -m scripts.banco.generar
