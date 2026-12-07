@@ -136,6 +136,7 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
 | `src/meeting_copilot/adapters/settings/` · `adapters/storage/` | Configuración en TOML (`%APPDATA%`) y reuniones en Markdown, con escritura atómica (ADR 0007) |
 | `src/meeting_copilot/ui/` | Panel: `panel.py` decide, `main_window.py` y los diálogos muestran, `bridge.py` pasa los avisos entre hilos, `theme.py` tiene los colores, `i18n/` los textos, `icons/` y `fonts/` |
+| `packaging/` · `scripts/empaquetar.py` | Receta de PyInstaller y empaquetado del `.exe` con los modelos verificados en `modelos\` junto a él (spec `ejecutable`). La aplicación empaquetada busca los modelos en la variable `MEETING_COPILOT_MODELOS`, después en esa carpeta y por último en `%LOCALAPPDATA%` |
 | `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
@@ -159,6 +160,7 @@ just banco-generar                      # regenera el banco (necesita las voces 
 just panel                              # abre el panel; `--falso`, sin hardware y todo en memoria
 just captura                            # micrófonos y salidas; `--segundos 5` mide niveles en vivo (no guarda audio)
 just modelos                            # estado de los modelos locales; `descargar <id>|todos` (red) y `verificar`
+just ejecutable                         # el .exe y su .zip en dist\ (versión final; modelos descargados antes)
 just fmt                                # arregla formato y lint automático
 just audit                              # vulnerabilidades en dependencias (necesita red)
 just openspec validate --all --strict   # specs

@@ -6,6 +6,7 @@ import dataclasses
 import hashlib
 import io
 import re
+import sys
 import threading
 import urllib.request
 from collections.abc import Iterator
@@ -149,6 +150,25 @@ def test_store_carpeta_raiz() -> None:
     assert store.models_root({"LOCALAPPDATA": "C:/L"}) == Path("C:/L/meeting-copilot/modelos")
     assert store.models_root({}).parts[-2:] == ("meeting-copilot", "modelos")
     assert isinstance(store.models_root(), Path)
+
+
+def test_store_carpeta_de_la_aplicacion_empaquetada(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exe = tmp_path / "Copiloto de reuniones" / "Copiloto de reuniones.exe"
+    exe.parent.mkdir()
+    assert store.bundled_root() is None  # sin empaquetar
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe))
+    bundled = exe.parent / "modelos"
+    assert store.bundled_root() == bundled
+    env = {"LOCALAPPDATA": "C:/L"}
+    # Sin carpeta al lado, como siempre.
+    assert store.models_root(env) == Path("C:/L/meeting-copilot/modelos")
+    bundled.mkdir()
+    assert store.models_root(env) == bundled
+    # La variable sigue mandando.
+    assert store.models_root({**env, "MEETING_COPILOT_MODELOS": "D:/otra"}) == Path("D:/otra")
 
 
 def write_model(root: Path, spec: ModelSpec = TINY) -> Path:
