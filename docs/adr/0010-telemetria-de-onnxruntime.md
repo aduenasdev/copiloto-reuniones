@@ -1,6 +1,6 @@
 # 0010. Telemetría de onnxruntime
 
-- Estado: propuesta (pendiente de la aprobación de Alejandro)
+- Estado: aceptada (aprobada por Alejandro el 7-dic-2026)
 - Fecha: 2026-12-07
 - Decide: Alejandro Dueñas
 - Desarrolla: ADR 0001 (todo local) y ADR 0006 (descarga de modelos)

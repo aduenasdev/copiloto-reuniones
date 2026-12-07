@@ -1,7 +1,8 @@
 """Contratos de arquitectura (spec `arquitectura`, ADR 0005).
 
 - Librerías externas: `core` solo importa la librería estándar, numpy y el propio `core`;
-  PySide6 solo en `ui`. import-linter no ve los paquetes que no están instalados: va aquí.
+  PySide6 solo en `ui`; onnxruntime solo en `adapters`. import-linter no ve los paquetes que no
+  están instalados: va aquí.
 - Entre paquetes: `.importlinter`. Aquí se comprueba que rompe con una importación prohibida.
 """
 
@@ -19,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "meeting_copilot"
 CORE_EXTERNAL_ALLOWED = frozenset({"numpy"})
 QT_MODULES = frozenset({"PySide6", "shiboken6"})
+ADAPTER_ONLY = frozenset({"onnxruntime"})
+"""Librerías de los motores: solo las importan los adaptadores (spec `deteccion-de-voz`)."""
 
 
 def module_name(path: Path) -> str:
@@ -72,6 +75,12 @@ def qt_violations(source: str, module: str) -> set[str]:
     return {name for name in imports(source, module) if name.split(".")[0] in QT_MODULES}
 
 
+def adapter_only_violations(source: str, module: str) -> set[str]:
+    if module.startswith("meeting_copilot.adapters."):
+        return set()
+    return {name for name in imports(source, module) if name.split(".")[0] in ADAPTER_ONLY}
+
+
 def package_files() -> list[Path]:
     return sorted(PACKAGE.rglob("*.py"))
 
@@ -99,6 +108,30 @@ def test_architecture_pyside6_solo_en_ui() -> None:
         if (bad := qt_violations(path.read_text(encoding="utf-8"), module_name(path)))
     }
     assert problems == {}
+
+
+def test_architecture_onnxruntime_solo_en_adaptadores() -> None:
+    problems = {
+        module_name(path): bad
+        for path in package_files()
+        if (bad := adapter_only_violations(path.read_text(encoding="utf-8"), module_name(path)))
+    }
+    assert problems == {}
+
+
+@pytest.mark.parametrize(
+    ("module", "flagged"),
+    [
+        ("meeting_copilot.app.live_session", True),
+        ("meeting_copilot.bootstrap", True),
+        ("meeting_copilot.ui.panel", True),
+        ("meeting_copilot.core.model", True),
+        ("meeting_copilot.adapters.vad.silero", False),
+    ],
+)
+def test_architecture_detecta_onnxruntime_fuera_de_adaptadores(module: str, flagged: bool) -> None:
+    source = "import onnxruntime as ort\nfrom onnxruntime.capi import _pybind_state\n"
+    assert bool(adapter_only_violations(source, module)) is flagged
 
 
 @pytest.mark.parametrize(

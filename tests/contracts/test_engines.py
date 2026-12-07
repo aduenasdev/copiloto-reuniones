@@ -12,6 +12,7 @@ import pytest
 from tests.synth import silence, tone
 
 from meeting_copilot.bootstrap import DETECTORS, GENERATORS, RECOGNIZERS
+from meeting_copilot.core.errors import EngineUnavailableError
 from meeting_copilot.core.model import (
     AudioFrame,
     ChatMessage,
@@ -33,22 +34,32 @@ def frames(speaker: Speaker, *chunks: float) -> list[AudioFrame]:
     return out
 
 
+def build[T](factory: Callable[[], T]) -> T:
+    """El motor, o la prueba saltada con el motivo si su modelo no está descargado."""
+    try:
+        return factory()
+    except EngineUnavailableError as exc:
+        pytest.skip(str(exc))
+
+
+@pytest.mark.usefixtures("real_models")
 @pytest.mark.parametrize("factory", DETECTORS.values(), ids=DETECTORS.keys())
 def test_contracts_detector_silencio_sin_voz(
     factory: Callable[[], VoiceActivityDetector],
 ) -> None:
-    vad = factory()
+    vad = build(factory)
     assert vad.flush() == []
     for start in (0.0, 0.5, 1.0):
         assert vad.feed(AudioFrame(Speaker.OTROS, silence(0.5), start)) == []
     assert vad.flush() == []
 
 
+@pytest.mark.usefixtures("real_models")
 @pytest.mark.parametrize("factory", DETECTORS.values(), ids=DETECTORS.keys())
 def test_contracts_detector_segmentos_dentro_de_lo_recibido(
     factory: Callable[[], VoiceActivityDetector],
 ) -> None:
-    vad = factory()
+    vad = build(factory)
     fed = frames(Speaker.YO, 0.5, 0.8, 0.5)
     segments = [s for frame in fed for s in vad.feed(frame)] + vad.flush()
     for segment in segments:

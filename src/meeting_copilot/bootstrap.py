@@ -7,6 +7,8 @@ su registro.
 
 from __future__ import annotations
 
+import functools
+import os
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,11 +17,22 @@ from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
+from meeting_copilot.adapters.models.catalog import SILERO
+from meeting_copilot.adapters.models.store import Status, models_root, ready_dir, status, verify
 from meeting_copilot.adapters.settings.fake import InMemorySettings
 from meeting_copilot.adapters.settings.toml_file import TomlSettings, documents_folder
 from meeting_copilot.adapters.storage.fake import InMemoryArchive
 from meeting_copilot.adapters.storage.markdown_archive import MarkdownArchive
 from meeting_copilot.adapters.vad.fake import FakeVoiceActivityDetector
+from meeting_copilot.adapters.vad.silero import (
+    LABEL as SILERO_LABEL,
+)
+from meeting_copilot.adapters.vad.silero import (
+    TELEMETRY_ENV,
+    SileroDetector,
+    SileroModel,
+    missing_model,
+)
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.app.session_setup import SessionSetup
 from meeting_copilot.core.errors import EngineUnavailableError
@@ -35,11 +48,46 @@ from meeting_copilot.core.ports import (
     VoiceActivityDetector,
 )
 
+# Telemetría de onnxruntime apagada antes de que nada lo importe (ADR 0010). El adaptador lo repite
+# justo antes de importarlo, por si se usa sin pasar por aquí.
+os.environ[TELEMETRY_ENV] = "1"
+
+
+def silero_folder() -> Path:
+    """La carpeta de Silero, solo si está completa y sus SHA-256 cuadran (ADR 0006)."""
+    root = models_root()
+    folder = ready_dir(SILERO, root)
+    if folder is None:
+        raise missing_model("no está descargado")
+    if problems := verify(SILERO, root):
+        raise missing_model(problems[0])
+    return folder
+
+
+@functools.cache
+def _silero_model(folder: Path) -> SileroModel:
+    """Un modelo por carpeta y proceso: lo comparten los detectores de las dos fuentes."""
+    return SileroModel(folder)
+
+
+def silero_detector() -> VoiceActivityDetector:
+    """Un detector Silero nuevo, con su propio estado, sobre el modelo compartido."""
+    return SileroDetector(_silero_model(silero_folder()))
+
+
+def silero_available() -> Notice | None:
+    """Comprobación ligera, por existencia y tamaño; los hashes se miran al crear el detector."""
+    if status(SILERO, models_root()) is Status.COMPLETO:
+        return None
+    return missing_model("no está descargado").notice
+
+
 AUDIO_DEVICES: Mapping[str, Callable[[], AudioDevices]] = {
     "fake": FakeAudioDevices,
     "wasapi": WasapiDevices,
 }
 DETECTORS: Mapping[str, Callable[[], VoiceActivityDetector]] = {
+    "silero": silero_detector,
     "fake": FakeVoiceActivityDetector,
 }
 RECOGNIZERS: Mapping[str, Callable[[], SpeechRecognizer]] = {
@@ -57,9 +105,9 @@ ARCHIVES: Mapping[str, Callable[[], MeetingArchive]] = {
     "memoria": InMemoryArchive,
 }
 
-ENGINE_LABELS: Mapping[str, str] = {"fake": "Fake"}
+ENGINE_LABELS: Mapping[str, str] = {"silero": SILERO_LABEL, "fake": "Fake"}
 """Nombre de cada motor en los selectores. Son nombres propios: no se traducen."""
-AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {}
+AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {"silero": silero_available}
 """Comprobación ligera de cada motor (por ejemplo, ¿está su modelo?). Sin entrada: disponible."""
 MEETINGS_FOLDER = "Copiloto de reuniones"
 """Carpeta de las reuniones dentro de Documentos (ADR 0007)."""

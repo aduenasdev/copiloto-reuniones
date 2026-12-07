@@ -24,14 +24,16 @@ Cada punto es un cambio de OpenSpec, en este orden:
      `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
 3. **`captura`:** hecho (PR #5). Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
    remuestreo a 16 kHz mono, aviso de fuente silenciada y `just captura`.
-4. **`configuracion`:** hecho en su PR (ADR 0007 y 0008). Es el producto mínimo A, elegido el 6-dic-2026 frente a
+4. **`configuracion`:** hecho (PR #6, ADR 0007, 0008 y 0009). Es el producto mínimo A, elegido el 6-dic-2026 frente a
    dos alternativas (estudio en `docs/estudio.md`, apartado 4):
    - panel PySide6 (`just panel`): vista en vivo con la hora de cada frase y la fila «transcribiendo», configuración
      de ocho campos con selectores salidos de los puertos, guardado en Markdown solo a petición, lista de reuniones,
      bandeja del sistema, tema claro y oscuro, e interfaz en inglés y español;
    - funciona ya con la captura real y los motores falsos.
-5. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
-   los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.
+5. **`deteccion-de-voz`:** hecho en su PR (ADR 0010). Silero en streaming con onnxruntime, sin onnx-asr; corta en
+   pausas de 0,7 s o a los 15 s, con 0,65 s de retraso. El banco mide el detector por sí solo (`[[detector]]` en
+   `umbrales.toml`).
+   - Pendiente para `transcripcion`: instalar `onnx-asr[cpu]` sin el extra `hub`, que trae `huggingface_hub`.
 6. **`transcripcion`:**
    - adaptador Parakeet v3 con onnx-asr del puerto `SpeechRecognizer` (Whisper small, de respaldo); el hilo aparte
      y las etiquetas Yo y Otros ya los pone `LiveSession`;
