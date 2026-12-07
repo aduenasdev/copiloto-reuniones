@@ -82,6 +82,46 @@ Qué se mide:
 Gana el que recoja más sin inventar, siempre que la de 60 minutos tarde menos de 3 minutos. Si ninguno lo cumple, se
 anota y se decide con los números. El ganador es la única entrada real del registro `GENERATORS`.
 
+#### Medición (7-dic-2026)
+
+Core 5 120U, 16 GB, sin gráfica dedicada; Ollama 0.40.21 en la CPU, `num_ctx` de 16K y temperatura 0,2.
+Orden: `uv run --frozen python -m scripts.resumen.medir --modelo <modelo> --salida <carpeta>`.
+
+| Reunión | Modelo | Partes | Tokens leídos | Lee (tok/s) | Escribe (tok/s) | Primer texto | Total |
+|---|---|---|---|---|---|---|---|
+| 10 min | Qwen3.5 4B | 1 | 3 247 | 20,1 | 5,0 | 2,8 min | 4,1 min (1) |
+| 10 min | Gemma 4 E4B | 1 | 3 214 | 35,7 | 6,3 | 2,1 min | 2,8 min (2) |
+| 30 min | Qwen3.5 4B | 1 | 8 869 | 19,2 | 4,1 | 7,7 min | 9,4 min |
+| 30 min | Gemma 4 E4B | 1 | 8 765 | 37,5 | 5,1 | 3,9 min | 5,5 min |
+| 60 min | Qwen3.5 4B | 2 | 17 961 | 21,7 | 4,9 | 19,3 min | 21,9 min |
+| 60 min | Gemma 4 E4B | 2 | 17 758 | 37,4 | 6,4 | 12,4 min | 14,6 min |
+
+(1) Primera pasada, con la descarga de Gemma en marcha; en la segunda, Ollama reutilizó la lectura y no cuenta.
+(2) Incluye 33 s de carga del modelo.
+
+Memoria según `/api/ps`: 3,4 GB Qwen y 2,0 GB Gemma, todo en la CPU (Gemma ocupa 6,6 GB en disco: la cifra de
+Ollama no cuenta todo lo que tiene mapeado).
+
+Calidad, puntuada a mano con los `.toml` de `tests/resumen/` (decisiones acertadas, tareas acertadas, inventos):
+
+| Reunión | Qwen3.5 4B | Gemma 4 E4B |
+|---|---|---|
+| 10 min | 3/3 · 5/7 · 1 | 3/3 · 5/7 · 0 |
+| 30 min | 5/9 · 7/13 · 2 | 7/9 · 8/13 · 0 |
+| 60 min | 11/15 · 16/30 · 6 | 11/15 · 15/30 · 7 |
+
+- Qwen, en la de 30 minutos, dice «se mantiene el pago online», lo contrario de lo acordado. Gemma no da por buena
+  ninguna de las cifras descartadas.
+- En la de 60 minutos los dos recogen la mitad de las tareas, con responsables y fechas cambiados. Gemma pone como
+  decididas las dos versiones de la decisión que cambia en el minuto 45. El fallo está sobre todo al juntar las
+  partes: las instrucciones de unir no dicen que lo último manda.
+
+**Conclusión: ninguno cumple el límite de 3 minutos.** Gemma 4 E4B es mejor en velocidad (1,5 veces más rápido) y en
+inventos, pero en este equipo una reunión de 30 minutos tarda 5,5 minutos en resumirse y una de una hora, 15. Por
+lentitud, el cambio se queda aquí, sin PR (decisión de Alejandro del 7-dic-2026). `TEXT_MODEL` sigue en Qwen3.5 4B,
+provisional: si se retoma, el candidato es Gemma 4 E4B, pendiente de aceptar sus términos de uso (no es Apache-2.0),
+y antes hay que arreglar las instrucciones de unir.
+
 ### 5. Caso de uso en `app/summary.py`
 
 `Summarizer(generator, listener)` hace el trabajo en su propio hilo:
@@ -196,7 +236,9 @@ pregunta de siempre lo protege. No hay autoguardado.
 
 ## Open Questions
 
-- ¿Qwen3.5 4B o Gemma 4 E4B? La medición (decisión 4).
-- ¿`num_ctx` de 16K u otro? La medición (decisión 6).
+- ~~¿Qwen3.5 4B o Gemma 4 E4B?~~ Medido (decisión 4): Gemma 4 E4B es mejor, pero ninguno es lo bastante rápido en
+  la CPU. Si se retoma: aceptar los términos de Gemma, arreglar las instrucciones de unir y volver a medir la de 60
+  minutos.
+- `num_ctx` de 16K: basta, porque la reunión de 60 minutos va en dos partes. No se ha medido otro valor.
 - ~~¿Resumen automático al parar, o con un botón «Resumir»?~~ Automático al parar, con Cancelar (decidido por
   Alejandro el 7-dic-2026).
