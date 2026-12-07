@@ -198,5 +198,5 @@ pregunta de siempre lo protege. No hay autoguardado.
 
 - ¿Qwen3.5 4B o Gemma 4 E4B? La medición (decisión 4).
 - ¿`num_ctx` de 16K u otro? La medición (decisión 6).
-- ¿Resumen automático al parar, o solo con un botón «Resumir»? Esta propuesta lo hace automático, con Cancelar. Lo
-  confirma Alejandro al aprobar.
+- ~~¿Resumen automático al parar, o con un botón «Resumir»?~~ Automático al parar, con Cancelar (decidido por
+  Alejandro el 7-dic-2026).

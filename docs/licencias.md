@@ -1,6 +1,6 @@
 # Licencias de modelos y proyectos de referencia
 
-Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota aquí.
+Comprobado el 7-dic-2026. Antes de añadir un modelo o una librería, se anota aquí.
 
 | Componente | Uso | Licencia | Obligación |
 |---|---|---|---|
@@ -16,8 +16,9 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | onnxruntime (1.32) | Ejecución de los modelos | MIT | Conservar el aviso de copyright. Trae telemetría: se apaga y se vigila (ADR 0010) |
 | onnx-asr (0.12, sin extras) | Ejecución de Parakeet | MIT | Conservar el aviso de copyright. Trae una descarga de Hugging Face que no puede funcionar sin `huggingface_hub` (ADR 0011) |
 | pyannote community-1 (fase 3) | Separar voces | CC-BY-4.0, con acceso protegido en Hugging Face | Citar y aceptar sus condiciones con una cuenta |
-| Qwen (fase 2) | Respuestas | Apache-2.0 | Conservar el aviso y la licencia |
-| Gemma (fase 2) | Respuestas | Términos de uso de Gemma | Revisar sus términos antes de distribuir |
+| Qwen3.5 4B (Alibaba) | Resumen al parar, en Ollama (provisional hasta la medición) | Apache-2.0 | Conservar el aviso y la licencia. El programa no lo distribuye: lo descarga el usuario con `ollama pull` |
+| Gemma 4 E4B (Google) | Candidato del resumen, en la medición | Términos de uso de Gemma | Revisar sus términos antes de distribuir |
+| Ollama | Servidor local del modelo de texto; programa aparte, que instala el usuario | MIT | Ninguna para este repositorio: no se distribuye con él |
 | Natively | Solo referencia | AGPL-3.0 | No copiar código |
 | jiwer | Error por palabra en el banco de audio (desarrollo) | Apache-2.0 | Conservar el aviso y la licencia |
 | Voces de Windows (Sabina y Raúl, OneCore) | Grabaciones sintéticas del banco de audio | Parte de la licencia de Windows | Solo como datos de prueba de este repositorio privado; antes de publicarlo o distribuir las grabaciones, revisar los términos de Microsoft |

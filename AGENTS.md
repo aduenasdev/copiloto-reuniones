@@ -72,7 +72,9 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   onnxruntime trae telemetría: se apaga desde la aplicación y `tests/test_local_only.py` falla si sus binarios traen
   un cliente de red (ADR 0010). onnx-asr trae una descarga de Hugging Face: va sin extras, así que
   `huggingface_hub` no se instala (`just check` falla si aparece), y solo `adapters/asr/parakeet.py` lo importa
-  (ADR 0011).
+  (ADR 0011). El modelo de texto del resumen es Ollama, un programa aparte: `adapters/llm/ollama.py` es el único
+  módulo que usa `http.client`, solo hacia `127.0.0.1`, rechaza los modelos en la nube y solo lo importa
+  `bootstrap.py` (ADR 0012; lo vigila `tests/test_local_only.py`).
 - **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
   nunca lo que se dijo.
 - **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
@@ -133,6 +135,8 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `typings/` | Stubs de tipos de librerías que no traen los suyos (PyAudioWPatch y onnxruntime) |
 | `src/meeting_copilot/adapters/asr/` | Motores de voz: Parakeet v3 con onnx-asr (`parakeet.py`, ADR 0011) y el falso |
 | `src/meeting_copilot/adapters/vad/` | Detectores de voz: Silero en streaming con onnxruntime (`silero.py`, ADR 0010) y el falso |
+| `src/meeting_copilot/adapters/llm/` | Modelos de texto: Ollama en `127.0.0.1` (`ollama.py`, ADR 0012) y el falso |
+| `src/meeting_copilot/app/summary.py` | Resumen al parar: hilo propio, por partes si no cabe y cancelable |
 | `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
 | `src/meeting_copilot/adapters/settings/` · `adapters/storage/` | Configuración en TOML (`%APPDATA%`) y reuniones en Markdown, con escritura atómica (ADR 0007) |
 | `src/meeting_copilot/ui/` | Panel: `panel.py` decide, `main_window.py` y los diálogos muestran, `bridge.py` pasa los avisos entre hilos, `theme.py` tiene los colores, `i18n/` los textos, `icons/` y `fonts/` |

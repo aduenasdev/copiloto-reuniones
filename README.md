@@ -10,8 +10,9 @@ fase sugerirá respuestas rápidas.
 [tema claro](docs/img/panel-claro.png): el panel sigue al de Windows.</sub>
 
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. La única conexión es la descarga de los
-modelos, que se hace una vez y solo cuando la pides (ADR 0006). Nunca se guarda audio, y la transcripción solo se
-guarda cuando pulsas Guardar.
+modelos, que se hace una vez y solo cuando la pides (ADR 0006). El resumen lo escribe un modelo de texto que corre
+en tu equipo con Ollama, y el programa solo habla con él en `127.0.0.1` (ADR 0012). Nunca se guarda audio, y la
+transcripción solo se guarda cuando pulsas Guardar.
 
 ## Estado
 
@@ -25,7 +26,8 @@ En desarrollo, fase 1. El plan está en [docs/plan.md](docs/plan.md).
 | Panel: vista en vivo, configuración, reuniones guardadas y bandeja del sistema (`just panel`) | Hecho |
 | Detector de voz Silero (corta cada frase en las pausas) | Hecho |
 | Motor de voz Parakeet v3 (texto unos 0,5 s después de cada corte) | Hecho |
-| Resumen al terminar y respuestas rápidas | Pendiente (fase 2) |
+| Resumen al parar, con un modelo de texto local (Ollama) | Hecho; falta elegir el modelo con la medición |
+| Respuestas rápidas | Pendiente (fase 2) |
 
 ## Requisitos
 
@@ -52,6 +54,23 @@ Los modelos se ejecutan con onnxruntime, de Microsoft, que trae telemetría acti
 apaga al arrancar y nunca abre conexiones hacia fuera, y una prueba lo vigila en cada versión. Aun así, onnxruntime
 puede dejar un evento de uso del motor (versión y tiempos, nunca audio ni texto) a la telemetría de Windows, que lo
 envía o no según la configuración de datos de diagnóstico de Windows ([ADR 0010](docs/adr/0010-telemetria-de-onnxruntime.md)).
+
+## Resumen al parar (opcional)
+
+Al pulsar Parar, si hay un modelo de texto elegido en Configuración, el panel escribe un resumen con las decisiones,
+las tareas y los temas, encima de las frases. Se puede cancelar, y se guarda con la reunión al pulsar Guardar. Sin
+modelo de texto («Ninguno», lo que sale si no tienes Ollama) todo funciona igual, sin resumen.
+
+1. Instala [Ollama](https://ollama.com/download) para Windows.
+2. Apaga sus modelos en la nube: define la variable de entorno de usuario `OLLAMA_NO_CLOUD=1` y vuelve a abrir
+   Ollama. El panel, además, rechaza cualquier modelo en la nube.
+3. Descarga el modelo, una sola vez: `ollama pull qwen3.5:4b` (unos 3 GB). Si falta, Configuración te dice la orden
+   exacta.
+4. En Configuración, elige el modelo de texto.
+
+Ollama es un programa aparte, con su propia red: descarga los modelos cuando se lo pides y busca actualizaciones de
+sí mismo. El texto de la reunión no sale del equipo, porque el panel solo habla con Ollama en `127.0.0.1` y nunca usa
+un modelo en la nube; lo que Ollama haga por su cuenta depende de su configuración ([ADR 0012](docs/adr/0012-modelo-de-texto-local-con-ollama.md)).
 
 ## Órdenes
 

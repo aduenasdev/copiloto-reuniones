@@ -39,20 +39,20 @@ Cada punto es un cambio de OpenSpec, en este orden:
    - Pendiente: Whisper small de respaldo, en su propio cambio si Parakeet falla en reuniones reales.
    - Pendiente si la prueba real lo pide: transcribir en un hilo aparte de la detección (hoy comparten el de
      `LiveSession`).
-7. **`resumen`:** al pulsar Parar, un modelo local (Ollama en `127.0.0.1`) resume decisiones y tareas y lo guarda
-   arriba del Markdown. Va después de `transcripcion`, porque solo tiene sentido con el motor de voz real, y adelanta
-   de la fase 2 el adaptador `TextGenerator` (ADR propio, porque mete una librería de red local).
+7. **`resumen`:** hecho en su PR (ADR 0012). Al pulsar Parar, un modelo local (Ollama en `127.0.0.1`, solo con
+   `http.client`) resume decisiones, tareas y temas en un hilo aparte, con el texto a la vista mientras se escribe,
+   Cancelar y reuniones largas por partes; se guarda encima de las frases del Markdown. Adelanta de la fase 2 el
+   adaptador `TextGenerator`.
+   - Pendiente: medir Qwen3.5 4B y Gemma 4 E4B con las transcripciones de `tests/resumen/` y fijar el ganador en
+     `bootstrap.py` (hoy, Qwen3.5 4B de forma provisional).
 
 Se da por buena cuando, en una llamada real de 10 minutos con 2-3 personas y auriculares, el texto aparece como mucho
 2 s después de cada pausa, sin frases inventadas, y la transcripción se guarda al pulsar Guardar.
 
 ## Fase 2 · Respuestas rápidas
 
-- Medir Qwen3.5 4B y Gemma 4 E4B con Ollama en el portátil (tokens por segundo y calidad en español) mientras
-  transcribe.
-- Adaptador `adapters/llm/` del puerto `TextGenerator` con la API de chat compatible con OpenAI, solo contra
-  `127.0.0.1` (Ollama, llama.cpp server, LM Studio o Foundry Local, según la medición). Mete una librería de red:
-  ADR propio y aprobación de Alejandro.
+- Medir el modelo del resumen mientras transcribe (tokens por segundo y calidad en español), con el adaptador de
+  Ollama que ya hay (`adapters/llm/ollama.py`, ADR 0012).
 - Botón «Sugerir» y aviso cuando Otros hace una pregunta, con los últimos minutos de conversación y un fichero de
   contexto del usuario. El texto aparece mientras se genera.
 
