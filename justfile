@@ -55,6 +55,10 @@ banco-generar:
 captura *args:
     uv run --frozen python -m scripts.captura {{ args }}
 
+# Abre el panel. `just panel --falso`: audio, configuración y reuniones falsos y en memoria
+panel *args:
+    uv run --frozen python -m meeting_copilot {{ args }}
+
 # Modelos locales: `just modelos` (estado), `just modelos descargar <modelo>|todos` (necesita red, ADR 0006)
 # y `just modelos verificar`
 modelos *args:

@@ -66,14 +66,22 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   hablará con un servidor local de modelos. Los modelos se descargan solo con `just modelos descargar` (ADR 0006):
   `adapters/models/download.py` es el único módulo con red, solo con `urllib.request`, solo hacia Hugging Face por
   HTTPS, con revisión fijada y SHA-256 por fichero, y solo lo importa `adapters/models/cli.py`. Las pruebas lo hacen
-  cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. La aplicación carga los modelos desde
+  cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. `PySide6.QtNetwork` cuenta como red;
+  solo `ui/single_instance.py` importa de él `QLocalServer` y `QLocalSocket`, una tubería local del usuario, no red
+  (ADR 0009). La aplicación carga los modelos desde
   su carpeta y nunca descarga nada por su cuenta.
 - **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
   nunca lo que se dijo.
 - **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
   busca y no se modifica: el gancho del agente lo bloquea.
-- **Idioma:** todo en español (docs, specs, commits, interfaz, comentarios y mensajes de error). En inglés solo los
-  identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+- **Idioma:** todo en español (docs, specs, commits, comentarios, logs y mensajes de las órdenes de desarrollo). En
+  inglés solo los identificadores del código, los encabezados estructurales de OpenSpec y las palabras SHALL/MUST.
+  **La interfaz del panel es multidioma** (ADR 0008):
+  - sus textos están en `ui/i18n/`, en una dataclass `Texts` con un módulo por idioma; inglés por defecto e idioma de
+    Windows si hay módulo;
+  - ningún texto visible va escrito en un widget: se añade a `Texts` y a todos los idiomas;
+  - un idioma nuevo es copiar `es.py` y traducirlo;
+  - `core` y `app` no traducen: dan códigos (`NoticeCode`) y la interfaz los convierte en texto.
 - **Arquitectura hexagonal** (ADR 0005; `.importlinter` y `tests/test_architecture.py`):
   - `core` tiene el dominio y los puertos (`Protocol`), con solo la librería estándar y numpy;
   - `app` (casos de uso) solo conoce `core`;
@@ -121,6 +129,8 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `src/meeting_copilot/adapters/audio/` | Fuentes de audio: WASAPI con PyAudioWPatch (`wasapi.py`), remuestreo a 16 kHz (`resample.py`), WAV y falsas |
 | `typings/` | Stubs de tipos de librerías que no traen los suyos (PyAudioWPatch) |
 | `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
+| `src/meeting_copilot/adapters/settings/` · `adapters/storage/` | Configuración en TOML (`%APPDATA%`) y reuniones en Markdown, con escritura atómica (ADR 0007) |
+| `src/meeting_copilot/ui/` | Panel: `panel.py` decide, `main_window.py` y los diálogos muestran, `bridge.py` pasa los avisos entre hilos, `theme.py` tiene los colores, `i18n/` los textos, `icons/` y `fonts/` |
 | `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
@@ -141,6 +151,7 @@ just check                              # todo; termina en verde o dice qué fal
 just test -k nombre                     # una prueba
 just banco --vad fake --asr fake        # métricas de un detector y un motor con el banco de audio
 just banco-generar                      # regenera el banco (necesita las voces Sabina y Raúl)
+just panel                              # abre el panel; `--falso`, sin hardware y todo en memoria
 just captura                            # micrófonos y salidas; `--segundos 5` mide niveles en vivo (no guarda audio)
 just modelos                            # estado de los modelos locales; `descargar <id>|todos` (red) y `verificar`
 just fmt                                # arregla formato y lint automático
@@ -168,6 +179,11 @@ just openspec validate --all --strict   # specs
   abierta antes de instalarlos no los ve: hay que abrir otra.
 - **`VIRTUAL_ENV` de otro proyecto:** uv avisa y usa el `.venv` de este. No pasa nada.
 - **`just` en Windows usa PowerShell** (`windows-shell`): en las recetas no vale la sintaxis de bash.
+- **Fuentes del panel:** Sora y Atkinson Hyperlegible Next no tienen «●», «⋯», «↓», «✓», «✗» ni «→». Un texto
+  de `Texts` con ellos sale con cajas vacías; para eso hay iconos SVG. `test_idiomas` lo comprueba.
+- **Pruebas de la interfaz:** sin ventanas (`QT_QPA_PLATFORM=offscreen`, en `tests/conftest.py`) y con el panel de
+  `tests/panel_kit.py`. La pregunta de guardar y la confirmación de borrar se sustituyen (`ask_save`,
+  `confirm_delete`): un diálogo modal real bloquearía la prueba.
 - **`openspec archive` con una capacidad nueva** deja en `openspec/specs/<capacidad>/spec.md` un `## Purpose` de
   relleno («TBD…»), y `validate --strict` lo rechaza. Hay que escribirlo en el mismo commit de archivo, antes de
   subir.

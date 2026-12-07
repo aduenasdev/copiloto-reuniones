@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Copiloto de reuniones · maqueta del panel (cambio configuracion)</title>
+<style>
+  /* Paleta de alejandroduenasreal.me: «noche» (oscuro) y «día» (claro), acento verde menta.
+     Por defecto sigue al sistema; data-theme en <html> la fuerza, como hará la opción Tema del panel. */
+  :root { --page:#121413; --bg:#1b1d1c; --panel:#212322; --raised:#2a2c2b; --line:#343736;
+    --text:#edefee; --text2:#bcbdbc; --muted:#989a99; --accent:#3fcf8e; --on-accent:#1b1d1c;
+    --yo:#3fcf8e; --otros:#edefee; --otros-bar:#bcbdbc; --rec:#ff6b6b; --bad:#ff7a7a;
+    --warn:#e8c547; --warn-bg:#2a2818; --warn-line:#4d4520; --titlebar:#161817; --hover:#242625;
+    --sel:#1f3a2d; --reader:#181a19; --rowline:#262827; --shadow:var(--shadow); --menu:#212322;
+    --menu-line:#3d403f; --off:#6b6d6c; --desk1:#1f2a25; --desk2:#151917; --taskbar:rgba(22,24,23,.96); }
+  @media (prefers-color-scheme: light) { :root:not([data-theme=noche]) { --page:#e9eae9; --bg:#fdfdfd; --panel:#f4f5f4; --raised:var(--on-accent)fff; --line:#dcdddc;
+    --text:#030303; --text2:#464646; --muted:#696969; --accent:#3fcf8e; --on-accent:#030303;
+    --yo:#0e7e4e; --otros:#030303; --otros-bar:#696969; --rec:#c62828; --bad:#c62828;
+    --warn:#7a5d00; --warn-bg:var(--on-accent)6d1; --warn-line:#ecd98a; --titlebar:#eeefee; --hover:#f0f1f0;
+    --sel:#d9f5e7; --reader:#fafafa; --rowline:#ececec; --shadow:rgba(0,0,0,.18); --menu:var(--on-accent)fff;
+    --menu-line:#dcdddc; --off:#a0a0a0; --desk1:#cfe9dc; --desk2:#e9eef0; --taskbar:rgba(243,244,243,.96); } }
+  :root[data-theme=dia] { --page:#e9eae9; --bg:#fdfdfd; --panel:#f4f5f4; --raised:var(--on-accent)fff; --line:#dcdddc;
+    --text:#030303; --text2:#464646; --muted:#696969; --accent:#3fcf8e; --on-accent:#030303;
+    --yo:#0e7e4e; --otros:#030303; --otros-bar:#696969; --rec:#c62828; --bad:#c62828;
+    --warn:#7a5d00; --warn-bg:var(--on-accent)6d1; --warn-line:#ecd98a; --titlebar:#eeefee; --hover:#f0f1f0;
+    --sel:#d9f5e7; --reader:#fafafa; --rowline:#ececec; --shadow:rgba(0,0,0,.18); --menu:var(--on-accent)fff;
+    --menu-line:#dcdddc; --off:#a0a0a0; --desk1:#cfe9dc; --desk2:#e9eef0; --taskbar:rgba(243,244,243,.96); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: var(--page); color: var(--text);
+         font: 13px/1.45 "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif; }
+  h1 { font: 600 20px/1.3 Sora, "Segoe UI", sans-serif; margin: 0 0 4px; }
+  .ask .q, .section, th { font-family: Sora, "Segoe UI", sans-serif; }
+  .themes { display: flex; gap: 6px; margin: 0 0 22px; }
+  .themes button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .intro { color: var(--muted); margin: 0 0 28px; max-width: 900px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
+  .caption { color: var(--muted); font-size: 12px; margin: 10px 2px 0; max-width: 560px; }
+  .caption b { color: var(--text); font-weight: 600; }
+
+  /* Ventana de Windows */
+  .win { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+         box-shadow: 0 12px 40px var(--shadow); }
+  .titlebar { display: flex; align-items: center; height: 32px; padding: 0 0 0 12px;
+              background: var(--titlebar); font-size: 12px; color: var(--muted); }
+  .titlebar .t { flex: 1; }
+  .titlebar .pin { color: var(--accent); margin-right: 10px; font-size: 11px; }
+  .titlebar .ctl { width: 44px; text-align: center; line-height: 32px; }
+  .titlebar .ctl.x:hover { background: #c42b1c; color: #fff; }
+
+  button, .btn { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line);
+                 border-radius: 6px; padding: 6px 12px; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.stop { background: var(--rec); border-color: var(--rec); color: #fff; }
+  .btn.icon { padding: 6px 9px; }
+  .btn[disabled] { opacity: .45; }
+
+  /* Vista en vivo */
+  .live { width: 560px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel);
+             border-bottom: 1px solid var(--line); }
+  .rec { display: flex; align-items: center; gap: 6px; color: var(--rec); font-weight: 600; }
+  .rec .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rec);
+              animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .timer { font-variant-numeric: tabular-nums; color: var(--text); margin-left: 4px; font-weight: 400; }
+  .spacer { flex: 1; }
+  .title-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; background: var(--panel); }
+  .title-row label { color: var(--muted); }
+  input.text { flex: 1; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+               border-radius: 6px; padding: 5px 8px; }
+  .meters { padding: 6px 12px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .meter { display: grid; grid-template-columns: 46px 150px 1fr; align-items: center; gap: 8px; margin: 3px 0; }
+  .who { font-weight: 600; }
+  .who.yo { color: var(--yo); } .who.otros { color: var(--otros); }
+  .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; }
+  .bar.yo i { background: var(--yo); } .bar.otros i { background: var(--otros-bar); }
+  .dev { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .transcript { height: 300px; overflow: hidden; position: relative; padding: 6px 0; }
+  .row { display: grid; grid-template-columns: 70px 46px 1fr; gap: 8px; padding: 5px 12px; }
+  .row:hover { background: var(--hover); }
+  .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row.pending .txt { color: var(--muted); font-style: italic; }
+  .spin { display: inline-block; letter-spacing: 1px; animation: dots 1.2s infinite; }
+  @keyframes dots { 50% { opacity: .3; } }
+  .newbtn { position: absolute; right: 14px; bottom: 10px; background: var(--accent); color: var(--on-accent);
+            border-radius: 14px; padding: 4px 12px; font-size: 12px; box-shadow: 0 2px 8px var(--shadow); }
+
+  .banner { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; background: var(--warn-bg);
+            color: var(--warn); border-top: 1px solid var(--warn-line); }
+  .banner .close { margin-left: auto; color: var(--muted); }
+  .status { display: flex; gap: 14px; padding: 6px 12px; background: var(--titlebar); color: var(--muted); font-size: 12px; }
+  .status .unsaved { color: var(--warn); }
+
+  /* Diálogo de configuración */
+  .config { width: 560px; }
+  .body { padding: 14px 16px 6px; }
+  .section { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; margin: 10px 0 6px; }
+  .field { display: grid; grid-template-columns: 120px 1fr 92px; align-items: center; gap: 10px; margin: 7px 0; }
+  .field > label { color: var(--text); }
+  .select { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+            padding: 5px 26px 5px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .select::after { content: "▾"; position: absolute; right: 9px; color: var(--muted); }
+  .select.disabled { color: var(--muted); opacity: .6; }
+  .ok { color: var(--yo); } .bad { color: var(--bad); } .gray { color: var(--muted); }
+  .hint { grid-column: 2 / 4; margin-top: -4px; font-size: 12px; color: var(--muted); }
+  .hint code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+               color: var(--text); font-family: Consolas, monospace; font-size: 11.5px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .box { width: 15px; height: 15px; border-radius: 3px; background: var(--accent); color: var(--on-accent);
+         font-size: 11px; line-height: 15px; text-align: center; }
+  .footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: var(--panel);
+            border-top: 1px solid var(--line); margin-top: 10px; }
+  .footer .note { margin-right: auto; color: var(--muted); font-size: 12px; align-self: center; }
+  .linkbtn { color: var(--accent); font-size: 12px; }
+
+  /* Reuniones */
+  .meetings { width: 620px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 12px;
+       background: var(--panel); border-bottom: 1px solid var(--line); }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--rowline); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  tr.sel td { background: var(--sel); }
+  tr.broken td { color: var(--bad); }
+  .reader { height: 170px; overflow: hidden; border-top: 1px solid var(--line); background: var(--reader); padding: 6px 0; }
+
+  /* Bandeja del sistema */
+  .desk { width: 560px; height: 330px; position: relative; border-radius: 8px; overflow: hidden;
+          background: linear-gradient(135deg, var(--desk1), var(--desk2)); box-shadow: 0 12px 40px var(--shadow); }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: var(--taskbar);
+             border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 14px;
+             padding: 0 12px; color: var(--muted); font-size: 12px; }
+  .tray { position: relative; width: 26px; height: 26px; border-radius: 5px; background: var(--raised);
+          display: grid; place-items: center; outline: 1px solid var(--accent); }
+  .tray svg { width: 18px; height: 18px; }
+  .tray .live { position: absolute; right: 2px; bottom: 2px; width: 8px; height: 8px; border-radius: 50%;
+                background: var(--rec); border: 1.5px solid var(--titlebar); }
+  .tip { position: absolute; right: 292px; bottom: 48px; background: var(--menu); border: 1px solid var(--line);
+         border-radius: 4px; padding: 3px 8px; font-size: 12px; color: var(--text); }
+  .menu { position: absolute; right: 44px; bottom: 46px; width: 230px; background: var(--menu); border: 1px solid var(--menu-line);
+          border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px var(--shadow); }
+  .menu div { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 5px; }
+  .menu div.hl { background: var(--accent); color: var(--on-accent); }
+  .menu div.off { color: var(--off); }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+  .menu .k { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .toast { position: absolute; left: 14px; top: 14px; width: 300px; background: var(--menu); border: 1px solid var(--menu-line);
+           border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px var(--shadow); }
+  .toast .h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .toast .m { font-weight: 600; } .toast .s { color: var(--muted); font-size: 12px; }
+  .icons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; width: 560px; }
+  .ico { width: 64px; text-align: center; color: var(--muted); font-size: 11px; }
+  .ico span { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 4px; border-radius: 8px;
+              background: var(--raised); border: 1px solid var(--line); }
+  .ico svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 1.8;
+             stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Pregunta al parar */
+  .ask { width: 420px; }
+  .ask .body { padding: 18px 18px 8px; }
+  .ask .q { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .ask p { color: var(--muted); margin: 0; }
+</style>
+</head>
+<body>
+<h1>Copiloto de reuniones: maqueta del panel</h1>
+<p class="intro">Cambio <b>configuracion</b>, producto mínimo A: vista en vivo, configuración mínima, guardado en Markdown y
+lista de reuniones. Es una maqueta estática en HTML, para decidir el diseño. El panel real se hará con PySide6
+(ADR 0003). Los colores son los de alejandroduenasreal.me: modo oscuro («noche») y claro («día») con el
+acento verde menta. Las fuentes son Sora (títulos) y Atkinson Hyperlegible Next (texto); si no están instaladas, se ve
+Segoe UI. Por defecto sigue el tema de Windows, y se puede forzar en Configuración → Tema.</p>
+<div class="themes"><button class="on" data-t="">Como el sistema</button><button data-t="noche">Oscuro</button><button data-t="dia">Claro</button></div>
+<script>
+  document.querySelectorAll('.themes button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.themes button').forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.t) document.documentElement.setAttribute('data-theme', b.dataset.t);
+    else document.documentElement.removeAttribute('data-theme');
+  });
+</script>
+
+<div class="grid">
+
+<!-- 1. VISTA EN VIVO -->
+<div>
+<div class="win live">
+  <div class="titlebar"><span class="t">Copiloto de reuniones</span><span class="pin">📌 siempre encima</span>
+    <span class="ctl">—</span><span class="ctl">☐</span><span class="ctl x">✕</span></div>
+  <div class="toolbar">
+    <span class="btn stop">■ Parar</span>
+    <span class="rec"><span class="dot"></span>Escuchando <span class="timer">00:12:41</span></span>
+    <span class="spacer"></span>
+    <span class="btn">💾 Guardar</span>
+    <span class="btn icon" title="Configuración (bloqueada mientras graba)" style="opacity:.45">⚙</span>
+    <span class="btn icon" title="Reuniones">🗂</span>
+  </div>
+  <div class="title-row"><label>Título</label><input class="text" value="Revisión de presupuesto"></div>
+  <div class="meters">
+    <div class="meter"><span class="who yo">Yo</span><span class="bar yo"><i style="width:38%"></i></span>
+      <span class="dev">Varios micrófonos (Realtek(R) Audio)</span></div>
+    <div class="meter"><span class="who otros">Otros</span><span class="bar otros"><i style="width:72%"></i></span>
+      <span class="dev">Altavoces (Realtek(R) Audio)</span></div>
+  </div>
+  <div class="transcript">
+    <div class="row"><span class="time">10:30:12</span><span class="who otros">Otros</span><span class="txt">Buenos días a todos, empezamos cuando queráis.</span></div>
+    <div class="row"><span class="time">10:30:18</span><span class="who yo">Yo</span><span class="txt">Perfecto. ¿Revisamos primero el presupuesto?</span></div>
+    <div class="row"><span class="time">10:30:25</span><span class="who otros">Otros</span><span class="txt">Sí. El capítulo dos sube un diez por ciento por las licencias nuevas.</span></div>
+    <div class="row"><span class="time">10:30:37</span><span class="who yo">Yo</span><span class="txt">¿Eso incluye el soporte del segundo año?</span></div>
+    <div class="row"><span class="time">10:30:41</span><span class="who otros">Otros</span><span class="txt">No, el soporte va aparte; lo pasamos por correo esta tarde.</span></div>
+    <div class="row"><span class="time">10:30:52</span><span class="who yo">Yo</span><span class="txt">Vale, entonces lo cerramos el jueves.</span></div>
+    <div class="row pending"><span class="time">10:30:58</span><span class="who otros">Otros</span><span class="txt"><span class="spin">⋯</span> transcribiendo (6,2 s)</span></div>
+    <span class="newbtn">↓ Nuevas frases</span>
+  </div>
+  <div class="banner">⚠ <span>La fuente Otros solo entrega silencio absoluto: ¿está silenciada la salida o el micrófono, o es otro dispositivo?</span><span class="close">✕</span></div>
+  <div class="status"><span>Parakeet v3 · Silero VAD</span><span>42 frases</span><span class="unsaved">● sin guardar</span></div>
+</div>
+<p class="caption"><b>1. Vista en vivo (ventana principal).</b> Cada frase sale con la hora de reloj y el hablante en su
+color. La última fila es la voz que el motor está transcribiendo: se cambia por la frase cuando llega. Si has subido a
+leer, la lista no se mueve y sale «↓ Nuevas frases». «● Escuchando» y el cronómetro son el aviso visible de la decisión 51.
+La configuración se bloquea mientras graba.</p>
+</div>
+
+<!-- 2. CONFIGURACIÓN -->
+<div>
+<div class="win config">
+  <div class="titlebar"><span class="t">Configuración</span><span class="ctl x">✕</span></div>
+  <div class="body">
+    <div class="section">AUDIO</div>
+    <div class="field"><label>Micrófono (Yo)</label><span class="select">Varios micrófonos (Realtek(R) Audio)</span>
+      <span class="bar yo"><i style="width:30%"></i></span></div>
+    <div class="field"><label>Salida (Otros)</label><span class="select">Altavoces (Realtek(R) Audio)</span>
+      <span class="bar otros"><i style="width:12%"></i></span></div>
+    <div class="field"><span></span><span class="linkbtn">↻ Volver a buscar dispositivos</span><span></span></div>
+
+    <div class="section">MOTORES</div>
+    <div class="field"><label>Detector de voz</label><span class="select">Silero VAD · MIT</span><span class="ok">✓ listo</span></div>
+    <div class="field"><label>Motor de voz</label><span class="select">Parakeet TDT 0.6B v3 (int8) · CC-BY-4.0</span><span class="bad">✗ falta</span>
+      <span class="hint">El modelo no está descargado. Ejecuta <code>just modelos descargar parakeet-v3</code></span></div>
+    <div class="field"><label>Modelo de texto</label><span class="select disabled">— fase 2 —</span><span class="gray">—</span></div>
+
+    <div class="section">GUARDADO</div>
+    <div class="field"><label>Carpeta</label><span class="select" style="padding-right:8px">C:\Users\…\Documentos\Copiloto de reuniones</span><span class="btn" style="text-align:center">📁 Elegir</span></div>
+
+    <div class="section">PANEL</div>
+    <div class="field"><label>Idioma</label><span class="select">Como el sistema (ahora: español)</span><span class="gray">English · Español</span></div>
+    <div class="field"><label>Tema</label><span class="select">Como Windows (ahora: oscuro)</span><span class="gray">claro · oscuro</span></div>
+    <div class="check"><span class="box">✓</span>Siempre encima de las demás ventanas</div>
+  </div>
+  <div class="footer"><span class="note">Se guarda en %APPDATA%\meeting-copilot\config.toml</span>
+    <span class="btn">Cancelar</span><span class="btn primary" style="opacity:.45" title="Hay un motor no disponible">Guardar</span></div>
+</div>
+<p class="caption"><b>2. Configuración: el mínimo, ocho campos.</b> Los desplegables salen de los puertos
+(<code>AudioDevices</code> y <code>EngineCatalog</code>): un motor nuevo registrado en <code>bootstrap.py</code> aparece solo.
+Los medidores se mueven mientras eliges, para comprobar que es el dispositivo bueno. Con un motor no disponible no se
+puede guardar, y el panel dice cómo arreglarlo.</p>
+</div>
+
+<!-- 3. REUNIONES -->
+<div>
+<div class="win meetings">
+  <div class="titlebar"><span class="t">Reuniones · C:\Users\…\Documentos\Copiloto de reuniones</span><span class="ctl x">✕</span></div>
+  <table>
+    <tr><th>Fecha</th><th>Título</th><th class="num">Duración</th><th class="num">Frases</th></tr>
+    <tr class="sel"><td>06-dic-2026 10:30</td><td>Revisión de presupuesto</td><td class="num">00:42:10</td><td class="num">212</td></tr>
+    <tr><td>05-dic-2026 16:00</td><td>Reunión</td><td class="num">00:15:03</td><td class="num">64</td></tr>
+    <tr><td>04-dic-2026 09:15</td><td>Seguimiento semanal</td><td class="num">00:31:47</td><td class="num">158</td></tr>
+    <tr class="broken"><td colspan="4">⚠ notas-viejas.md: no se puede leer (sin cabecera de reunión)</td></tr>
+  </table>
+  <div class="reader">
+    <div class="row"><span class="time">10:30:12</span><span class="who otros">Otros</span><span class="txt">Buenos días a todos, empezamos cuando queráis.</span></div>
+    <div class="row"><span class="time">10:30:18</span><span class="who yo">Yo</span><span class="txt">Perfecto. ¿Revisamos primero el presupuesto?</span></div>
+    <div class="row"><span class="time">10:30:25</span><span class="who otros">Otros</span><span class="txt">Sí. El capítulo dos sube un diez por ciento por las licencias nuevas.</span></div>
+    <div class="row"><span class="time">10:30:37</span><span class="who yo">Yo</span><span class="txt">¿Eso incluye el soporte del segundo año?</span></div>
+  </div>
+  <div class="footer" style="margin-top:0"><span class="btn">Abrir carpeta</span><span class="btn">Abrir en el editor</span>
+    <span class="spacer"></span><span class="btn" style="color:var(--bad)">🗑 Borrar…</span><span class="btn">Cerrar</span></div>
+</div>
+<p class="caption"><b>3. Reuniones.</b> Lee los Markdown de la carpeta, del más nuevo al más viejo. Abajo, el texto de la
+elegida, solo para leer. Un fichero que no se entiende se enseña, no se esconde. Borrar pide confirmación. Nunca hay
+audio: una «reunión» es su transcripción.</p>
+</div>
+
+<!-- 4. PREGUNTA AL PARAR -->
+<div>
+<div class="win ask">
+  <div class="titlebar"><span class="t">Copiloto de reuniones</span><span class="ctl x">✕</span></div>
+  <div class="body">
+    <div class="q">¿Guardar la transcripción?</div>
+    <p>«Revisión de presupuesto» tiene 42 frases sin guardar. Si no la guardas, se pierde: no hay copia automática.</p>
+  </div>
+  <div class="footer"><span class="btn">Cancelar</span><span class="btn">No guardar</span><span class="btn primary">Guardar</span></div>
+</div>
+<p class="caption"><b>4. Pregunta antes de perder texto.</b> Sale al pulsar Parar, al empezar otra reunión o al
+elegir Salir, si hay frases sin guardar (ADR 0007). Cerrar la ventana (✕) no pregunta, porque no sale: se va a la
+bandeja. Cancelar lo deja todo como estaba.</p>
+
+<div class="win ask" style="margin-top:24px">
+  <div class="titlebar"><span class="t">Fichero guardado (vista del Markdown)</span></div>
+  <pre style="margin:0;padding:12px 14px;color:var(--text);font:12px/1.5 Consolas,monospace;white-space:pre-wrap">---
+titulo: Revisión de presupuesto
+inicio: 2026-12-06T10:30:05+01:00
+duracion_s: 2530
+microfono: Varios micrófonos (Realtek(R) Audio)
+salida: Altavoces (Realtek(R) Audio)
+detector: silero
+motor_de_voz: parakeet-v3
+frases: 212
+---
+
+# Revisión de presupuesto
+
+06-dic-2026, de 10:30 a 11:12
+
+- **[10:30:12] Otros:** Buenos días a todos…
+- **[10:30:18] Yo:** Perfecto. ¿Revisamos…</pre>
+</div>
+<p class="caption"><b>Formato en disco:</b> <code>2026-12-06 10-30 Revisión de presupuesto.md</code>. Se lee con
+cualquier editor y se borra como cualquier fichero.</p>
+</div>
+
+<!-- 5. BANDEJA DEL SISTEMA -->
+<div>
+<div class="desk">
+  <div class="toast"><div class="h">
+    <svg viewBox="0 0 24 24" width="14" height="14" style="stroke:var(--text);fill:none;stroke-width:1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    Copiloto de reuniones · ahora</div>
+    <div class="m">El copiloto sigue escuchando en la bandeja</div>
+    <div class="s">Para salir: clic derecho en el icono → Salir.</div></div>
+  <div class="menu">
+    <div class="hl">▶ Mostrar el panel</div>
+    <div>■ Parar <span class="k">00:12:41</span></div>
+    <div>💾 Guardar</div>
+    <hr>
+    <div>🗂 Reuniones…</div>
+    <div class="off">⚙ Configuración… <span class="k">solo parado</span></div>
+    <div>📂 Abrir la carpeta</div>
+    <hr>
+    <div>✕ Salir</div>
+  </div>
+  <div class="tip">Copiloto: escuchando 00:12:41<br><span style="color:var(--muted);font-size:11px">(al pasar el ratón, con el menú cerrado)</span></div>
+  <div class="taskbar"><span>^</span>
+    <span class="tray"><svg viewBox="0 0 24 24" style="stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i class="live"></i></span>
+    <span>ESP</span><span>10:43<br>06/12/2026</span></div>
+</div>
+<p class="caption"><b>5. Bandeja del sistema.</b> Cerrar la ventana (✕) la esconde aquí, siempre, y la reunión
+sigue. El icono es gris con el programa parado y lleva un punto rojo mientras escucha: así el aviso de «escuchando»
+sigue a la vista con la ventana escondida. Clic izquierdo muestra o esconde la ventana. Clic derecho abre el menú.
+Las notificaciones dicen solo el estado, nunca texto ni título de la reunión, porque pueden verse en una pantalla
+compartida.</p>
+
+<div class="icons">
+  <div class="ico"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>programa</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></span>empezar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>parar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></span>guardar</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span>configuración</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>reuniones</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg></span>carpeta</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>aviso</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span>error</div>
+  <div class="ico"><span><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span>salir</div>
+</div>
+<p class="caption"><b>Iconos:</b> un juego propio de SVG sencillos (estos son el borrador), pintados con el color del
+tema. Al ser propios, no hay licencia de terceros que anotar. Los emojis de la maqueta los sustituyen en el panel real.</p>
+</div>
+
+</div>
+</body>
+</html>

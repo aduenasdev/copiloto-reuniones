@@ -5,9 +5,11 @@ from __future__ import annotations
 import logging
 import threading
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pytest
+from tests.listeners import Recorder
 from tests.synth import silence, tone
 
 from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
@@ -18,34 +20,16 @@ from meeting_copilot.core.model import (
     AudioFrame,
     AudioLevel,
     EngineInfo,
+    NoticeCode,
     Samples,
     Speaker,
     SpeechSegment,
+    Transcript,
     Utterance,
 )
 from meeting_copilot.core.ports import AudioSource, Clock, FrameCallback, SpeechRecognizer
 
 MEETING_TEXT = "texto privado de la reunión"
-
-
-class Recorder:
-    def __init__(self) -> None:
-        self.utterances: list[Utterance] = []
-        self.levels: list[AudioLevel] = []
-        self.errors: list[str] = []
-        self.warnings: list[str] = []
-
-    def on_utterance(self, utterance: Utterance) -> None:
-        self.utterances.append(utterance)
-
-    def on_level(self, level: AudioLevel) -> None:
-        self.levels.append(level)
-
-    def on_error(self, message: str) -> None:
-        self.errors.append(message)
-
-    def on_warning(self, message: str) -> None:
-        self.warnings.append(message)
 
 
 class FailingOnce:
@@ -139,7 +123,11 @@ def run(
 ) -> tuple[LiveSession, Recorder]:
     recorder = Recorder()
     session = LiveSession(
-        sources, FakeVoiceActivityDetector, recognizer or FakeSpeechRecognizer(), recorder, zero
+        sources,
+        FakeVoiceActivityDetector,
+        recognizer or FakeSpeechRecognizer(),
+        recorder,
+        clock=zero,
     )
     session.start()
     session.stop()
@@ -182,8 +170,8 @@ def test_live_session_fallo_del_motor_no_para_ni_filtra_texto(
     session, recorder = run([source], FailingOnce())
     assert [u.text for u in session.transcript.utterances] == ["segunda frase"]
     assert len(recorder.errors) == 1
-    assert "RuntimeError" in recorder.errors[0]
-    assert MEETING_TEXT not in recorder.errors[0]
+    assert recorder.errors[0].code is NoticeCode.COMPONENT_FAILED
+    assert recorder.errors[0].params == {"component": "recognizer", "error": "RuntimeError"}
     assert MEETING_TEXT not in caplog.text
     assert "RuntimeError" in caplog.text
 
@@ -191,12 +179,11 @@ def test_live_session_fallo_del_motor_no_para_ni_filtra_texto(
 def test_live_session_fallo_del_detector_no_para() -> None:
     recorder = Recorder()
     source = FakeAudioSource(Speaker.YO, [tone(0.3)])
-    session = LiveSession([source], FailingVad, FakeSpeechRecognizer(), recorder, zero)
+    session = LiveSession([source], FailingVad, FakeSpeechRecognizer(), recorder, clock=zero)
     session.start()
     session.stop()
     assert len(recorder.errors) == 1
-    assert "detector de voz" in recorder.errors[0]
-    assert MEETING_TEXT not in recorder.errors[0]
+    assert recorder.errors[0].params == {"component": "detector", "error": "ValueError"}
 
 
 def test_live_session_voz_al_final_se_transcribe_al_parar() -> None:
@@ -210,7 +197,7 @@ def test_live_session_voz_al_final_se_transcribe_al_parar() -> None:
 def test_live_session_doble_arranque() -> None:
     source = FakeAudioSource(Speaker.YO, [])
     session = LiveSession(
-        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), zero
+        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), clock=zero
     )
     session.start()
     with pytest.raises(RuntimeError, match="ya está en marcha"):
@@ -228,7 +215,7 @@ def test_live_session_fuente_que_no_arranca() -> None:
         FakeVoiceActivityDetector,
         FakeSpeechRecognizer(),
         Recorder(),
-        zero,
+        clock=zero,
     )
     with pytest.raises(OSError, match="dispositivo"):
         session.start()
@@ -254,7 +241,7 @@ def test_live_session_reloj_comun_ordena_fuentes_que_arrancan_tarde() -> None:
     otros = FakeAudioSource(Speaker.OTROS, [silence(0.5), tone(0.5), silence(0.1)])
     yo = FakeAudioSource(Speaker.YO, [tone(0.3), silence(0.1)])
     session = LiveSession(
-        [otros, yo], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), clock
+        [otros, yo], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), clock=clock
     )
     session.start()
     session.stop()
@@ -290,7 +277,7 @@ def test_live_session_fuente_que_falla_al_parar_no_deja_nada_a_medias(
     assert not session.running
     assert not good.running  # la siguiente se para igual
     assert len(session.transcript) == 1  # y lo pendiente se transcribe
-    assert any("fuente de audio" in e and "OSError" in e for e in recorder.errors)
+    assert {"component": "audio_source", "error": "OSError"} in [e.params for e in recorder.errors]
     assert MEETING_TEXT not in caplog.text
 
 
@@ -301,7 +288,7 @@ def test_live_session_quien_escucha_falla_y_la_sesion_sigue(
     listener = FailingListener()
     source = FakeAudioSource(Speaker.YO, [tone(0.2), silence(0.1), tone(0.2), silence(0.1)])
     session = LiveSession(
-        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), listener, zero
+        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), listener, clock=zero
     )
     session.start()
     session.stop()
@@ -314,7 +301,7 @@ def test_live_session_quien_escucha_falla_y_la_sesion_sigue(
 def test_live_session_dos_paradas_a_la_vez_y_rearranque() -> None:
     source = FakeAudioSource(Speaker.YO, [tone(0.2), silence(0.1)])
     session = LiveSession(
-        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), zero
+        [source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder(), clock=zero
     )
     session.start()
     stoppers = [threading.Thread(target=session.stop) for _ in range(4)]
@@ -344,8 +331,8 @@ def faint_noise(seconds: float) -> Samples:
 def test_live_session_silenciada_avisa_una_vez() -> None:
     _, recorder = run([FakeAudioSource(Speaker.OTROS, chunks(4.0))])
     assert len(recorder.warnings) == 1
-    assert "Otros" in recorder.warnings[0]
-    assert "silenciada" in recorder.warnings[0]
+    assert recorder.warnings[0].code is NoticeCode.SOURCE_SILENT
+    assert recorder.warnings[0].params == {"speaker": "otros"}
     assert recorder.errors == []
 
 
@@ -359,7 +346,7 @@ def test_live_session_silencio_que_vuelve_avisa_otra_vez() -> None:
     audio = [*chunks(3.0), tone(0.1), *chunks(3.0)]
     _, recorder = run([FakeAudioSource(Speaker.YO, audio)])
     assert len(recorder.warnings) == 2
-    assert all("Yo" in w for w in recorder.warnings)
+    assert all(w.params == {"speaker": "yo"} for w in recorder.warnings)
 
 
 def test_live_session_ruido_de_sala_no_avisa() -> None:
@@ -372,7 +359,7 @@ def test_live_session_silencio_cuenta_por_fuente() -> None:
     yo = FakeAudioSource(Speaker.YO, [*chunks(1.5), np.zeros(0, dtype=np.float32), *chunks(1.5)])
     _, recorder = run([otros, yo])
     assert len(recorder.warnings) == 1
-    assert "Yo" in recorder.warnings[0]
+    assert recorder.warnings[0].params == {"speaker": "yo"}
 
 
 def test_live_session_silencio_justo_por_debajo_del_umbral() -> None:
@@ -387,3 +374,55 @@ def test_live_session_loopback_sin_sonido_no_avisa() -> None:
         [FakeAudioSource(Speaker.OTROS, []), FakeAudioSource(Speaker.YO, [empty] * 50)]
     )
     assert recorder.warnings == []
+
+
+def test_live_session_avisa_de_voz_en_proceso_en_orden() -> None:
+    source = FakeAudioSource(Speaker.YO, [tone(0.3), silence(0.1)])
+    _, recorder = run([source])
+    assert recorder.events == ["pending", "utterance", "settled"]
+
+
+def test_live_session_voz_en_proceso_con_fallo_del_motor() -> None:
+    source = FakeAudioSource(Speaker.YO, [tone(0.3), silence(0.1), tone(0.3), silence(0.1)])
+    _, recorder = run([source], FailingOnce())
+    assert recorder.events == ["pending", "error", "settled", "pending", "utterance", "settled"]
+
+
+class Silent:
+    def info(self) -> EngineInfo:
+        return EngineInfo("Mudo", "MIT")
+
+    def transcribe(self, segment: SpeechSegment) -> str:
+        return "  "
+
+
+def test_live_session_voz_en_proceso_sin_texto() -> None:
+    _, recorder = run([FakeAudioSource(Speaker.YO, [tone(0.3), silence(0.1)])], Silent())
+    assert recorder.events == ["pending", "settled"]
+
+
+def test_live_session_guarda_la_hora_de_inicio() -> None:
+    begin = datetime(2026, 12, 6, 10, 30, tzinfo=timezone(timedelta(hours=1)))
+    source = FakeAudioSource(Speaker.OTROS, [silence(12.0), tone(0.3), silence(0.1)])
+    session = LiveSession([source], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder())
+    assert session.started_at is None
+    session.start(started_at=begin)
+    session.stop()
+    transcript = session.transcript
+    assert transcript.started_at == begin
+    assert session.started_at == begin
+    first = transcript.utterances[0]
+    assert transcript.wall_clock(first).strftime("%H:%M:%S") == "10:30:12"
+
+
+def test_live_session_hora_por_defecto_con_zona() -> None:
+    session = LiveSession([], FakeVoiceActivityDetector, FakeSpeechRecognizer(), Recorder())
+    session.start()
+    session.stop()
+    assert session.started_at is not None
+    assert session.started_at.tzinfo is not None
+
+
+def test_transcript_sin_hora_no_da_reloj() -> None:
+    with pytest.raises(ValueError, match="hora de inicio"):
+        Transcript().wall_clock(Utterance(Speaker.YO, "hola", 0.0, 1.0))

@@ -22,7 +22,14 @@ import numpy as np
 
 from meeting_copilot.bootstrap import EngineChoice, build_audio_devices
 from meeting_copilot.core.errors import AudioDeviceError
-from meeting_copilot.core.model import AudioDevice, AudioFrame, DeviceKind, Speaker
+from meeting_copilot.core.model import (
+    AudioDevice,
+    AudioFrame,
+    DeviceKind,
+    Notice,
+    NoticeCode,
+    Speaker,
+)
 from meeting_copilot.core.ports import AudioDevices, AudioSource
 
 SILENCE_DB = -120.0
@@ -72,7 +79,8 @@ def choose(devices: Sequence[AudioDevice], kind: DeviceKind, name: str | None) -
         wanted = f"«{name}»" if name else kind.default_label
         names = ", ".join(f"«{d.name}»" for d in candidates) or "ninguno"
         msg = f"No encuentro {kind.with_article} {wanted}. Disponibles: {names}."
-        raise AudioDeviceError(msg)
+        notice = Notice(NoticeCode.DEVICE_MISSING, {"kind": kind.value, "name": name or ""})
+        raise AudioDeviceError(msg, notice)
     return found
 
 

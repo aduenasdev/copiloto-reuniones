@@ -30,6 +30,7 @@ from meeting_copilot.core.model import (
     SAMPLE_RATE,
     AudioLevel,
     EngineInfo,
+    Notice,
     Speaker,
     SpeechSegment,
     Utterance,
@@ -179,10 +180,16 @@ class _ErrorCounter:
     def on_level(self, level: AudioLevel) -> None:
         pass
 
-    def on_error(self, message: str) -> None:
+    def on_pending(self, speaker: Speaker, start: float, duration: float) -> None:
+        pass
+
+    def on_settled(self, speaker: Speaker, start: float) -> None:
+        pass
+
+    def on_error(self, notice: Notice) -> None:
         self.errors += 1
 
-    def on_warning(self, message: str) -> None:
+    def on_warning(self, notice: Notice) -> None:
         pass  # el clip «silencio» es silencio absoluto a propósito: el aviso no es un fallo
 
 
