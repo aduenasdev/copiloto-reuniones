@@ -26,7 +26,10 @@ EN = LANGUAGES["en"]
 
 
 class Gated:
-    """Modelo inventado que entrega la primera palabra y espera a `gate` para seguir."""
+    """Modelo inventado que entrega la primera palabra y espera a `gate` para seguir.
+
+    `abort` hace lo que el de Ollama: la lectura que espera vuelve en seguida, con un error.
+    """
 
     def __init__(self, reply: str = "### Decisiones - Subir el precio", fail: bool = False) -> None:
         self.reply = reply
@@ -34,6 +37,11 @@ class Gated:
         self.gate = threading.Event()
         self.first = threading.Event()
         self.closed = threading.Event()
+        self.aborted = False
+
+    def abort(self) -> None:
+        self.aborted = True
+        self.gate.set()
 
     def info(self) -> EngineInfo:
         return EngineInfo(name="Inventado", license="MIT")
@@ -44,6 +52,8 @@ class Gated:
                 if index == 1:
                     self.first.set()
                     self.gate.wait(5)
+                    if self.aborted:
+                        raise ConnectionAbortedError
                     if self.fail:
                         raise ConnectionResetError
                 yield word if index == 0 else f" {word}"
@@ -67,7 +77,7 @@ def with_generator(kit: Kit, name: str) -> None:
     kit.panel.apply_settings(replace(kit.panel.settings, generator=name))
 
 
-def stop_after_phrases(kit: Kit, qtbot: QtBot, answer: Answer = Answer.DISCARD) -> None:
+def stop_after_phrases(kit: Kit, qtbot: QtBot, answer: Answer = Answer.SAVE) -> None:
     kit.panel.start()
     wait_phrases(qtbot, kit)
     kit.answers.queue = [answer]
@@ -77,13 +87,24 @@ def stop_after_phrases(kit: Kit, qtbot: QtBot, answer: Answer = Answer.DISCARD) 
 # --- de principio a fin --------------------------------------------------------------------
 
 
-def test_resumen_parar_con_modelo_falso(kit: Kit, qtbot: QtBot) -> None:
+def test_resumen_parar_con_modelo_falso(
+    kit: Kit, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
     with_generator(kit, "fake")
     zone = kit.panel.window.summary
     assert zone.isHidden()
+    pieces: list[str] = []
+    append = zone.append
+
+    def recording(piece: str) -> None:
+        pieces.append(piece)
+        append(piece)
+
+    monkeypatch.setattr(zone, "append", recording)
     stop_after_phrases(kit, qtbot, Answer.SAVE)
     assert not zone.isHidden()
     qtbot.waitUntil(lambda: zone.status_text == "Done", timeout=5000)
+    assert len(pieces) == len(FAKE_REPLY.split())  # se escribe en vivo, trozo a trozo
     assert zone.text == FAKE_REPLY
     assert not zone.working
     assert kit.panel.meeting is not None
@@ -121,7 +142,7 @@ def test_resumen_ollama_cerrado_avisa_al_parar(kit: Kit, qtbot: QtBot) -> None:
     kit.panel.start()  # un modelo de texto que falta no impide empezar
     assert kit.panel.listening
     wait_phrases(qtbot, kit)
-    kit.answers.queue = [Answer.DISCARD]
+    kit.answers.queue = [Answer.SAVE]
     kit.panel.stop()
     assert kit.panel.window.summary.isHidden()
     assert any("Ollama" in text for text in kit.panel.window.notices.texts)
@@ -138,7 +159,7 @@ def test_resumen_cancelar_a_mano(kit: Kit, qtbot: QtBot, gated: Gated) -> None:
     assert kit.panel.summarizing
     assert zone.working
     zone.cancel_button.click()
-    gated.gate.set()
+    assert gated.aborted  # el modelo deja de generar sin esperar al siguiente trozo
     assert gated.closed.wait(5)
     qtbot.wait(50)  # lo que quedara en cola del hilo del resumen
     assert zone.status_text == "Cancelled"
@@ -189,7 +210,7 @@ def test_resumen_que_llega_tras_guardar_pregunta_al_empezar(
 def test_resumen_fallo_avisa_y_se_puede_guardar(kit: Kit, qtbot: QtBot, gated: Gated) -> None:
     gated.fail = True
     with_generator(kit, "fake")
-    stop_after_phrases(kit, qtbot, Answer.DISCARD)
+    stop_after_phrases(kit, qtbot)
     gated.gate.set()
     zone = kit.panel.window.summary
     qtbot.waitUntil(lambda: "ConnectionResetError" in zone.status_text, timeout=5000)
@@ -198,6 +219,39 @@ def test_resumen_fallo_avisa_y_se_puede_guardar(kit: Kit, qtbot: QtBot, gated: G
     assert kit.panel.save()
     (path,) = kit.files()
     assert "## Summary" not in path.read_text(encoding="utf-8")
+
+
+def test_resumen_vacio_es_un_fallo(kit: Kit, qtbot: QtBot, gated: Gated) -> None:
+    gated.reply = "   "
+    with_generator(kit, "fake")
+    stop_after_phrases(kit, qtbot)
+    gated.gate.set()
+    zone = kit.panel.window.summary
+    qtbot.waitUntil(lambda: "EmptySummary" in zone.status_text, timeout=5000)
+    assert kit.panel.meeting is not None
+    assert kit.panel.meeting.summary == ""
+
+
+def test_resumen_no_guardar_no_resume(kit: Kit, qtbot: QtBot, gated: Gated) -> None:
+    with_generator(kit, "fake")
+    stop_after_phrases(kit, qtbot, Answer.DISCARD)
+    assert kit.panel.window.summary.isHidden()
+    assert not gated.first.wait(0.2)
+
+
+def test_resumen_se_conserva_si_la_otra_reunion_no_empieza(
+    kit: Kit, qtbot: QtBot, gated: Gated
+) -> None:
+    with_generator(kit, "fake")
+    stop_after_phrases(kit, qtbot)
+    assert gated.first.wait(5)
+    kit.panel.apply_settings(replace(kit.panel.settings, microphone="No existe"))
+    kit.panel.start()
+    assert not kit.panel.listening
+    assert kit.panel.summarizing
+    assert not gated.aborted
+    gated.gate.set()
+    qtbot.waitUntil(lambda: kit.panel.window.summary.status_text == "Done", timeout=5000)
 
 
 # --- zona y bandeja ------------------------------------------------------------------------

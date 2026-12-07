@@ -135,6 +135,10 @@ class Cancelled(Exception):  # noqa: N818 - no es un error: alguien pidió parar
     """El resumen se canceló."""
 
 
+class EmptySummary(Exception):  # noqa: N818 - su nombre es lo que ve el usuario en el aviso
+    """El modelo respondió sin texto."""
+
+
 class Summarizer:
     """Resume una transcripción en su propio hilo. Uno por resumen."""
 
@@ -169,8 +173,13 @@ class Summarizer:
         self._thread.start()
 
     def cancel(self) -> None:
-        """Pide parar. El hilo deja de leer en cuanto llega el siguiente trozo y ya no avisa."""
+        """Para el resumen: ya no avisa a nadie, y el modelo corta la respuesta en curso, así que
+        el hilo termina aunque el modelo esté aún leyendo la transcripción."""
         self._cancelled.set()
+        try:
+            self._generator.abort()
+        except Exception as exc:  # cortar es lo último que hace: no debe tumbar la interfaz
+            logger.warning("No se pudo cortar el modelo de texto: %s", type(exc).__name__)
 
     def wait(self, timeout: float | None = None) -> None:
         """Para las pruebas y para salir: espera a que el hilo termine."""
@@ -180,11 +189,14 @@ class Summarizer:
     def _run(self, lines: list[str], labels: Labels) -> None:
         begin = time.monotonic()
         try:
-            summary = self._summarize(lines, labels)
+            summary = self._check(self._summarize(lines, labels))
         except Cancelled:
             logger.info("Resumen cancelado")
             return
         except Exception as exc:  # cualquier fallo del modelo: se avisa y la reunión sigue intacta
+            if self._cancelled.is_set():  # la respuesta cortada al cancelar no es un fallo
+                logger.info("Resumen cancelado")
+                return
             # Solo el tipo: el mensaje podría llevar texto de la reunión.
             kind = type(exc).__name__
             logger.warning("Falló el resumen: %s", kind)
@@ -217,6 +229,11 @@ class Summarizer:
             f"Parte {number}:\n{partial}" for number, partial in enumerate(partials, start=1)
         )
         return self._ask(JOIN_INSTRUCTIONS.format(sections=SECTIONS), joined, live=True)
+
+    def _check(self, summary: str) -> str:
+        if not summary:
+            raise EmptySummary
+        return summary
 
     def _ask(self, instructions: str, content: str, *, live: bool) -> str:
         messages = [ChatMessage(Role.SYSTEM, instructions), ChatMessage(Role.USER, content)]

@@ -99,6 +99,14 @@ class TextGenerator(Protocol):
         """
         ...
 
+    def abort(self) -> None:
+        """Corta las respuestas en curso. Se llama desde otro hilo, mientras `stream` espera.
+
+        Un `stream` cortado termina pronto, con o sin excepción, y el servidor deja de generar.
+        Sin respuestas en curso, no hace nada.
+        """
+        ...
+
 
 class EngineCatalog(Protocol):
     """Los motores registrados de cada tipo, si se pueden usar aquí, y cada motor ya construido."""

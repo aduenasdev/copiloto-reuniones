@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import socket
@@ -214,3 +215,37 @@ def test_ollama_respuesta_rara_de_tags(server: FakeOllama, tags: dict[str, Any])
     notice = generator(server.port).availability()
     assert notice is not None
     assert notice.code is NoticeCode.MODEL_MISSING
+
+
+# ------------------------------------------------------------------ cortar desde otro hilo
+
+
+def test_ollama_abort_corta_la_espera_sin_respuesta() -> None:
+    # Un servidor que acepta y no contesta: como Ollama leyendo una transcripción larga.
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        model = generator(listener.getsockname()[1])
+        model.abort()  # sin nada abierto, no hace nada
+        outcome: list[BaseException | None] = []
+
+        def consume() -> None:
+            try:
+                list(model.stream([ChatMessage(Role.USER, MEETING_TEXT)]))
+                outcome.append(None)
+            except (OllamaError, OSError, http.client.HTTPException) as exc:
+                outcome.append(exc)
+
+        reader = threading.Thread(target=consume, daemon=True)
+        reader.start()
+        peer, _ = listener.accept()
+        with peer:
+            while not model.busy:  # la petición ya está en vuelo
+                threading.Event().wait(0.01)
+            threading.Event().wait(0.1)
+            model.abort()
+            reader.join(3)
+            assert not reader.is_alive()  # sin `abort`, esperaría hasta READ_TIMEOUT_S
+    assert outcome
+    assert outcome[0] is not None
+    assert not model.busy

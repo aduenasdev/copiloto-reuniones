@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from collections.abc import Generator, Sequence
 
 import pytest
@@ -46,6 +47,14 @@ class Scripted:
         self.gate = gate
         self.requests: list[list[ChatMessage]] = []
         self.closed = 0
+        self.aborted = 0
+
+    def abort(self) -> None:
+        """Como el de Ollama: la lectura que espera vuelve en seguida y la respuesta se corta."""
+        self.aborted += 1
+        self.fail = ConnectionAbortedError()
+        if self.gate is not None:
+            self.gate.set()
 
     def info(self) -> EngineInfo:
         return EngineInfo(name="Inventado", license="MIT")
@@ -176,6 +185,39 @@ def test_cancelar_a_mitad() -> None:
     assert recorder.of("failed") == []
     assert len(recorder.of("text")) <= 1
     assert model.closed == 1
+
+
+def test_cancelar_corta_el_modelo_aunque_no_llegue_ningun_trozo() -> None:
+    gate = threading.Event()
+    model = Scripted(gate=gate)
+    recorder = Recorder()
+    summarizer = Summarizer(model, recorder)
+    summarizer.start(transcript("hola"), LABELS)
+    while not model.requests:
+        time.sleep(0.01)
+    summarizer.cancel()  # sin abrir la puerta: la abre `abort`
+    summarizer.wait(5)
+    assert not summarizer.running
+    assert model.aborted == 1
+    assert recorder.of("failed") == []  # la respuesta cortada no es un fallo
+    assert recorder.of("done") == []
+
+
+def test_cortar_el_modelo_que_falla_no_tumba_a_nadie(caplog: pytest.LogCaptureFixture) -> None:
+    class Stubborn(Scripted):
+        def abort(self) -> None:
+            raise OSError
+
+    summarizer = Summarizer(Stubborn(), Recorder())
+    with caplog.at_level(logging.WARNING):
+        summarizer.cancel()
+    assert "OSError" in caplog.text
+
+
+def test_respuesta_vacia_es_un_fallo() -> None:
+    recorder = run(Scripted(reply="  "), transcript("hola"))
+    assert recorder.of("failed") == [Notice(NoticeCode.SUMMARY_FAILED, {"error": "EmptySummary"})]
+    assert recorder.of("done") == []
 
 
 def test_quien_escucha_falla_y_el_resumen_sigue() -> None:

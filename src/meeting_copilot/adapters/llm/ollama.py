@@ -17,6 +17,7 @@ from __future__ import annotations
 import http.client
 import json
 import logging
+import threading
 import time
 from collections.abc import Generator, Sequence
 from typing import Any, cast
@@ -36,6 +37,8 @@ KEEP_ALIVE = "5m"
 CONNECT_TIMEOUT_S = 2.0
 TAGS_TIMEOUT_S = 1.0
 READ_TIMEOUT_S = 600.0
+SHUT_RDWR = 2
+"""`socket.SHUT_RDWR`. Sin importar `socket`: la barrera solo deja `http.client` aquí."""
 """Espera máxima entre trozos: leer un texto largo en la CPU puede tardar minutos."""
 
 
@@ -65,6 +68,8 @@ class OllamaGenerator:
         self._about = about
         self._port = port
         self._num_ctx = num_ctx
+        self._lock = threading.Lock()
+        self._open: set[http.client.HTTPConnection] = set()
 
     def info(self) -> EngineInfo:
         return self._about
@@ -80,6 +85,8 @@ class OllamaGenerator:
         }
         connection = http.client.HTTPConnection(HOST, self._port, timeout=CONNECT_TIMEOUT_S)
         begin = time.monotonic()
+        with self._lock:
+            self._open.add(connection)
         try:
             connection.request(
                 "POST",
@@ -116,7 +123,35 @@ class OllamaGenerator:
             msg = "Ollama cortó la respuesta antes de terminar."
             raise OllamaError(msg)
         finally:
+            with self._lock:
+                self._open.discard(connection)
             connection.close()
+
+    @property
+    def busy(self) -> bool:
+        """Si hay alguna respuesta en curso."""
+        with self._lock:
+            return bool(self._open)
+
+    def abort(self) -> None:
+        """Corta cada conexión abierta desde otro hilo: la lectura que espera vuelve en seguida con
+        un error, y Ollama, al ver la conexión cerrada, deja de generar.
+
+        En Windows, `shutdown` no despierta una lectura que espera: hay que cerrar el *handle*. Y
+        `close()` no lo cierra mientras la respuesta tiene el fichero del socket abierto, así que
+        se suelta el *handle* (`detach`) y se cierra con un socket nuevo de la misma clase. Todo
+        va con el cerrojo: `stream` quita la conexión del registro antes de cerrarla.
+        """
+        with self._lock:
+            sockets = [c.sock for c in self._open if c.sock is not None]
+            for sock in sockets:
+                try:
+                    sock.shutdown(SHUT_RDWR)
+                    type(sock)(fileno=sock.detach()).close()
+                except OSError:
+                    pass  # ya estaba cerrada
+        if sockets:
+            logger.info("Respuesta de Ollama cortada")
 
     def availability(self) -> Notice | None:
         """`None` si se puede usar; si no, el aviso que dice por qué. Espera 1 s como mucho."""

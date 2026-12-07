@@ -327,7 +327,6 @@ class Panel(QObject):
     def start(self) -> None:
         if self.listening or not self._resolve_unsaved():
             return
-        self.cancel_summary()
         self.window.notices.clear()
         bridge = self._new_bridge()
         try:
@@ -340,6 +339,8 @@ class Panel(QObject):
         except AudioDeviceError as exc:
             self._notice("error", exc.notice)
             return
+        # El resumen de la anterior se corta solo si la nueva ha empezado: si no, se conserva.
+        self.cancel_summary()
         previous, self.bridge = self.bridge, bridge
         previous.deleteLater()
         self.meeting = _Meeting(session, self.settings)
@@ -367,7 +368,8 @@ class Panel(QObject):
         elif answer is Answer.DISCARD:
             self.meeting.dismissed = True
         self._notify_hidden(self.t.notify_stopped)
-        self._summarize()
+        if answer is not Answer.DISCARD:  # una reunión que el usuario tira no se resume
+            self._summarize()
         self.refresh()
         return True
 
