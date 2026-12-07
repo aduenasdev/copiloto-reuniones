@@ -1,7 +1,8 @@
 """Contratos de arquitectura (spec `arquitectura`, ADR 0005).
 
 - Librerías externas: `core` solo importa la librería estándar, numpy y el propio `core`;
-  PySide6 solo en `ui`. import-linter no ve los paquetes que no están instalados: va aquí.
+  PySide6 solo en `ui`; onnxruntime solo en `adapters`. import-linter no ve los paquetes que no
+  están instalados: va aquí.
 - Entre paquetes: `.importlinter`. Aquí se comprueba que rompe con una importación prohibida.
 """
 
@@ -19,6 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "src" / "meeting_copilot"
 CORE_EXTERNAL_ALLOWED = frozenset({"numpy"})
 QT_MODULES = frozenset({"PySide6", "shiboken6"})
+ADAPTER_ONLY = frozenset({"onnxruntime"})
+"""Librerías de los motores: solo las importan los adaptadores (spec `deteccion-de-voz`)."""
+SINGLE_USER = {"onnx_asr": frozenset({"meeting_copilot.adapters.asr.parakeet"})}
+"""Librerías que solo importa un módulo. onnx-asr trae una descarga de Hugging Face (ADR 0011)."""
 
 
 def module_name(path: Path) -> str:
@@ -72,6 +77,20 @@ def qt_violations(source: str, module: str) -> set[str]:
     return {name for name in imports(source, module) if name.split(".")[0] in QT_MODULES}
 
 
+def adapter_only_violations(source: str, module: str) -> set[str]:
+    if module.startswith("meeting_copilot.adapters."):
+        return set()
+    return {name for name in imports(source, module) if name.split(".")[0] in ADAPTER_ONLY}
+
+
+def single_user_violations(source: str, module: str) -> set[str]:
+    return {
+        name
+        for name in imports(source, module)
+        if (users := SINGLE_USER.get(name.split(".")[0])) is not None and module not in users
+    }
+
+
 def package_files() -> list[Path]:
     return sorted(PACKAGE.rglob("*.py"))
 
@@ -99,6 +118,54 @@ def test_architecture_pyside6_solo_en_ui() -> None:
         if (bad := qt_violations(path.read_text(encoding="utf-8"), module_name(path)))
     }
     assert problems == {}
+
+
+def test_architecture_onnxruntime_solo_en_adaptadores() -> None:
+    problems = {
+        module_name(path): bad
+        for path in package_files()
+        if (bad := adapter_only_violations(path.read_text(encoding="utf-8"), module_name(path)))
+    }
+    assert problems == {}
+
+
+def test_architecture_onnx_asr_solo_en_parakeet() -> None:
+    problems = {
+        module_name(path): bad
+        for path in package_files()
+        if (bad := single_user_violations(path.read_text(encoding="utf-8"), module_name(path)))
+    }
+    assert problems == {}
+
+
+@pytest.mark.parametrize(
+    ("module", "flagged"),
+    [
+        ("meeting_copilot.app.live_session", True),
+        ("meeting_copilot.bootstrap", True),
+        ("meeting_copilot.adapters.vad.silero", True),
+        ("meeting_copilot.adapters.asr.fake", True),
+        ("meeting_copilot.adapters.asr.parakeet", False),
+    ],
+)
+def test_architecture_detecta_onnx_asr_fuera_de_parakeet(module: str, flagged: bool) -> None:
+    source = "import onnx_asr\nfrom onnx_asr.loader import load_model\n"
+    assert bool(single_user_violations(source, module)) is flagged
+
+
+@pytest.mark.parametrize(
+    ("module", "flagged"),
+    [
+        ("meeting_copilot.app.live_session", True),
+        ("meeting_copilot.bootstrap", True),
+        ("meeting_copilot.ui.panel", True),
+        ("meeting_copilot.core.model", True),
+        ("meeting_copilot.adapters.vad.silero", False),
+    ],
+)
+def test_architecture_detecta_onnxruntime_fuera_de_adaptadores(module: str, flagged: bool) -> None:
+    source = "import onnxruntime as ort\nfrom onnxruntime.capi import _pybind_state\n"
+    assert bool(adapter_only_violations(source, module)) is flagged
 
 
 @pytest.mark.parametrize(

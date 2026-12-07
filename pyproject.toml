@@ -7,6 +7,9 @@ requires-python = ">=3.12,<3.13"
 authors = [{ name = "Alejandro Dueñas" }]
 dependencies = [
     "numpy>=2.2,<3",
+    # Sin extras: `hub` traería huggingface_hub, que es red (ADR 0011).
+    "onnx-asr>=0.12,<0.13",
+    "onnxruntime>=1.22,!=1.24.1,!=1.25.*,!=1.26.0,<2",
     "pyaudiowpatch>=0.2.12,<0.3 ; sys_platform == 'win32'",
     "pyside6-essentials>=6.8",
 ]

@@ -2,13 +2,18 @@
 
 Uso: `just banco --vad fake --asr fake`. Cada grabación pasa por la sesión en vivo con el adaptador
 de WAV, como lo haría el audio de una reunión. Da el WER por tipo, las palabras inventadas en las
-grabaciones sin voz, la latencia por trozo (p50 y p95) y el factor de tiempo real.
+grabaciones sin voz, la latencia por trozo (p50 y p95) y el factor de tiempo real. Del detector, por
+sí solo: trozos, el más largo, voz en las grabaciones sin voz, retraso del corte y coste de cálculo.
+
+Con `--minutos N` repite el banco con los mismos motores hasta que pasen N minutos y da una línea
+por vuelta: así se ve si el portátil se frena al calentarse. No guarda audio ni texto.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import sys
 import time
 import tomllib
@@ -28,6 +33,7 @@ from meeting_copilot.bootstrap import DETECTORS, RECOGNIZERS, pick
 from meeting_copilot.core.errors import EngineUnavailableError
 from meeting_copilot.core.model import (
     SAMPLE_RATE,
+    AudioFrame,
     AudioLevel,
     EngineInfo,
     Notice,
@@ -164,6 +170,46 @@ class TimedRecognizer:
             self.durations.append(time.perf_counter() - start)
 
 
+type Cut = tuple[float, float, float]
+"""Un trozo del detector: inicio, fin y final del audio con el que lo entregó."""
+
+
+@dataclass(slots=True)
+class DetectorLog:
+    """Lo que apunta `TimedDetector` en una grabación."""
+
+    cuts: list[Cut] = field(default_factory=list[Cut])
+    seconds: float = 0.0
+
+
+class TimedDetector:
+    """Envuelve un detector: apunta cada trozo, el audio que lo provocó y el tiempo de cálculo."""
+
+    def __init__(self, inner: VoiceActivityDetector, log: DetectorLog) -> None:
+        self._inner = inner
+        self._log = log
+        self._last_end = 0.0
+
+    def feed(self, frame: AudioFrame) -> list[SpeechSegment]:
+        start = time.perf_counter()
+        try:
+            segments = self._inner.feed(frame)
+        finally:
+            self._log.seconds += time.perf_counter() - start
+        self._last_end = frame.end
+        self._log.cuts += [(s.start, s.end, frame.end) for s in segments]
+        return segments
+
+    def flush(self) -> list[SpeechSegment]:
+        start = time.perf_counter()
+        try:
+            segments = self._inner.flush()
+        finally:
+            self._log.seconds += time.perf_counter() - start
+        self._log.cuts += [(s.start, s.end, max(self._last_end, s.end)) for s in segments]
+        return segments
+
+
 class _ErrorCounter:
     """Quien escucha en el banco: el texto sale de la transcripción; aquí solo se cuentan errores.
 
@@ -199,6 +245,8 @@ class ClipResult:
     hypothesis: str
     durations: tuple[float, ...]
     errors: int = 0
+    cuts: tuple[Cut, ...] = ()
+    vad_seconds: float = 0.0
 
     @property
     def wer(self) -> float:
@@ -207,6 +255,18 @@ class ClipResult:
     @property
     def invented(self) -> int:
         return len(normalize(self.hypothesis).split()) if self.clip.tipo == "sin-voz" else 0
+
+    @property
+    def longest(self) -> float | None:
+        return max((end - start for start, end, _ in self.cuts), default=None)
+
+    @property
+    def speech(self) -> float:
+        return sum(end - start for start, end, _ in self.cuts)
+
+    @property
+    def delays(self) -> list[float]:
+        return [delivered - end for _, end, delivered in self.cuts]
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +281,11 @@ class Report:
     p95: float | None = field(init=False)
     rtf: float = field(init=False)
     errores: int = field(init=False)
+    trozo_max: float | None = field(init=False)
+    voz_sin_voz: float = field(init=False)
+    retraso_p50: float | None = field(init=False)
+    retraso_p95: float | None = field(init=False)
+    coste: float = field(init=False)
 
     def __post_init__(self) -> None:
         durations = [d for r in self.results for d in r.durations]
@@ -232,6 +297,15 @@ class Report:
         object.__setattr__(self, "p95", percentile(durations, 95))
         object.__setattr__(self, "rtf", sum(durations) / audio if audio else 0.0)
         object.__setattr__(self, "errores", sum(r.errors for r in self.results))
+        longest = [r.longest for r in self.results if r.longest is not None]
+        delays = [d for r in self.results for d in r.delays]
+        speech = sum(r.speech for r in self.results if r.clip.tipo == "sin-voz")
+        object.__setattr__(self, "trozo_max", max(longest, default=None))
+        object.__setattr__(self, "voz_sin_voz", speech)
+        object.__setattr__(self, "retraso_p50", percentile(delays, 50))
+        object.__setattr__(self, "retraso_p95", percentile(delays, 95))
+        vad_seconds = sum(r.vad_seconds for r in self.results)
+        object.__setattr__(self, "coste", vad_seconds / audio if audio else 0.0)
 
 
 def corpus_wer(results: Sequence[ClipResult], tipo: str) -> float | None:
@@ -262,24 +336,87 @@ def evaluate(
         source = WavFileSource(Speaker.OTROS, audio_dir / clip.fichero)
         before = len(timed.durations)
         listener = _ErrorCounter()
-        session = LiveSession([source], vad_factory, timed, listener, clock=lambda: 0.0)
+        log = DetectorLog()
+
+        def timed_vad(log: DetectorLog = log) -> VoiceActivityDetector:
+            return TimedDetector(vad_factory(), log)
+
+        session = LiveSession([source], timed_vad, timed, listener, clock=lambda: 0.0)
         session.start()
         session.stop()
         hypothesis = " ".join(u.text for u in session.transcript.utterances)
         durations = tuple(timed.durations[before:])
-        results.append(ClipResult(clip, hypothesis, durations, listener.errors))
+        result = ClipResult(
+            clip, hypothesis, durations, listener.errors, tuple(log.cuts), log.seconds
+        )
+        results.append(result)
     return Report(names[0], names[1], tuple(results))
 
 
-def evaluate_by_name(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Report:
-    """Como `evaluate`, eligiendo los motores por nombre en `bootstrap`.
+def prepare(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Callable[[], Report]:
+    """Carga los motores por nombre en `bootstrap`, una sola vez, y da una vuelta del banco.
 
     Lanza `ValueError` con un nombre fuera del registro y `EngineUnavailableError` si un motor
     registrado no puede cargarse.
     """
     vad_factory = pick(DETECTORS, "detector de voz", vad)
+    vad_factory()  # si su modelo falta, `EngineUnavailableError` aquí y no dentro de la sesión
     recognizer = pick(RECOGNIZERS, "motor de voz", asr)()
-    return evaluate(load_manifest(audio_dir), audio_dir, vad_factory, recognizer, (vad, asr))
+    clips = load_manifest(audio_dir)
+    return lambda: evaluate(clips, audio_dir, vad_factory, recognizer, (vad, asr))
+
+
+def evaluate_by_name(vad: str, asr: str, audio_dir: Path = AUDIO_DIR) -> Report:
+    """Como `evaluate`, eligiendo los motores por nombre en `bootstrap` (ver `prepare`)."""
+    return prepare(vad, asr, audio_dir)()
+
+
+@dataclass(frozen=True, slots=True)
+class Lap:
+    """Una vuelta de la medición sostenida: cuándo acabó, desde el principio, y su informe."""
+
+    elapsed: float
+    report: Report
+
+
+def sustain(
+    lap: Callable[[], Report],
+    minutes: float,
+    clock: Callable[[], float] = time.monotonic,
+    on_lap: Callable[[int, Lap], None] = lambda _n, _lap: None,
+) -> list[Lap]:
+    """Da vueltas hasta que pasen `minutes`. Siempre al menos una."""
+    begin = clock()
+    laps: list[Lap] = []
+    while True:
+        report = lap()
+        laps.append(Lap(clock() - begin, report))
+        on_lap(len(laps), laps[-1])
+        if laps[-1].elapsed >= minutes * 60:
+            return laps
+
+
+def format_lap(number: int, lap: Lap) -> str:
+    return (
+        f"Vuelta {number:3d}  {elapsed_text(lap.elapsed)}  tiempo real {num(lap.report.rtf, 3)}"
+        f"  latencia p95 {_cell(lap.report.p95)} s  errores {lap.report.errores}"
+    )
+
+
+def elapsed_text(seconds: float) -> str:
+    total = int(seconds)
+    return f"{total // 3600:02d}:{total % 3600 // 60:02d}:{total % 60:02d}"
+
+
+def format_sustained(laps: Sequence[Lap]) -> str:
+    first, last = laps[0], laps[-1]
+    return "\n".join(
+        [
+            f"{len(laps)} vueltas en {elapsed_text(last.elapsed)}.",
+            f"  Primera: {format_lap(1, first)}",
+            f"  Última:  {format_lap(len(laps), last)}",
+        ]
+    )
 
 
 # ------------------------------------------------------------------ umbrales
@@ -304,24 +441,46 @@ THRESHOLD_FIELDS = frozenset(
 )
 
 
-def load_thresholds(path: Path) -> list[Thresholds]:
-    """Lee los umbrales. Una clave desconocida o que falta es un error, nunca una lista vacía."""
+@dataclass(frozen=True, slots=True)
+class DetectorThresholds:
+    vad: str
+    trozo_max_s: float
+    voz_sin_voz_max_s: float
+    retraso_p95_max_s: float
+    coste_max: float
+
+
+DETECTOR_FIELDS = frozenset(
+    {"vad", "trozo_max_s", "voz_sin_voz_max_s", "retraso_p95_max_s", "coste_max"}
+)
+TABLES = {"combinacion": THRESHOLD_FIELDS, "detector": DETECTOR_FIELDS}
+
+
+def _entries(path: Path, table: str) -> list[dict[str, Any]]:
+    """Entradas de una tabla. Una clave desconocida o que falta es un error, no una lista vacía."""
     data = tomllib.loads(path.read_text(encoding="utf-8"))
-    unknown = set(data) - {"combinacion"}
+    unknown = set(data) - set(TABLES)
     if unknown:
-        msg = f"{path.name}: claves desconocidas {sorted(unknown)}; se espera [[combinacion]]."
+        tables = " o ".join(f"[[{t}]]" for t in TABLES)
+        msg = f"{path.name}: claves desconocidas {sorted(unknown)}; se espera {tables}."
         raise ValueError(msg)
-    items = data.get("combinacion", [])
+    items = data.get(table, [])
     if not isinstance(items, list):
-        msg = f"{path.name}: «combinacion» debe ser una lista de tablas ([[combinacion]])."
+        msg = f"{path.name}: «{table}» debe ser una lista de tablas ([[{table}]])."
         raise ValueError(msg)
     entries = cast(list[dict[str, Any]], items)
+    fields = TABLES[table]
     for index, item in enumerate(entries, start=1):
-        if set(item) ^ THRESHOLD_FIELDS:
-            missing = sorted(THRESHOLD_FIELDS - set(item))
-            extra = sorted(set(item) - THRESHOLD_FIELDS)
-            msg = f"{path.name}: combinación {index}: faltan {missing} y sobran {extra}."
+        if set(item) ^ fields:
+            missing = sorted(fields - set(item))
+            extra = sorted(set(item) - fields)
+            msg = f"{path.name}: {table} {index}: faltan {missing} y sobran {extra}."
             raise ValueError(msg)
+    return entries
+
+
+def load_thresholds(path: Path) -> list[Thresholds]:
+    """Los umbrales de cada combinación de detector y motor de voz."""
     return [
         Thresholds(
             vad=str(item["vad"]),
@@ -331,7 +490,21 @@ def load_thresholds(path: Path) -> list[Thresholds]:
             inventadas_max=int(item["inventadas_max"]),
             p95_max_s=float(item["p95_max_s"]),
         )
-        for item in entries
+        for item in _entries(path, "combinacion")
+    ]
+
+
+def load_detector_thresholds(path: Path) -> list[DetectorThresholds]:
+    """Los umbrales de cada detector, medido con el motor de voz falso."""
+    return [
+        DetectorThresholds(
+            vad=str(item["vad"]),
+            trozo_max_s=float(item["trozo_max_s"]),
+            voz_sin_voz_max_s=float(item["voz_sin_voz_max_s"]),
+            retraso_p95_max_s=float(item["retraso_p95_max_s"]),
+            coste_max=float(item["coste_max"]),
+        )
+        for item in _entries(path, "detector")
     ]
 
 
@@ -359,6 +532,37 @@ def check(report: Report, limits: Thresholds) -> list[str]:
     return failures
 
 
+PAUSES_CLIP = "pausas"
+"""Grabación con dos turnos y una pausa de 1,5 s: un detector tiene que cortarla."""
+
+
+def check_detector(report: Report, limits: DetectorThresholds) -> list[str]:
+    """Umbrales del detector superados, pausas que no cortan y grabaciones con voz sin trozos."""
+    failures: list[str] = []
+    measured: list[tuple[str, float | None, float]] = [
+        ("trozo más largo (s)", report.trozo_max, limits.trozo_max_s),
+        ("voz en grabaciones sin voz (s)", report.voz_sin_voz, limits.voz_sin_voz_max_s),
+        ("retraso del corte p95 (s)", report.retraso_p95, limits.retraso_p95_max_s),
+        ("coste de cálculo", report.coste, limits.coste_max),
+    ]
+    for metric, value, limit in measured:
+        if value is None:
+            failures.append(f"{limits.vad}: {metric} sin medir (no hay trozos)")
+        elif value > limit:
+            failures.append(f"{limits.vad}: {metric} {num(value, 3)} > {num(limit, 3)}")
+    for result in report.results:
+        count = len(result.cuts)
+        if result.clip.id == PAUSES_CLIP and count < 2:
+            failures.append(
+                f"{limits.vad}: {PAUSES_CLIP} dio {count} trozos y se esperaban al menos dos"
+            )
+        elif result.clip.tipo != "sin-voz" and count == 0:
+            failures.append(f"{limits.vad}: {result.clip.id} no dio ningún trozo")
+    if report.errores:
+        failures.append(f"{limits.vad}: {report.errores} errores del detector o del motor")
+    return failures
+
+
 # ------------------------------------------------------------------ informe
 
 
@@ -370,13 +574,15 @@ def format_report(report: Report) -> str:
     lines = [
         f"Banco de audio · detector {report.vad} · motor {report.asr}",
         "",
-        f"{'grabación':<15} {'tipo':<8} {'WER':>6} {'invent.':>7} {'trozos':>6}  transcripción",
+        f"{'grabación':<15} {'tipo':<8} {'WER':>6} {'invent.':>7} {'trozos':>6} {'más largo':>9}"
+        "  transcripción",
     ]
     for r in report.results:
         wer = "—" if r.clip.tipo == "sin-voz" else num(r.wer)
         text = r.hypothesis if len(r.hypothesis) <= 50 else r.hypothesis[:49] + "…"
-        row = f"{r.clip.id:<15} {r.clip.tipo:<8} {wer:>6} {r.invented:>7} {len(r.durations):>6}"
-        lines.append(f"{row}  {text}")
+        longest = _cell(r.longest)
+        row = f"{r.clip.id:<15} {r.clip.tipo:<8} {wer:>6} {r.invented:>7} {len(r.cuts):>6}"
+        lines.append(f"{row} {longest:>9}  {text}")
     lines += [
         "",
         f"WER de voz limpia:   {_cell(report.wer_limpio)}",
@@ -385,6 +591,13 @@ def format_report(report: Report) -> str:
         f"Latencia p50 / p95:  {_cell(report.p50, 3)} s / {_cell(report.p95, 3)} s",
         f"Tiempo real:         {num(report.rtf, 3)} (menos de 1 es más rápido que el audio)",
         f"Errores:             {report.errores}",
+        "",
+        f"Detector {report.vad}:",
+        f"  Trozo más largo:            {_cell(report.trozo_max)} s",
+        f"  Voz en grabaciones sin voz: {num(report.voz_sin_voz)} s",
+        f"  Retraso del corte p50/p95:  {_cell(report.retraso_p50, 3)} s / "
+        f"{_cell(report.retraso_p95, 3)} s",
+        f"  Coste de cálculo:           {num(report.coste, 4)} (fracción del tiempo del audio)",
     ]
     return "\n".join(lines)
 
@@ -396,16 +609,46 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--vad", default="fake", help="detector de voz (registro de bootstrap)")
     parser.add_argument("--asr", default="fake", help="motor de voz (registro de bootstrap)")
+    parser.add_argument(
+        "--minutos",
+        type=minutes_arg,
+        default=None,
+        help="repite el banco durante estos minutos y da una línea por vuelta",
+    )
     parser.add_argument("--audio-dir", type=Path, default=AUDIO_DIR, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     try:
-        report = evaluate_by_name(args.vad, args.asr, args.audio_dir)
+        lap = prepare(args.vad, args.asr, args.audio_dir)
     except (ValueError, EngineUnavailableError) as exc:
         print(exc, file=sys.stderr)
         return 2
+    if args.minutos is not None:
+        return _sustained(lap, args.minutos)
+    report = lap()
     print(format_report(report))
     if report.errores:
         print(f"{report.errores} errores del detector o del motor.", file=sys.stderr)
+        return 1
+    return 0
+
+
+def minutes_arg(text: str) -> float:
+    """Minutos de la medición sostenida: un número finito y no negativo."""
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(f"«{text}» no es un número de minutos válido")
+    return value
+
+
+def _sustained(lap: Callable[[], Report], minutes: float) -> int:
+    laps = sustain(lap, minutes, on_lap=lambda n, done: print(format_lap(n, done), flush=True))
+    print(format_sustained(laps))
+    errors = sum(done.report.errores for done in laps)
+    if errors:
+        print(f"{errors} errores del detector o del motor.", file=sys.stderr)
         return 1
     return 0
 

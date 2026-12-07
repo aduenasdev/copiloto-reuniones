@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 from tests.synth import silence, tone
@@ -81,7 +82,11 @@ def cleanup(kit: Kit) -> None:
     panel.window.allow_close = True
     panel.window.close()
     panel.window.deleteLater()
+    # El tema cuelga de la aplicación y escucha a Windows: si se queda vivo, cada cambio de tema
+    # de una prueba posterior repinta otra vez todas las ventanas que hayan quedado.
+    panel.theme.deleteLater()
     panel.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
 
 
 @pytest.fixture
