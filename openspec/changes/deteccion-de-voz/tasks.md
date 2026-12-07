@@ -2,7 +2,9 @@
 
 - [ ] 1.1 onnxruntime en `pyproject.toml` con las exclusiones de onnx-asr 0.12 (1.24.1, 1.25.* y 1.26.0) y `uv.lock` al día (se comprueba con `uv sync --frozen` y `just deps` en verde; el gancho pide confirmación y Alejandro la da)
 - [ ] 1.2 Si pyright estricto lo pide, stub mínimo en `typings/onnxruntime/` (se comprueba con `just types` en verde, sin reglas desactivadas)
-- [ ] 1.3 Regla «onnxruntime solo en `meeting_copilot.adapters`» en `tests/test_architecture.py`, con una prueba que la hace fallar desde `app` (se comprueba con `just test -k architecture`)
+- [ ] 1.3 Telemetría de onnxruntime (ADR 0010): `ORT_DISABLE_TELEMETRY=1` en `bootstrap` antes de importarlo y `disable_telemetry_events()` al cargar el modelo (se comprueba con `just test -k telemetria`)
+- [ ] 1.4 Barrera en `tests/test_local_only.py`: los binarios de onnxruntime instalados no enlazan `winhttp`, `wininet`, `ws2_32`, curl, mbedTLS ni OpenSSL, ni traen 1DS, con pruebas que la hacen fallar con un binario inventado (se comprueba con `just test -k local_only`)
+- [ ] 1.5 Regla «onnxruntime solo en `meeting_copilot.adapters`» en `tests/test_architecture.py`, con una prueba que la hace fallar desde `app` (se comprueba con `just test -k architecture`)
 
 ## 2. Lógica de corte
 

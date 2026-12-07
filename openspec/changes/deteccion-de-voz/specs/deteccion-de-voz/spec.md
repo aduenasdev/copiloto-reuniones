@@ -96,3 +96,16 @@ onnxruntime SHALL importarse solo desde `meeting_copilot.adapters`. `core`, `app
 #### Scenario: Importación fuera de sitio
 - **WHEN** un módulo de `app` importa onnxruntime
 - **THEN** `just check` falla y nombra el módulo
+
+### Requirement: Telemetría de onnxruntime apagada
+La aplicación SHALL fijar `ORT_DISABLE_TELEMETRY=1` antes de importar onnxruntime y SHALL llamar a
+`onnxruntime.disable_telemetry_events()` al cargar un modelo. `just check` SHALL fallar si los binarios de onnxruntime
+instalados enlazan un cliente de red o traen la telemetría 1DS (ADR 0010).
+
+#### Scenario: Versión con envío propio
+- **WHEN** una subida de onnxruntime trae un binario que enlaza `winhttp.dll`
+- **THEN** `just check` falla y nombra el fichero y lo que encontró
+
+#### Scenario: Carga del modelo
+- **WHEN** el adaptador carga `silero_vad.onnx`
+- **THEN** `ORT_DISABLE_TELEMETRY` vale `1` y los eventos de telemetría están desactivados

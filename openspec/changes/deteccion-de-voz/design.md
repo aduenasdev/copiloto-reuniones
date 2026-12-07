@@ -123,7 +123,9 @@ Al cargar, el adaptador comprueba que el modelo tiene las entradas y salidas esp
 ### 8. Barreras
 
 - `tests/test_architecture.py`: onnxruntime solo se importa desde `meeting_copilot.adapters`.
-- `tests/test_local_only.py` ya cubre la red. onnxruntime no aparece en su lista y no hace falta ninguna excepción.
+- `tests/test_local_only.py` ya cubre la red de Python. onnxruntime no necesita ninguna excepción.
+- Su telemetría va en el ADR 0010: se apaga desde la aplicación, y una prueba lee sus binarios y falla si traen un
+  cliente de red.
 
 ## Risks / Trade-offs
 

@@ -7,8 +7,9 @@ Con ruido de fondo no corta nunca y con voz baja corta a mitad de frase. Hace fa
 detrás del puerto `VoiceActivityDetector`: decide dónde empieza y acaba cada frase y, por tanto, cuándo puede
 transcribirse. Es la mitad del objetivo de la fase 1 (texto como mucho 2 s después de cada pausa).
 
-Nivel de especificación: cambio de OpenSpec. No guarda audio ni abre red: carga un modelo ya descargado y verificado
-(ADR 0006) y lo ejecuta con onnxruntime, que no tiene red. No hace falta ADR nuevo.
+Nivel de especificación: decisión aprobada antes de programar. No guarda audio: carga un modelo ya descargado y
+verificado (ADR 0006) y lo ejecuta con onnxruntime. onnxruntime trae telemetría activada por defecto, y eso toca
+privacidad y red: [ADR 0010](../../../docs/adr/0010-telemetria-de-onnxruntime.md).
 
 ## What Changes
 
@@ -24,7 +25,8 @@ Nivel de especificación: cambio de OpenSpec. No guarda audio ni abre red: carga
 - **Banco de audio:** métricas propias del detector (trozos por grabación, trozo más largo, voz detectada en las
   grabaciones sin voz, retraso del corte y coste de cálculo) y una tabla `[[detector]]` en `umbrales.toml`, con la
   primera entrada, la de Silero, fijada con la medición en la mano.
-- **Dependencia:** onnxruntime (MIT), que solo importan los adaptadores.
+- **Dependencia:** onnxruntime (MIT), que solo importan los adaptadores, con su telemetría apagada desde la
+  aplicación y una barrera que falla si sus binarios traen un cliente de red (ADR 0010).
 - **Limpieza:** `docs/plan.md` (`configuracion` → PR #6) y un comentario de `tests/test_local_only.py` que aún llama
   «propuesta» al ADR 0009.
 
