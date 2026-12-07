@@ -346,6 +346,7 @@ def test_umbrales_se_leen(tmp_path: Path) -> None:
     assert (entry.wer_limpio_max, entry.inventadas_max, entry.p95_max_s) == (0.1, 0, 2.0)
 
 
+@pytest.mark.usefixtures("real_models")
 @pytest.mark.parametrize(
     "combination", ev.load_thresholds(AUDIO / ev.THRESHOLDS), ids=lambda t: t.name
 )
