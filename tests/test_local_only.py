@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
+import os
 import socket
+import subprocess
+import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -40,7 +45,7 @@ DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
 # Canal local entre procesos del propio equipo (una tubería con nombre de Windows): no es red.
 # Lo usa la comprobación de «una sola instancia» del panel. De `PySide6.QtNetwork` solo se aceptan
 # estas dos clases, importadas por su nombre; cualquier otra cosa de ese módulo cuenta como red.
-# Propuesta en el ADR 0009, pendiente de la aprobación de Alejandro.
+# Decidido en el ADR 0009.
 LOCAL_IPC = ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
 LOCAL_IPC_USERS = frozenset({"meeting_copilot.ui.single_instance"})
 # Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
@@ -224,3 +229,97 @@ def test_la_excepcion_de_red_no_se_ensancha() -> None:
 def test_detecta_quien_importa_un_modulo() -> None:
     assert "meeting_copilot.adapters.models.cli" in importers_of(DOWNLOAD_MODULE)
     assert importers_of("meeting_copilot.no.existe") == set()
+
+
+# ------------------------------------------------- código nativo de onnxruntime (ADR 0010)
+
+NATIVE_SUFFIXES = frozenset({".dll", ".pyd", ".so", ".exe"})
+NETWORK_CLIENTS = (
+    "winhttp.dll",
+    "wininet.dll",
+    "ws2_32.dll",
+    "libcurl",
+    "curl_easy",
+    "mbedtls",
+    "openssl",
+)
+"""Bibliotecas con las que un binario podría abrir conexiones por su cuenta."""
+ONE_DS = ("@events@applications@microsoft", "events.data.microsoft.com")
+"""Rastros de 1DS, la telemetría de Microsoft que envía por HTTPS desde el propio proceso."""
+
+
+def native_network(data: bytes) -> set[str]:
+    """Clientes de red o rastros de 1DS en un binario, en ASCII o UTF-16, sin mayúsculas."""
+    low = data.lower()
+    return {
+        marker
+        for marker in (*NETWORK_CLIENTS, *ONE_DS)
+        if marker.encode() in low or marker.encode("utf-16-le") in low
+    }
+
+
+def onnxruntime_binaries() -> list[Path]:
+    spec = importlib.util.find_spec("onnxruntime")
+    assert spec is not None
+    assert spec.origin is not None
+    folder = Path(spec.origin).parent
+    return sorted(p for p in folder.rglob("*") if p.suffix.lower() in NATIVE_SUFFIXES)
+
+
+def test_onnxruntime_sin_cliente_de_red() -> None:
+    binaries = onnxruntime_binaries()
+    assert binaries, "no se encontró el código nativo de onnxruntime: la barrera no puede mirar"
+    found = {p.name: bad for p in binaries if (bad := native_network(p.read_bytes()))}
+    assert found == {}, f"onnxruntime trae un cliente de red o 1DS (ADR 0010): {found}"
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b"\x00KERNEL32.dll\x00WINHTTP.dll\x00", {"winhttp.dll"}),
+        (
+            "https://mobile.events.data.microsoft.com".encode("utf-16-le"),
+            {"events.data.microsoft.com"},
+        ),
+        (b".?AVLogManagerImpl@events@applications@Microsoft@@", {"@events@applications@microsoft"}),
+        (b"curl_easy_perform\x00mbedtls_ssl_write", {"curl_easy", "mbedtls"}),
+        (b"\x00KERNEL32.dll\x00WindowsTelemetry\x00TraceLogging", set[str]()),
+    ],
+)
+def test_detecta_clientes_de_red_en_un_binario(data: bytes, expected: set[str]) -> None:
+    assert native_network(data) == expected
+
+
+# ------------------------------------------------- onnx-asr sin su descarga (ADR 0011)
+
+FORBIDDEN_PACKAGES = frozenset({"huggingface_hub"})
+"""Librerías de red que no deben estar instaladas: con ellas, onnx-asr podría descargar."""
+
+
+def installed(names: frozenset[str], find: Callable[[str], object | None]) -> set[str]:
+    return {name for name in names if find(name) is not None}
+
+
+def test_huggingface_hub_no_esta_instalado() -> None:
+    found = installed(FORBIDDEN_PACKAGES, importlib.util.find_spec)
+    assert found == set(), f"{sorted(found)} instalado: onnx-asr podría descargar (ADR 0011)"
+
+
+def test_detecta_un_paquete_prohibido_instalado() -> None:
+    fake = {"huggingface_hub": object()}
+    assert installed(FORBIDDEN_PACKAGES, fake.get) == {"huggingface_hub"}
+    nothing: dict[str, object] = {}
+    assert installed(FORBIDDEN_PACKAGES, nothing.get) == set()
+
+
+def test_bootstrap_pone_hf_hub_offline() -> None:
+    # En un proceso aparte y sin la variable: así se ve que la pone `bootstrap` y no otro.
+    code = (
+        "import os; os.environ.pop('HF_HUB_OFFLINE', None); "
+        "import meeting_copilot.bootstrap; print(os.environ.get('HF_HUB_OFFLINE'))"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "HF_HUB_OFFLINE"}
+    result = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "1"

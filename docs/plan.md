@@ -20,22 +20,25 @@ Cada punto es un cambio de OpenSpec, en este orden:
 2. **`descarga-de-modelos`:** hecho (PR #4, ADR 0006). `just modelos descargar` baja Parakeet v3 y Silero con
    revisión fijada, comprueba su SHA-256 y los guarda en `%LOCALAPPDATA%\meeting-copilot\modelos`; es el único
    módulo con red.
-   - Pendiente para `transcripcion`: pasar a onnx-asr solo la carpeta verificada y poner `HF_HUB_OFFLINE=1` en
-     `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
 3. **`captura`:** hecho (PR #5). Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
    remuestreo a 16 kHz mono, aviso de fuente silenciada y `just captura`.
-4. **`configuracion`:** hecho en su PR (ADR 0007 y 0008). Es el producto mínimo A, elegido el 6-dic-2026 frente a
+4. **`configuracion`:** hecho (PR #6, ADR 0007, 0008 y 0009). Es el producto mínimo A, elegido el 6-dic-2026 frente a
    dos alternativas (estudio en `docs/estudio.md`, apartado 4):
    - panel PySide6 (`just panel`): vista en vivo con la hora de cada frase y la fila «transcribiendo», configuración
      de ocho campos con selectores salidos de los puertos, guardado en Markdown solo a petición, lista de reuniones,
      bandeja del sistema, tema claro y oscuro, e interfaz en inglés y español;
    - funciona ya con la captura real y los motores falsos.
-5. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
-   los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.
-6. **`transcripcion`:**
-   - adaptador Parakeet v3 con onnx-asr del puerto `SpeechRecognizer` (Whisper small, de respaldo); el hilo aparte
-     y las etiquetas Yo y Otros ya los pone `LiveSession`;
-   - medición sostenida durante una hora y primera entrada de `tests/audio/umbrales.toml`.
+5. **`deteccion-de-voz`:** hecho (PR #7, ADR 0010). Silero en streaming con onnxruntime, sin onnx-asr; corta en
+   pausas de 0,7 s o a los 15 s, con 0,65 s de retraso. El banco mide el detector por sí solo (`[[detector]]` en
+   `umbrales.toml`).
+6. **`transcripcion`:** hecho en su PR (ADR 0011). Parakeet v3 con onnx-asr sin extras (sin `huggingface_hub`),
+   4 hilos de onnxruntime y calentamiento al cargar; en el banco, latencia p95 de 0,9 s y WER 0 con voz sintética.
+   Primera `[[combinacion]]` en `umbrales.toml` y `just banco --minutos N` para la medición sostenida.
+   - Pendiente: la medición sostenida de una hora (`just banco --vad silero --asr parakeet-v3 --minutos 60`); la
+     parcial de 10 min dio una p95 estable entre 0,9 y 1,2 s, sin errores.
+   - Pendiente: Whisper small de respaldo, en su propio cambio si Parakeet falla en reuniones reales.
+   - Pendiente si la prueba real lo pide: transcribir en un hilo aparte de la detección (hoy comparten el de
+     `LiveSession`).
 7. **`resumen`:** al pulsar Parar, un modelo local (Ollama en `127.0.0.1`) resume decisiones y tareas y lo guarda
    arriba del Markdown. Va después de `transcripcion`, porque solo tiene sentido con el motor de voz real, y adelanta
    de la fase 2 el adaptador `TextGenerator` (ADR propio, porque mete una librería de red local).

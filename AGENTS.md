@@ -68,8 +68,11 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   HTTPS, con revisión fijada y SHA-256 por fichero, y solo lo importa `adapters/models/cli.py`. Las pruebas lo hacen
   cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. `PySide6.QtNetwork` cuenta como red;
   solo `ui/single_instance.py` importa de él `QLocalServer` y `QLocalSocket`, una tubería local del usuario, no red
-  (ADR 0009). La aplicación carga los modelos desde
-  su carpeta y nunca descarga nada por su cuenta.
+  (ADR 0009). La aplicación carga los modelos desde su carpeta verificada y nunca descarga nada por su cuenta.
+  onnxruntime trae telemetría: se apaga desde la aplicación y `tests/test_local_only.py` falla si sus binarios traen
+  un cliente de red (ADR 0010). onnx-asr trae una descarga de Hugging Face: va sin extras, así que
+  `huggingface_hub` no se instala (`just check` falla si aparece), y solo `adapters/asr/parakeet.py` lo importa
+  (ADR 0011).
 - **Sin audio en disco.** La transcripción se guarda solo cuando el usuario pulsa Guardar. Los logs dicen qué pasó,
   nunca lo que se dijo.
 - **Secretos:** nunca en el repositorio, en el chat ni en una orden. La carpeta `claves-fuera-repos` no se lee, no se
@@ -125,9 +128,11 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 |---|---|
 | `src/meeting_copilot/` | La aplicación, hexagonal: `core` (dominio y puertos), `app`, `adapters`, `ui` y `bootstrap.py` |
 | `tests/` | Pruebas con pytest; contratos de los puertos en `tests/contracts/` |
-| `tests/audio/` | Banco de audio: WAV sintéticos, `banco.toml` (generado, con hashes) y `umbrales.toml` por combinación de motores |
+| `tests/audio/` | Banco de audio: WAV sintéticos, `banco.toml` (generado, con hashes) y `umbrales.toml` (`[[detector]]` y `[[combinacion]]`) |
 | `src/meeting_copilot/adapters/audio/` | Fuentes de audio: WASAPI con PyAudioWPatch (`wasapi.py`), remuestreo a 16 kHz (`resample.py`), WAV y falsas |
-| `typings/` | Stubs de tipos de librerías que no traen los suyos (PyAudioWPatch) |
+| `typings/` | Stubs de tipos de librerías que no traen los suyos (PyAudioWPatch y onnxruntime) |
+| `src/meeting_copilot/adapters/asr/` | Motores de voz: Parakeet v3 con onnx-asr (`parakeet.py`, ADR 0011) y el falso |
+| `src/meeting_copilot/adapters/vad/` | Detectores de voz: Silero en streaming con onnxruntime (`silero.py`, ADR 0010) y el falso |
 | `src/meeting_copilot/adapters/models/` | Catálogo de modelos (revisión y hashes), carpeta local y la única descarga con red (ADR 0006) |
 | `src/meeting_copilot/adapters/settings/` · `adapters/storage/` | Configuración en TOML (`%APPDATA%`) y reuniones en Markdown, con escritura atómica (ADR 0007) |
 | `src/meeting_copilot/ui/` | Panel: `panel.py` decide, `main_window.py` y los diálogos muestran, `bridge.py` pasa los avisos entre hilos, `theme.py` tiene los colores, `i18n/` los textos, `icons/` y `fonts/` |
@@ -173,7 +178,10 @@ just openspec validate --all --strict   # specs
 - **Whisper alucina con el silencio** («Gracias.»). A ningún motor se le manda un trozo sin voz: para eso está el VAD.
 - **Rendimiento en CPU** (Core 5 120U, sin gráfica dedicada):
   - Parakeet v3 int8 tarda 2,3 s en 8,2 s de audio; Whisper small, 10,5 s;
+  - Parakeet va mejor con 4 hilos (latencia p95 de 0,96 s en el banco; con 1 hilo, 5,8 s), y su primera llamada
+    tarda varias veces más: el adaptador la hace al cargar;
   - más hilos empeoran Whisper (núcleos de eficiencia o calor);
+  - Silero corta con 0,65 s de retraso y gasta un 1 % del tiempo del audio, con un hilo;
   - mide antes de suponer.
 - **PATH:** `just` y `prek` están en `%USERPROFILE%\.local\bin` y gitleaks, en su carpeta de WinGet. Una consola
   abierta antes de instalarlos no los ve: hay que abrir otra.
@@ -181,6 +189,9 @@ just openspec validate --all --strict   # specs
 - **`just` en Windows usa PowerShell** (`windows-shell`): en las recetas no vale la sintaxis de bash.
 - **Fuentes del panel:** Sora y Atkinson Hyperlegible Next no tienen «●», «⋯», «↓», «✓», «✗» ni «→». Un texto
   de `Texts` con ellos sale con cajas vacías; para eso hay iconos SVG. `test_idiomas` lo comprueba.
+- **Modelos en las pruebas:** `tests/conftest.py` da a cada prueba una carpeta de modelos vacía (con Silero
+  descargado, sería el detector por defecto y cambiaría lo que ven las pruebas del panel). La que necesita un modelo
+  real pide el *fixture* `real_models` y se salta, con el motivo, si no está descargado.
 - **Pruebas de la interfaz:** sin ventanas (`QT_QPA_PLATFORM=offscreen`, en `tests/conftest.py`) y con el panel de
   `tests/panel_kit.py`. La pregunta de guardar y la confirmación de borrar se sustituyen (`ask_save`,
   `confirm_delete`): un diálogo modal real bloquearía la prueba.
