@@ -57,6 +57,19 @@ def test_empaquetar_carpeta_y_zip(tmp_path: Path) -> None:
     assert f"{APP}/modelos/{TINY.id}/{TINY.revision}/modelo.onnx" in names
     assert f"{APP}/LICENCIAS.txt" in names
     assert any(name.startswith(f"{APP}/OFL-") for name in names)
+    for library in emp.LIBRARIES:
+        assert any(name.startswith(f"{APP}/licencias/{library}/") for name in names), library
+    assert "licenses_LICENSE.txt" in {p.name for p in (app / "licencias" / "numpy").iterdir()}
+
+
+class NoLicenseDist:
+    files: list[Path] = []  # noqa: RUF012 - una sola instancia, en la prueba
+
+
+def test_empaquetar_libreria_sin_licencia(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(emp.metadata, "distribution", lambda _name: NoLicenseDist())  # type: ignore[arg-type]
+    with pytest.raises(emp.PackagingError, match="sinlicencia"):
+        emp.copy_library_licenses(tmp_path, ["sinlicencia"])
 
 
 def test_empaquetar_vuelve_a_empezar_limpio(tmp_path: Path) -> None:

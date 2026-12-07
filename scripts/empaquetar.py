@@ -20,6 +20,7 @@ import sys
 import zipfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from importlib import metadata
 from pathlib import Path
 
 from meeting_copilot import __version__
@@ -56,9 +57,15 @@ Librerías
 ---------
 
 PySide6 / Qt 6 (LGPL-3.0), onnxruntime (MIT), onnx-asr (MIT), PyAudioWPatch (MIT) y numpy (BSD).
-Qt se usa como librería, sin modificar; sus DLL están en la carpeta «_internal» y se pueden
-sustituir por otras de la misma versión.
+Sus avisos de copyright y licencias están en la carpeta «licencias», uno por librería.
+Qt se usa como librería, sin modificar, con licencia LGPL-3.0
+(https://www.gnu.org/licenses/lgpl-3.0.txt); sus DLL están en la carpeta «_internal» y se
+pueden sustituir por otras de la misma versión.
 """
+
+# Librerías que van dentro del `.exe` y cuyos avisos de licencia hay que conservar.
+LIBRARIES = ("PySide6_Essentials", "shiboken6", "onnxruntime", "onnx-asr", "PyAudioWPatch", "numpy")
+LICENSE_WORDS = ("LICENSE", "LICENCE", "COPYING", "NOTICE")
 
 README = """Copiloto de reuniones {version}
 
@@ -148,6 +155,22 @@ def write_texts(app: Path, version: str) -> None:
     (app / "LEEME.txt").write_text(README.format(version=version), encoding="utf-8")
     for license_file in sorted(FONTS.glob("OFL-*.txt")):
         shutil.copy2(license_file, app / license_file.name)
+    copy_library_licenses(app / "licencias")
+
+
+def copy_library_licenses(target: Path, libraries: Sequence[str] = LIBRARIES) -> None:
+    """Copia los ficheros de licencia que trae cada librería a `licencias\\<librería>\\`."""
+    for name in libraries:
+        dist = metadata.distribution(name)
+        folder = target / name
+        for file in dist.files or []:
+            if any(word in file.name.upper() for word in LICENSE_WORDS):
+                destination = folder / "_".join(file.parts[1:] or file.parts)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(Path(str(dist.locate_file(file))), destination)
+        if not folder.is_dir():
+            msg = f"«{name}» no trae ningún fichero de licencia."
+            raise PackagingError(msg)
 
 
 def make_zip(app: Path, target: Path) -> Path:
