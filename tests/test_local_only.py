@@ -13,6 +13,9 @@ NETWORK_MODULES = frozenset(
     {
         "aiohttp",
         "asyncio.open_connection",
+        "PySide6.QtNetwork",
+        "PySide6.QtWebEngineCore",
+        "PySide6.QtWebSockets",
         "ftplib",
         "grpc",
         "http.client",
@@ -34,6 +37,12 @@ NETWORK_MODULES = frozenset(
     }
 )
 DYNAMIC_IMPORTERS = frozenset({"import_module", "__import__"})
+# Canal local entre procesos del propio equipo (una tubería con nombre de Windows): no es red.
+# Lo usa la comprobación de «una sola instancia» del panel. De `PySide6.QtNetwork` solo se aceptan
+# estas dos clases, importadas por su nombre; cualquier otra cosa de ese módulo cuenta como red.
+# Propuesta en el ADR 0009, pendiente de la aprobación de Alejandro.
+LOCAL_IPC = ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
+LOCAL_IPC_USERS = frozenset({"meeting_copilot.ui.single_instance"})
 # Módulo de la aplicación -> librerías de red permitidas. Solo la descarga explícita de modelos
 # (ADR 0006), con `urllib.request` y nada más. Ensanchar esta lista pide un ADR y la aprobación de
 # Alejandro: `test_la_excepcion_de_red_no_se_ensancha` lo vigila.
@@ -58,9 +67,22 @@ def imported_names(node: ast.AST) -> list[str]:
     return []
 
 
+def is_local_ipc(node: ast.AST) -> bool:
+    """`from PySide6.QtNetwork import QLocalServer, QLocalSocket`, y nada más de ese módulo."""
+    module, names = LOCAL_IPC
+    return (
+        isinstance(node, ast.ImportFrom)
+        and node.level == 0
+        and node.module == module
+        and all(alias.name in names for alias in node.names)
+    )
+
+
 def network_imports(source: str) -> set[str]:
     found: set[str] = set()
     for node in ast.walk(ast.parse(source)):
+        if is_local_ipc(node):
+            continue
         for name in imported_names(node):
             found.update(m for m in NETWORK_MODULES if name == m or name.startswith(f"{m}."))
     return found
@@ -69,6 +91,18 @@ def network_imports(source: str) -> set[str]:
 def test_detecta_importaciones_de_red() -> None:
     source = "import requests\nfrom urllib import request\nimport json\nfrom . import socket\n"
     assert network_imports(source) == {"requests", "urllib.request"}
+
+
+def test_canal_local_de_qt_si_y_red_de_qt_no() -> None:
+    assert network_imports("from PySide6.QtNetwork import QLocalServer, QLocalSocket\n") == set()
+    for source in (
+        "from PySide6.QtNetwork import QLocalServer, QTcpSocket\n",
+        "from PySide6.QtNetwork import *\n",
+        "import PySide6.QtNetwork\n",
+        "from PySide6 import QtNetwork\n",
+        "from PySide6.QtNetwork import QNetworkAccessManager\n",
+    ):
+        assert network_imports(source) == {"PySide6.QtNetwork"}, source
 
 
 def test_detecta_importaciones_dinamicas_y_asyncio() -> None:
@@ -170,6 +204,12 @@ def test_no_confunde_otros_modulos() -> None:
     package = "meeting_copilot.adapters"
     source = "from .models import download\n"
     assert imports_module(source, package, DOWNLOAD_MODULE, is_package=True)
+
+
+def test_el_canal_local_solo_lo_usa_una_sola_instancia() -> None:
+    module, names = LOCAL_IPC
+    assert (module, names) == ("PySide6.QtNetwork", frozenset({"QLocalServer", "QLocalSocket"}))
+    assert importers_of(module) == LOCAL_IPC_USERS
 
 
 def test_la_excepcion_de_red_no_se_ensancha() -> None:

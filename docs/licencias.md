@@ -7,7 +7,11 @@ Comprobado el 6-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | Parakeet TDT 0.6B v3 (NVIDIA) | Motor de voz; se descarga la conversión ONNX int8 de `istupakov/parakeet-tdt-0.6b-v3-onnx` | CC-BY-4.0 | Citar a NVIDIA y el modelo en la aplicación y en la documentación (ver «Atribuciones») |
 | Silero VAD | Detección de voz; se descarga `istupakov/silero-vad-onnx`, que trae su `LICENSE.txt` | MIT | Conservar el aviso de copyright (va en la carpeta descargada) |
 | Whisper y faster-whisper | Motor de respaldo | MIT | Conservar el aviso de copyright |
-| PySide6 / Qt 6 | Interfaz | LGPL-3.0 | Usar Qt como librería sin modificarla y permitir sustituirla |
+| PySide6 / Qt 6 (paquete `pyside6-essentials`: QtCore, QtGui, QtWidgets, QtSvg y QtNetwork) | Interfaz | LGPL-3.0 | Usar Qt como librería sin modificarla y permitir sustituirla |
+| pytest-qt | Pruebas de la interfaz (desarrollo) | MIT | Conservar el aviso de copyright |
+| Sora (The Sora Project Authors) | Fuente de los títulos del panel, dentro del paquete (`ui/fonts/Sora.ttf`) | SIL OFL 1.1 | Distribuir la licencia con la fuente (`ui/fonts/OFL-Sora.txt`) y no venderla sola |
+| Atkinson Hyperlegible Next (The Atkinson Hyperlegible Next Project Authors) | Fuente del texto del panel, dentro del paquete (`ui/fonts/AtkinsonHyperlegibleNext.ttf`) | SIL OFL 1.1 | Distribuir la licencia con la fuente (`ui/fonts/OFL-AtkinsonHyperlegibleNext.txt`) y no venderla sola |
+| Iconos del panel (`ui/icons/`) | Interfaz | Propios del proyecto | Ninguna: dibujados para este repositorio |
 | PyAudioWPatch | Captura | MIT | Conservar el aviso de copyright |
 | onnx-asr y onnxruntime | Ejecución del modelo | MIT | Conservar el aviso de copyright |
 | pyannote community-1 (fase 3) | Separar voces | CC-BY-4.0, con acceso protegido en Hugging Face | Citar y aceptar sus condiciones con una cuenta |

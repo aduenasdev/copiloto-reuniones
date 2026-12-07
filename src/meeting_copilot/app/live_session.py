@@ -8,11 +8,15 @@ import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 from meeting_copilot.core.model import (
     SAMPLE_RATE,
     AudioFrame,
     AudioLevel,
+    Component,
+    Notice,
+    NoticeCode,
     SpeechSegment,
     Transcript,
     Utterance,
@@ -80,6 +84,7 @@ class LiveSession:
         vad_factory: Callable[[], VoiceActivityDetector],
         recognizer: SpeechRecognizer,
         listener: SessionListener,
+        *,
         clock: Clock | None = None,
     ) -> None:
         self._sources = list(sources)
@@ -98,17 +103,26 @@ class LiveSession:
         return self._worker is not None
 
     @property
+    def started_at(self) -> datetime | None:
+        """Fecha y hora, con zona horaria, en que empezó; `None` si no ha empezado nunca."""
+        with self._lock:
+            return self._transcript.started_at
+
+    @property
     def transcript(self) -> Transcript:
         """Copia de la transcripción hasta ahora."""
         with self._lock:
             return self._transcript.copy()
 
-    def start(self) -> None:
+    def start(self, started_at: datetime | None = None) -> None:
+        """Empieza. `started_at` es la hora de inicio de la reunión; por defecto, la de ahora."""
         with self._state:
             if self._worker is not None:
                 msg = "La sesión ya está en marcha."
                 raise RuntimeError(msg)
             clock = self._fixed_clock or _clock_from_now()
+            with self._lock:
+                self._transcript.started_at = started_at or _local_now()
             self._queue = queue.Queue()
             vads = [self._vad_factory() for _ in self._sources]
             self._worker = threading.Thread(
@@ -135,7 +149,7 @@ class LiveSession:
             try:
                 source.stop()
             except Exception as exc:
-                self._report("Una fuente de audio", exc)
+                self._report(Component.AUDIO_SOURCE, exc)
         self._queue.put(_Stop())
         if self._worker is not None:
             self._worker.join()
@@ -165,38 +179,38 @@ class LiveSession:
         try:
             segments = step()
         except Exception as exc:
-            self._report("El detector de voz", exc)
+            self._report(Component.DETECTOR, exc)
             return
         for segment in segments:
             self._transcribe(segment)
 
     def _transcribe(self, segment: SpeechSegment) -> None:
+        speaker, start = segment.speaker, segment.start
+        duration = segment.end - segment.start
+        self._notify(lambda _: self._listener.on_pending(speaker, start, duration), None)
         try:
             text = self._recognizer.transcribe(segment).strip()
         except Exception as exc:
-            self._report("El motor de voz", exc)
-            return
-        if not text:
-            return
-        utterance = Utterance(segment.speaker, text, segment.start, segment.end)
-        with self._lock:
-            self._transcript.add(utterance)
-        self._notify(self._listener.on_utterance, utterance)
+            self._report(Component.RECOGNIZER, exc)
+            text = ""
+        if text:
+            utterance = Utterance(speaker, text, start, segment.end)
+            with self._lock:
+                self._transcript.add(utterance)
+            self._notify(self._listener.on_utterance, utterance)
+        self._notify(lambda _: self._listener.on_settled(speaker, start), None)
 
     def _warn_silence(self, frame: AudioFrame) -> None:
-        who = frame.speaker.value.capitalize()
-        logger.info("La fuente %s solo entrega silencio absoluto", who)
-        message = (
-            f"La fuente {who} solo entrega silencio absoluto: ¿está silenciada la salida o el "
-            "micrófono, o es otro dispositivo?"
-        )
-        self._notify(self._listener.on_warning, message)
+        logger.info("La fuente %s solo entrega silencio absoluto", frame.speaker.value)
+        notice = Notice(NoticeCode.SOURCE_SILENT, {"speaker": frame.speaker.value})
+        self._notify(self._listener.on_warning, notice)
 
-    def _report(self, component: str, exc: Exception) -> None:
+    def _report(self, component: Component, exc: Exception) -> None:
         # Solo el tipo: el mensaje de una excepción podría llevar texto de la reunión.
         kind = type(exc).__name__
-        logger.warning("%s falló: %s", component, kind)
-        self._notify(self._listener.on_error, f"{component} falló ({kind}). La sesión sigue.")
+        logger.warning("Falló %s: %s", component.value, kind)
+        notice = Notice(NoticeCode.COMPONENT_FAILED, {"component": component.value, "error": kind})
+        self._notify(self._listener.on_error, notice)
 
     def _notify[T](self, callback: Callable[[T], None], value: T) -> None:
         """Avisa a quien escucha. Si falla, se registra el tipo y la sesión sigue."""
@@ -204,6 +218,10 @@ class LiveSession:
             callback(value)
         except Exception as exc:
             logger.warning("Quien escucha la sesión falló: %s", type(exc).__name__)
+
+
+def _local_now() -> datetime:
+    return datetime.now().astimezone().replace(microsecond=0)
 
 
 def _clock_from_now() -> Clock:

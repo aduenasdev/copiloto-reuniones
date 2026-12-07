@@ -22,19 +22,23 @@ Cada punto es un cambio de OpenSpec, en este orden:
    módulo con red.
    - Pendiente para `transcripcion`: pasar a onnx-asr solo la carpeta verificada y poner `HF_HUB_OFFLINE=1` en
      `bootstrap.py`, porque onnx-asr descarga por su cuenta si la carpeta no existe.
-3. **`captura`:** en revisión. Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
+3. **`captura`:** hecho (PR #5). Micrófono y salida con PyAudioWPatch en modo *callback*, puerto `AudioDevices`,
    remuestreo a 16 kHz mono, aviso de fuente silenciada y `just captura`.
-   - Pendiente para `panel`: elegir los dispositivos en la ventana, guardarlos y avisar si uno se desconecta.
-4. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
+4. **`configuracion`:** hecho en su PR (ADR 0007 y 0008). Es el producto mínimo A, elegido el 6-dic-2026 frente a
+   dos alternativas (estudio en `docs/estudio.md`, apartado 4):
+   - panel PySide6 (`just panel`): vista en vivo con la hora de cada frase y la fila «transcribiendo», configuración
+     de ocho campos con selectores salidos de los puertos, guardado en Markdown solo a petición, lista de reuniones,
+     bandeja del sistema, tema claro y oscuro, e interfaz en inglés y español;
+   - funciona ya con la captura real y los motores falsos.
+5. **`deteccion-de-voz`:** adaptador Silero del puerto `VoiceActivityDetector`; corta en pausas de unos 0,7 s o a
    los 15 s. Se comprueba con `pausas`, `largo`, `silencio` y `ruido` del banco, y mide el retraso del corte.
-5. **`transcripcion`:**
+6. **`transcripcion`:**
    - adaptador Parakeet v3 con onnx-asr del puerto `SpeechRecognizer` (Whisper small, de respaldo); el hilo aparte
      y las etiquetas Yo y Otros ya los pone `LiveSession`;
    - medición sostenida durante una hora y primera entrada de `tests/audio/umbrales.toml`.
-6. **`panel`:**
-   - PySide6 siempre encima, Yo y Otros en dos colores con hora, Empezar/Parar, medidores y Guardar; la `ui`
-     implementa `SessionListener` y el guardado es un adaptador de `TranscriptSink`;
-   - aviso visible de «escuchando».
+7. **`resumen`:** al pulsar Parar, un modelo local (Ollama en `127.0.0.1`) resume decisiones y tareas y lo guarda
+   arriba del Markdown. Va después de `transcripcion`, porque solo tiene sentido con el motor de voz real, y adelanta
+   de la fase 2 el adaptador `TextGenerator` (ADR propio, porque mete una librería de red local).
 
 Se da por buena cuando, en una llamada real de 10 minutos con 2-3 personas y auriculares, el texto aparece como mucho
 2 s después de cada pausa, sin frases inventadas, y la transcripción se guarda al pulsar Guardar.
@@ -53,7 +57,6 @@ Se da por buena cuando, en una llamada real de 10 minutos con 2-3 personas y aur
 
 - Separar las voces de «Otros»: diart, Sortformer en streaming o pyannote community-1 al terminar.
 - Cancelación de eco para usarla con altavoces (pywebrtc-audio o echoff).
-- Resumen al terminar la reunión.
 - Empaquetado con Nuitka en modo carpeta.
 
 ## Proceso, pendiente
