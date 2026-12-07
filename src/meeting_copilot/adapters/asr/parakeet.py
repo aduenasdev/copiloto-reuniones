@@ -70,15 +70,15 @@ class ParakeetModel:
         if not folder.is_dir():
             raise missing_model("la carpeta del modelo no existe")
         os.environ[TELEMETRY_ENV] = "1"  # antes de importar onnxruntime (ADR 0010)
-        import onnx_asr  # noqa: PLC0415 - solo al cargar un modelo
-        import onnxruntime as ort  # noqa: PLC0415
-
-        ort.disable_telemetry_events()
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = THREADS
-        options.inter_op_num_threads = 1
-        options.log_severity_level = 3
         try:
+            import onnx_asr  # noqa: PLC0415 - solo al cargar un modelo
+            import onnxruntime as ort  # noqa: PLC0415
+
+            ort.disable_telemetry_events()
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = THREADS
+            options.inter_op_num_threads = 1
+            options.log_severity_level = 3
             self._model = onnx_asr.load_model(
                 MODEL_NAME,
                 folder,

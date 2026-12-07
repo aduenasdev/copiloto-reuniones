@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import sys
 import time
 import tomllib
@@ -610,7 +611,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--asr", default="fake", help="motor de voz (registro de bootstrap)")
     parser.add_argument(
         "--minutos",
-        type=float,
+        type=minutes_arg,
         default=None,
         help="repite el banco durante estos minutos y da una línea por vuelta",
     )
@@ -629,6 +630,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{report.errores} errores del detector o del motor.", file=sys.stderr)
         return 1
     return 0
+
+
+def minutes_arg(text: str) -> float:
+    """Minutos de la medición sostenida: un número finito y no negativo."""
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or value < 0:
+        raise argparse.ArgumentTypeError(f"«{text}» no es un número de minutos válido")
+    return value
 
 
 def _sustained(lap: Callable[[], Report], minutes: float) -> int:

@@ -6,6 +6,8 @@ import ast
 import importlib.util
 import os
 import socket
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -311,7 +313,13 @@ def test_detecta_un_paquete_prohibido_instalado() -> None:
 
 
 def test_bootstrap_pone_hf_hub_offline() -> None:
-    bootstrap = importlib.import_module("meeting_copilot.bootstrap")  # al cargarse fija la variable
-
-    assert bootstrap.__name__ == "meeting_copilot.bootstrap"
-    assert os.environ.get("HF_HUB_OFFLINE") == "1"
+    # En un proceso aparte y sin la variable: así se ve que la pone `bootstrap` y no otro.
+    code = (
+        "import os; os.environ.pop('HF_HUB_OFFLINE', None); "
+        "import meeting_copilot.bootstrap; print(os.environ.get('HF_HUB_OFFLINE'))"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "HF_HUB_OFFLINE"}
+    result = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "1"
