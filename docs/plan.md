@@ -34,6 +34,8 @@ Cada punto es un cambio de OpenSpec, en este orden:
 6. **`transcripcion`:** hecho en su PR (ADR 0011). Parakeet v3 con onnx-asr sin extras (sin `huggingface_hub`),
    4 hilos de onnxruntime y calentamiento al cargar; en el banco, latencia p95 de 0,9 s y WER 0 con voz sintética.
    Primera `[[combinacion]]` en `umbrales.toml` y `just banco --minutos N` para la medición sostenida.
+   - Pendiente: la medición sostenida de una hora (`just banco --vad silero --asr parakeet-v3 --minutos 60`); la
+     parcial de 10 min dio una p95 estable entre 0,9 y 1,2 s, sin errores.
    - Pendiente: Whisper small de respaldo, en su propio cambio si Parakeet falla en reuniones reales.
    - Pendiente si la prueba real lo pide: transcribir en un hilo aparte de la detección (hoy comparten el de
      `LiveSession`).

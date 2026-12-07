@@ -20,7 +20,7 @@
 - [x] 4.1 Medir 1, 2 y 4 hilos y el valor por defecto de onnxruntime con `just banco --vad silero --asr parakeet-v3`, fijar el de menor latencia p95 y anotarlo en `design.md` (se comprueba con la tabla de la medición en el PR)
 - [x] 4.2 `--minutos N` en `scripts/banco/evaluar.py` y en `just banco` (se comprueba con `just test -k banco`, con un reloj inventado)
 - [x] 4.3 `[[combinacion]]` de `silero` con `parakeet-v3` en `umbrales.toml`, con margen sobre tres mediciones y la medición en un comentario (se comprueba con `just check` con los modelos descargados)
-- [ ] 4.4 Medición sostenida: `just banco --vad silero --asr parakeet-v3 --minutos 60` con el portátil enchufado (se comprueba con la primera y la última vuelta en el PR)
+- [x] 4.4 Medición sostenida con `just banco --vad silero --asr parakeet-v3 --minutos N`: hecha una parcial de 10 min 49 s (52 vueltas); la de una hora queda pendiente para más adelante, por decisión de Alejandro (se comprueba con la primera y la última vuelta en el PR y la nota en `docs/plan.md`)
 
 ## 5. Documentación
 
