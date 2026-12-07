@@ -316,6 +316,34 @@ def test_panel_desplazamiento_automatico(kit: Kit, qtbot: QtBot) -> None:
     assert window.new_phrases.isHidden()
 
 
+def test_panel_nuevas_frases_se_quita_si_el_trozo_queda_sin_texto(kit: Kit, qtbot: QtBot) -> None:
+    window = kit.panel.window
+    window.resize(500, 300)
+    window.show()
+    for i in range(80):
+        window.add_utterance(Utterance(Speaker.OTROS, f"frase {i}", float(i), float(i)))
+    qtbot.waitUntil(lambda: window.view.verticalScrollBar().maximum() > 0)
+    window.view.verticalScrollBar().setValue(0)
+    window.add_pending(Speaker.YO, 200.0, 1.5)
+    assert not window.new_phrases.isHidden()
+    window.settle(Speaker.YO, 200.0)
+    assert window.new_phrases.isHidden()
+    # El flujo normal: pendiente, su frase y `settled` con la misma clave. La frase sigue sin ver.
+    window.add_pending(Speaker.OTROS, 250.0, 2.0)
+    window.add_utterance(Utterance(Speaker.OTROS, "sin ver", 250.0, 252.0))
+    window.settle(Speaker.OTROS, 250.0)
+    assert not window.new_phrases.isHidden()
+    window.scroll_to_end()
+    window.view.verticalScrollBar().setValue(0)
+    # Con una frase nueva sin ver, el aviso sigue aunque otro trozo se quede sin texto.
+    window.add_utterance(Utterance(Speaker.OTROS, "nueva", 300.0, 301.0))
+    window.add_pending(Speaker.YO, 400.0, 1.0)
+    window.settle(Speaker.YO, 400.0)
+    assert not window.new_phrases.isHidden()
+    window.scroll_to_end()
+    assert window.new_phrases.isHidden()
+
+
 def test_panel_siempre_encima(kit: Kit) -> None:
     window = kit.panel.window
     kit.panel.show_window()
