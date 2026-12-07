@@ -30,9 +30,9 @@
 
 ## 6. Prueba real
 
-- [ ] 6.1 `just panel` con Silero y el motor falso: hablar con pausas al micrófono y poner un vídeo por los altavoces; las filas «voz de N s» salen al acabar cada frase y no con el ruido de fondo (se comprueba a mano, con capturas en el PR)
+- [x] 6.1 `just panel` con Silero y el motor falso: hablar con pausas al micrófono y poner un vídeo por los altavoces; las filas «voz de N s» salen al acabar cada frase y no con el ruido de fondo (se comprueba a mano, con capturas en el PR)
 
 ## 7. Documentación y cierre
 
 - [x] 7.1 `AGENTS.md` (mapa: `adapters/vad/`), `docs/plan.md` (`configuracion` → PR #6, `deteccion-de-voz` hecho), `docs/licencias.md` (onnxruntime, ya presente: comprobar la versión) y el comentario de `tests/test_local_only.py` sobre el ADR 0009 (se comprueba leyendo los ficheros)
-- [ ] 7.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
+- [x] 7.2 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
