@@ -28,8 +28,8 @@
 
 ## 6. Prueba a mano
 
-- [ ] 6.1 `just panel` con Silero y Parakeet: hablar al micrófono y poner un vídeo en español por los altavoces; el texto sale en Yo y en Otros como mucho unos 2 s después de cada pausa, y nada con el silencio (se comprueba a mano, con capturas en el PR)
+- [x] 6.1 `just panel` con Silero y Parakeet: hablar al micrófono y poner un vídeo en español por los altavoces; el texto sale en Yo y en Otros como mucho unos 2 s después de cada pausa, y nada con el silencio (se comprueba a mano, con capturas en el PR)
 
 ## 7. Cierre
 
-- [ ] 7.1 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
+- [x] 7.1 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida de `just check` en el PR)
