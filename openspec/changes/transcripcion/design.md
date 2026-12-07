@@ -157,5 +157,6 @@ Nada que migrar:
 ## Open Questions
 
 - ¿Cuántos hilos de onnxruntime? 4 (decisión 4).
-- ¿Aguanta una hora sin que la latencia p95 pase de 2 s? Lo dice la medición sostenida; si no aguanta, se anota en el
-  PR y en `docs/plan.md`.
+- ¿Aguanta una hora sin que la latencia p95 pase de 2 s? Medición parcial del 7-dic-2026: 52 vueltas en 10 min 49 s,
+  sin errores; p95 de 1,66 s en la primera vuelta, entre 0,9 y 1,2 s después, 2,03 s en la peor y 0,94 s en la
+  última. La de una hora queda pendiente (decisión de Alejandro).
