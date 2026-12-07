@@ -9,16 +9,19 @@ import pytest
 from tests.listeners import Recorder
 from tests.synth import silence, tone
 
+from meeting_copilot import bootstrap
+from meeting_copilot.adapters.asr.parakeet import ParakeetRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
-from meeting_copilot.adapters.models.catalog import SILERO
+from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelFile, ModelSpec
 from meeting_copilot.adapters.models.store import model_dir
 from meeting_copilot.adapters.vad.silero import SileroDetector
 from meeting_copilot.app.session_setup import SessionSetup
 from meeting_copilot.bootstrap import (
     AVAILABILITY,
     DETECTORS,
+    RECOGNIZERS,
     EngineChoice,
     RegistryCatalog,
     build_audio_devices,
@@ -125,3 +128,71 @@ def test_bootstrap_silero_comparte_el_modelo(real_models: Path) -> None:
 
 def test_bootstrap_apaga_la_telemetria_de_onnxruntime() -> None:
     assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"
+
+
+# ------------------------------------------------- Parakeet (spec `transcripcion`)
+
+SMALL_PARAKEET = ModelSpec(
+    id=PARAKEET_V3.id,
+    name=PARAKEET_V3.name,
+    license=PARAKEET_V3.license,
+    repo=PARAKEET_V3.repo,
+    revision=PARAKEET_V3.revision,
+    files=(ModelFile("encoder-model.int8.onnx", 4, "0" * 64),),
+)
+"""Parakeet con un fichero pequeño, para no escribir 650 MB en una prueba."""
+
+
+@pytest.fixture
+def small_parakeet(monkeypatch: pytest.MonkeyPatch, empty_models: Path) -> Path:
+    monkeypatch.setattr(bootstrap, "PARAKEET_V3", SMALL_PARAKEET)
+    folder = model_dir(SMALL_PARAKEET, empty_models)
+    folder.mkdir(parents=True)
+    (folder / "encoder-model.int8.onnx").write_bytes(bytes(4))
+    return folder
+
+
+def test_bootstrap_parakeet_sin_modelo() -> None:
+    with pytest.raises(EngineUnavailableError) as error:
+        RECOGNIZERS["parakeet-v3"]()
+    assert error.value.notice.code is NoticeCode.MODEL_MISSING
+    assert error.value.notice.params == {
+        "name": "Parakeet v3",
+        "command": "just modelos descargar parakeet-v3",
+    }
+    assert AVAILABILITY["parakeet-v3"]() == error.value.notice
+
+
+@pytest.mark.usefixtures("small_parakeet")
+def test_bootstrap_parakeet_fichero_danado() -> None:
+    assert AVAILABILITY["parakeet-v3"]() is None  # completo por tamaño
+    with pytest.raises(EngineUnavailableError) as error:
+        RECOGNIZERS["parakeet-v3"]()
+    assert error.value.notice.code is NoticeCode.MODEL_MISSING
+
+
+@pytest.mark.usefixtures("small_parakeet")
+def test_bootstrap_parakeet_en_los_selectores_y_por_defecto() -> None:
+    catalog = RegistryCatalog()
+    names = [e.name for e in catalog.engines(EngineKind.RECOGNIZER)]
+    assert names == ["parakeet-v3", "fake"]
+    parakeet, _ = catalog.engines(EngineKind.RECOGNIZER)
+    assert (parakeet.label, parakeet.available) == ("Parakeet v3", True)
+    setup = SessionSetup(FakeAudioDevices(), catalog, Path("reuniones"))
+    assert setup.defaults().recognizer == "parakeet-v3"
+
+
+def test_bootstrap_parakeet_sin_modelo_no_es_el_predeterminado() -> None:
+    setup = SessionSetup(FakeAudioDevices(), RegistryCatalog(), Path("reuniones"))
+    assert setup.defaults().recognizer == "fake"
+
+
+def test_bootstrap_parakeet_carga_el_modelo_una_vez(real_models: Path) -> None:
+    try:
+        first = RECOGNIZERS["parakeet-v3"]()
+    except EngineUnavailableError as exc:
+        pytest.skip(str(exc))
+    second = RECOGNIZERS["parakeet-v3"]()
+    assert isinstance(first, ParakeetRecognizer)
+    assert isinstance(second, ParakeetRecognizer)
+    assert first.model is second.model

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 import socket
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -284,3 +286,32 @@ def test_onnxruntime_sin_cliente_de_red() -> None:
 )
 def test_detecta_clientes_de_red_en_un_binario(data: bytes, expected: set[str]) -> None:
     assert native_network(data) == expected
+
+
+# ------------------------------------------------- onnx-asr sin su descarga (ADR 0011)
+
+FORBIDDEN_PACKAGES = frozenset({"huggingface_hub"})
+"""Librerías de red que no deben estar instaladas: con ellas, onnx-asr podría descargar."""
+
+
+def installed(names: frozenset[str], find: Callable[[str], object | None]) -> set[str]:
+    return {name for name in names if find(name) is not None}
+
+
+def test_huggingface_hub_no_esta_instalado() -> None:
+    found = installed(FORBIDDEN_PACKAGES, importlib.util.find_spec)
+    assert found == set(), f"{sorted(found)} instalado: onnx-asr podría descargar (ADR 0011)"
+
+
+def test_detecta_un_paquete_prohibido_instalado() -> None:
+    fake = {"huggingface_hub": object()}
+    assert installed(FORBIDDEN_PACKAGES, fake.get) == {"huggingface_hub"}
+    nothing: dict[str, object] = {}
+    assert installed(FORBIDDEN_PACKAGES, nothing.get) == set()
+
+
+def test_bootstrap_pone_hf_hub_offline() -> None:
+    bootstrap = importlib.import_module("meeting_copilot.bootstrap")  # al cargarse fija la variable
+
+    assert bootstrap.__name__ == "meeting_copilot.bootstrap"
+    assert os.environ.get("HF_HUB_OFFLINE") == "1"

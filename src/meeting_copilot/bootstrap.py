@@ -15,10 +15,16 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from meeting_copilot.adapters.asr.fake import FakeSpeechRecognizer
+from meeting_copilot.adapters.asr.parakeet import LABEL as PARAKEET_LABEL
+from meeting_copilot.adapters.asr.parakeet import (
+    ParakeetModel,
+    ParakeetRecognizer,
+)
+from meeting_copilot.adapters.asr.parakeet import missing_model as parakeet_missing
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
 from meeting_copilot.adapters.llm.fake import FakeTextGenerator
-from meeting_copilot.adapters.models.catalog import SILERO
+from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelSpec
 from meeting_copilot.adapters.models.store import Status, models_root, ready_dir, status, verify
 from meeting_copilot.adapters.settings.fake import InMemorySettings
 from meeting_copilot.adapters.settings.toml_file import TomlSettings, documents_folder
@@ -52,17 +58,27 @@ from meeting_copilot.core.ports import (
 # Telemetría de onnxruntime apagada antes de que nada lo importe (ADR 0010). El adaptador lo repite
 # justo antes de importarlo, por si se usa sin pasar por aquí.
 os.environ[TELEMETRY_ENV] = "1"
+# onnx-asr no lleva huggingface_hub (ADR 0011). Si otra librería lo trajera, que no descargue.
+os.environ["HF_HUB_OFFLINE"] = "1"
+
+
+def verified_folder(spec: ModelSpec, missing: Callable[[str], EngineUnavailableError]) -> Path:
+    """La carpeta del modelo, solo si está completa y sus SHA-256 cuadran (ADR 0006)."""
+    root = models_root()
+    folder = ready_dir(spec, root)
+    if folder is None:
+        raise missing("no está descargado")
+    if problems := verify(spec, root):
+        raise missing(problems[0])
+    return folder
 
 
 def silero_folder() -> Path:
-    """La carpeta de Silero, solo si está completa y sus SHA-256 cuadran (ADR 0006)."""
-    root = models_root()
-    folder = ready_dir(SILERO, root)
-    if folder is None:
-        raise missing_model("no está descargado")
-    if problems := verify(SILERO, root):
-        raise missing_model(problems[0])
-    return folder
+    return verified_folder(SILERO, missing_model)
+
+
+def parakeet_folder() -> Path:
+    return verified_folder(PARAKEET_V3, parakeet_missing)
 
 
 _SILERO_LOCK = threading.Lock()
@@ -92,6 +108,29 @@ def silero_available() -> Notice | None:
     return missing_model("no está descargado").notice
 
 
+_PARAKEET_LOCK = threading.Lock()
+
+
+@functools.cache
+def _load_parakeet(folder: Path) -> ParakeetModel:
+    return ParakeetModel(folder)
+
+
+def parakeet_recognizer() -> SpeechRecognizer:
+    """El motor Parakeet. El modelo se carga una vez por proceso: tarda segundos y ocupa cientos
+    de MB, así que una segunda reunión lo reutiliza."""
+    folder = parakeet_folder()
+    with _PARAKEET_LOCK:
+        return ParakeetRecognizer(_load_parakeet(folder))
+
+
+def parakeet_available() -> Notice | None:
+    """Comprobación ligera, como `silero_available`."""
+    if status(PARAKEET_V3, models_root()) is Status.COMPLETO:
+        return None
+    return parakeet_missing("no está descargado").notice
+
+
 AUDIO_DEVICES: Mapping[str, Callable[[], AudioDevices]] = {
     "fake": FakeAudioDevices,
     "wasapi": WasapiDevices,
@@ -101,6 +140,7 @@ DETECTORS: Mapping[str, Callable[[], VoiceActivityDetector]] = {
     "fake": FakeVoiceActivityDetector,
 }
 RECOGNIZERS: Mapping[str, Callable[[], SpeechRecognizer]] = {
+    "parakeet-v3": parakeet_recognizer,
     "fake": FakeSpeechRecognizer,
 }
 GENERATORS: Mapping[str, Callable[[], TextGenerator]] = {
@@ -115,9 +155,16 @@ ARCHIVES: Mapping[str, Callable[[], MeetingArchive]] = {
     "memoria": InMemoryArchive,
 }
 
-ENGINE_LABELS: Mapping[str, str] = {"silero": SILERO_LABEL, "fake": "Fake"}
+ENGINE_LABELS: Mapping[str, str] = {
+    "silero": SILERO_LABEL,
+    "parakeet-v3": PARAKEET_LABEL,
+    "fake": "Fake",
+}
 """Nombre de cada motor en los selectores. Son nombres propios: no se traducen."""
-AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {"silero": silero_available}
+AVAILABILITY: Mapping[str, Callable[[], Notice | None]] = {
+    "silero": silero_available,
+    "parakeet-v3": parakeet_available,
+}
 """Comprobación ligera de cada motor (por ejemplo, ¿está su modelo?). Sin entrada: disponible."""
 MEETINGS_FOLDER = "Copiloto de reuniones"
 """Carpeta de las reuniones dentro de Documentos (ADR 0007)."""

@@ -45,7 +45,8 @@ sigue en memoria hasta que el usuario pulsa Guardar.
 - Dependencia nueva: `onnx-asr>=0.12,<0.13` (MIT, sin extras). `uv.lock` cambia.
 - Código: `adapters/asr/parakeet.py`, `bootstrap.py`, `scripts/banco/evaluar.py`, pruebas y `tests/audio/umbrales.toml`.
 - `app`, `ui` y `core` no cambian (motor nuevo, AGENTS.md).
-- La carga de Parakeet tarda unos segundos y ocupa unos 700 MB de memoria; ocurre al empezar la primera reunión.
+- La carga de Parakeet tarda unos 3 a 4 s y ocupa unos 700 MB de memoria. Ocurre al empezar la primera reunión, en el
+  hilo de la interfaz, así que el panel se queda quieto ese rato (ver los riesgos del design).
 
 ## Qué queda fuera
 
