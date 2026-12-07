@@ -7,6 +7,7 @@ El modelo real se prueba con el banco de audio y se salta, con el motivo, si no 
 
 from __future__ import annotations
 
+import itertools
 import os
 from pathlib import Path
 from typing import Any
@@ -161,6 +162,34 @@ def test_segmenter_hueco_sin_voz_no_arrastra_el_margen() -> None:
     assert cut[0] == pytest.approx(5.0, abs=0.001)
 
 
+def test_detector_huecos_pequenos_no_hacen_derivar_la_hora() -> None:
+    # Trozos de 100 ms cada 150 ms (huecos de 50 ms, por debajo de `GAP_S`): 3 s de silencio y voz.
+    detector = SileroDetector(Scripted())
+    found: list[float] = []
+    samples = script((0.0, 2.0), (0.9, 1.0), (0.0, 1.0))
+    for index, offset in enumerate(range(0, len(samples), FRAME)):
+        frame = AudioFrame(Speaker.YO, samples[offset : offset + FRAME], index * 0.15)
+        found += [s.start for s in detector.feed(frame)]
+    found += [s.start for s in detector.flush()]
+    # La voz empieza en el trozo 20, a los 3,0 s de reloj (contando muestras saldría a los 2,0 s).
+    assert found == [pytest.approx(3.0 - PAD_S, abs=0.06)]
+
+
+def test_detector_cola_antes_de_un_hueco() -> None:
+    # 1 s de voz son 31 ventanas y 128 muestras: esas muestras también se puntúan antes del hueco.
+    detector = SileroDetector(Scripted())
+    found = run(detector, script((0.9, 1.0)), flush=False)
+    found += run(detector, script((0.0, 1.0)), start=5.0)
+    (cut,) = found
+    assert cut[1] == pytest.approx(1.0, abs=1e-3)
+
+
+def test_segmenter_voz_corta_tras_un_corte_de_15_s() -> None:
+    found = cuts((0.9, 14.9), (0.4, 0.064), (0.9, 0.1), (0.0, 1.0))
+    assert len(found) == 2
+    assert found[1][1] - found[1][0] < 0.25 + 2 * PAD_S
+
+
 def test_detector_flush_a_mitad_de_frase_y_vuelve_a_empezar() -> None:
     model = Scripted()
     detector = SileroDetector(model)
@@ -265,9 +294,14 @@ def test_silero_pausa_entre_dos_turnos(model: SileroModel) -> None:
 
 
 def test_silero_discurso_largo(model: SileroModel) -> None:
-    found = run(SileroDetector(model), clip("largo"))
+    samples = clip("largo")
+    found = run(SileroDetector(model), samples)
     assert found
     assert all(end - start <= MAX_S + 2 * PAD_S for start, end, _ in found)
+    # Entre todos cubren la voz: empiezan al principio, acaban al final y solo dejan fuera pausas.
+    assert found[0][0] < 1.0
+    assert found[-1][1] > len(samples) / SAMPLE_RATE - 1.5
+    assert all(nxt[0] - prev[1] < 1.0 for prev, nxt in itertools.pairwise(found))
 
 
 def test_silero_parar_a_mitad_de_frase(model: SileroModel) -> None:

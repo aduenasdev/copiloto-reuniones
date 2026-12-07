@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import os
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -64,10 +65,19 @@ def silero_folder() -> Path:
     return folder
 
 
+_SILERO_LOCK = threading.Lock()
+
+
 @functools.cache
-def _silero_model(folder: Path) -> SileroModel:
-    """Un modelo por carpeta y proceso: lo comparten los detectores de las dos fuentes."""
+def _load_silero(folder: Path) -> SileroModel:
     return SileroModel(folder)
+
+
+def _silero_model(folder: Path) -> SileroModel:
+    """Un modelo por carpeta y proceso: lo comparten los detectores de las dos fuentes. El cerrojo
+    evita que dos hilos lo carguen a la vez."""
+    with _SILERO_LOCK:
+        return _load_silero(folder)
 
 
 def silero_detector() -> VoiceActivityDetector:

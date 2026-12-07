@@ -109,6 +109,8 @@ class Segmenter:
     _before: list[_Window] = field(default_factory=list[_Window])
     _voice: list[_Window] = field(default_factory=list[_Window])
     _silence: float = 0.0
+    _continued: bool = False
+    """El trozo en curso sigue a un corte de `MAX_S`: no se descarta aunque sea corto."""
 
     def push(self, samples: Samples, start: float, prob: float) -> list[Cut]:
         window = _Window(samples, start, prob)
@@ -117,6 +119,7 @@ class Segmenter:
                 self._voice = [*_keep_last(self._before, PAD), window]
                 self._before = []
                 self._silence = 0.0
+                self._continued = False
                 return []
             self._before = _last([*self._before, window], PAD_S)
             return []
@@ -160,7 +163,7 @@ class Segmenter:
         voice = windows[: last_voiced + 1]
         tail, rest = _split_at(windows[last_voiced + 1 :], PAD)
         self._before = _last(rest, PAD_S)
-        if _voice_span(voice) < MIN_SPEECH_S:
+        if _voice_span(voice) < MIN_SPEECH_S and not self._continued:
             return []
         return [_cut([*voice, *tail])]
 
@@ -175,6 +178,7 @@ class Segmenter:
         quietest = min(range(first, len(windows)), key=lambda i: windows[i].prob)
         cut = _cut(windows[: quietest + 1])
         self._voice = windows[quietest + 1 :]
+        self._continued = True
         return [cut]
 
 
@@ -292,13 +296,16 @@ class SileroDetector:
         self._speaker = frame.speaker
         cuts: list[Cut] = []
         if self._last_end is not None and frame.start - self._last_end > GAP_S:
-            # Hueco: lo que quedaba a medias no llega a una ventana y el audio ya no sigue.
-            gap = frame.start - self._last_end + len(self._pending) / SAMPLE_RATE
+            # Hueco: lo que quedaba a medias se puntúa como última ventana, y el audio vuelve a
+            # empezar con la hora del trozo nuevo.
+            if len(self._pending):
+                cuts += self._window(self._pending)
             self._pending = np.zeros(0, dtype=np.float32)
             self._reset_model()
-            cuts += self._segmenter.gap(gap)
-        if not len(self._pending):
-            self._pending_start = frame.start
+            cuts += self._segmenter.gap(frame.start - self._last_end)
+        # La hora sale siempre del reloj de la sesión: si falta un poco de audio (menos de
+        # `GAP_S`), se reparte detrás de lo pendiente en lugar de acumularse como deriva.
+        self._pending_start = frame.start - len(self._pending) / SAMPLE_RATE
         self._pending = np.concatenate([self._pending, frame.samples])
         self._last_end = frame.end
         while len(self._pending) >= WINDOW:
