@@ -23,6 +23,7 @@ from meeting_copilot.core.model import (
     Notice,
     NoticeCode,
     Samples,
+    Speaker,
     SpeechSegment,
 )
 from meeting_copilot.core.ports import SpeechRecognizer
@@ -449,3 +450,134 @@ def test_manifiesto_escapa_las_cadenas(tmp_path: Path) -> None:
     (tmp_path / "banco.toml").write_text(gen.render_manifest([entry]), encoding="utf-8")
     (clip,) = ev.load_manifest(tmp_path)
     assert clip.referencia == tricky
+
+
+# ------------------------------------------------- detector (spec `deteccion-de-voz`)
+
+
+def detector_limits(vad: str = "v", retraso: float = 1.0) -> ev.DetectorThresholds:
+    return ev.DetectorThresholds(vad, 15.2, 0.5, retraso, 0.05)
+
+
+def evaluate_detector_or_skip(limits: ev.DetectorThresholds) -> ev.Report:
+    try:
+        return ev.evaluate_by_name(limits.vad, "fake", AUDIO)
+    except EngineUnavailableError as exc:
+        pytest.skip(f"{limits.vad}: {exc}")
+
+
+@pytest.mark.usefixtures("real_models")
+@pytest.mark.parametrize(
+    "detector", ev.load_detector_thresholds(AUDIO / ev.THRESHOLDS), ids=lambda t: t.vad
+)
+def test_banco_umbrales_del_detector(detector: ev.DetectorThresholds) -> None:
+    report = evaluate_detector_or_skip(detector)
+    assert ev.check_detector(report, detector) == []
+
+
+class OneCut:
+    """Detector de prueba: al recibir el audio que acaba en 2,8 s entrega voz que acaba en 2,0 s."""
+
+    def feed(self, frame: AudioFrame) -> list[SpeechSegment]:
+        if frame.end == pytest.approx(2.8):
+            return [SpeechSegment(frame.speaker, tone(1.0), 1.0)]
+        return []
+
+    def flush(self) -> list[SpeechSegment]:
+        return []
+
+
+def test_banco_retraso_de_una_pausa() -> None:
+    log = ev.DetectorLog()
+    timed = ev.TimedDetector(OneCut(), log)
+    for index in range(30):
+        timed.feed(AudioFrame(Speaker.OTROS, silence(0.1), index / 10))
+    assert timed.flush() == []
+    (cut,) = log.cuts
+    assert cut[1] == pytest.approx(2.0)
+    clip = ev.Clip("c", "c.wav", "limpio", (), 3.0, "hola", "")
+    result = ev.ClipResult(clip, "hola", (), cuts=tuple(log.cuts))
+    assert result.delays == [pytest.approx(0.8)]
+    assert log.seconds > 0
+
+
+def test_banco_trozo_entregado_en_flush() -> None:
+    log = ev.DetectorLog()
+    timed = ev.TimedDetector(FakeVoiceActivityDetector(), log)
+    timed.feed(AudioFrame(Speaker.OTROS, tone(1.0), 0.0))
+    assert len(timed.flush()) == 1
+    assert log.cuts == [(0.0, pytest.approx(1.0), pytest.approx(1.0))]
+
+
+def detector_report(counts: dict[str, int], delay: float = 0.6) -> ev.Report:
+    """Informe con `counts[id]` trozos de 1 s en cada grabación, entregados con `delay`."""
+    results = tuple(
+        ev.ClipResult(
+            clip,
+            "",
+            (),
+            cuts=tuple((0.0, 1.0, 1.0 + delay) for _ in range(counts.get(clip.id, 1))),
+        )
+        for clip in CLIPS
+    )
+    return ev.Report("v", "fake", results)
+
+
+def test_detector_retraso_por_encima_del_umbral() -> None:
+    report = detector_report({"pausas": 2, "silencio": 0, "ruido": 0}, delay=1.4)
+    assert ev.check_detector(report, detector_limits()) == [
+        "v: retraso del corte p95 (s) 1,400 > 1,000"
+    ]
+
+
+def test_detector_pausa_que_no_corta() -> None:
+    report = detector_report({"pausas": 1, "silencio": 0, "ruido": 0})
+    assert ev.check_detector(report, detector_limits()) == [
+        "v: pausas dio 1 trozos y se esperaban al menos dos"
+    ]
+
+
+def test_detector_voz_que_no_se_oye() -> None:
+    report = detector_report({"pausas": 2, "voz-baja": 0, "silencio": 0, "ruido": 0})
+    assert ev.check_detector(report, detector_limits()) == ["v: voz-baja no dio ningún trozo"]
+
+
+def test_detector_voz_en_grabaciones_sin_voz_y_sin_medir() -> None:
+    report = detector_report({"pausas": 2})
+    assert ev.check_detector(report, detector_limits()) == [
+        "v: voz en grabaciones sin voz (s) 2,000 > 0,500"
+    ]
+    empty = ev.Report("v", "fake", (ev.ClipResult(CLIPS[0], "", (), errors=1),))
+    failures = ev.check_detector(empty, detector_limits())
+    assert "v: trozo más largo (s) sin medir (no hay trozos)" in failures
+    assert "v: limpio-sabina no dio ningún trozo" in failures
+    assert "v: 1 errores del detector o del motor" in failures
+
+
+def test_detector_sin_modelo_se_salta() -> None:
+    with pytest.raises(pytest.skip.Exception, match="silero: Silero VAD: no está descargado"):
+        evaluate_detector_or_skip(detector_limits("silero"))
+
+
+def test_detector_umbrales_se_leen(tmp_path: Path) -> None:
+    (entry,) = ev.load_detector_thresholds(AUDIO / ev.THRESHOLDS)
+    assert entry.vad == "silero"
+    path = tmp_path / "umbrales.toml"
+    path.write_text(
+        '[[detector]]\nvad = "silero"\ntrozo_max_s = 15.2\nvoz_sin_voz_max_s = 0.5\n'
+        "retraso_max_s = 0.9\ncoste_max = 0.05\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(
+        ValueError, match=r"faltan \['retraso_p95_max_s'\] y sobran \['retraso_max_s'\]"
+    ):
+        ev.load_detector_thresholds(path)
+    assert ev.load_thresholds(path) == []
+
+
+def test_banco_muestra_las_metricas_del_detector(capsys: pytest.CaptureFixture[str]) -> None:
+    assert ev.main(["--vad", "fake", "--asr", "fake"]) == 0
+    out = capsys.readouterr().out
+    assert "Detector fake:" in out
+    assert "Retraso del corte p50/p95:" in out
+    assert "más largo" in out

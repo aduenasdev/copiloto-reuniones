@@ -23,7 +23,8 @@ En desarrollo, fase 1. El plan está en [docs/plan.md](docs/plan.md).
 | Descarga verificada de los modelos (`just modelos`) | Hecho |
 | Captura del micrófono y de la salida con WASAPI (`just captura`) | Hecho |
 | Panel: vista en vivo, configuración, reuniones guardadas y bandeja del sistema (`just panel`) | Hecho |
-| Detector de voz Silero y motor de voz Parakeet v3 | Pendiente: hoy transcriben motores de prueba |
+| Detector de voz Silero (corta cada frase en las pausas) | Hecho |
+| Motor de voz Parakeet v3 | Pendiente: hoy transcribe un motor de prueba («voz de N s») |
 | Resumen al terminar y respuestas rápidas | Pendiente (fase 2) |
 
 ## Requisitos
@@ -47,6 +48,11 @@ Cerrar la ventana no sale del programa: se queda en la bandeja del sistema y sig
 en marcha. Para salir, clic derecho en su icono → Salir. La interfaz sale en el idioma de Windows (inglés o
 español; si no, inglés) y se puede cambiar en Configuración.
 
+Los modelos se ejecutan con onnxruntime, de Microsoft, que trae telemetría activada por defecto. La aplicación la
+apaga al arrancar y nunca abre conexiones hacia fuera, y una prueba lo vigila en cada versión. Aun así, onnxruntime
+puede dejar un evento de uso del motor (versión y tiempos, nunca audio ni texto) a la telemetría de Windows, que lo
+envía o no según la configuración de datos de diagnóstico de Windows ([ADR 0010](docs/adr/0010-telemetria-de-onnxruntime.md)).
+
 ## Órdenes
 
 | Orden | Qué hace |
@@ -54,7 +60,7 @@ español; si no, inglés) y se puede cambiar en Configuración.
 | `just panel` | Abre el panel. Con `--falso`, sin hardware: audio, configuración y reuniones falsos y en memoria |
 | `just captura` | Lista micrófonos y salidas. Con `--segundos 5`, mide en vivo el nivel de cada uno. No guarda audio |
 | `just modelos` | Estado de los modelos. También `descargar <modelo>\|todos` (red) y `verificar` |
-| `just banco --vad fake --asr fake` | Mide un detector y un motor de voz con el banco de audio sintético |
+| `just banco --vad silero --asr fake` | Mide un detector y un motor de voz con el banco de audio sintético |
 | `just check` | Todas las comprobaciones: formato, tipos, capas, pruebas, secretos y especificaciones |
 
 ## Documentos
