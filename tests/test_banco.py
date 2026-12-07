@@ -559,6 +559,11 @@ def test_detector_sin_modelo_se_salta() -> None:
         evaluate_detector_or_skip(detector_limits("silero"))
 
 
+def test_detector_nombre_mal_escrito() -> None:
+    with pytest.raises(ValueError, match="no-existe"):
+        evaluate_detector_or_skip(detector_limits("no-existe"))
+
+
 def test_detector_umbrales_se_leen(tmp_path: Path) -> None:
     (entry,) = ev.load_detector_thresholds(AUDIO / ev.THRESHOLDS)
     assert entry.vad == "silero"
