@@ -69,9 +69,10 @@ def test_contracts_detector_segmentos_dentro_de_lo_recibido(
     assert vad.flush() == []
 
 
+@pytest.mark.usefixtures("real_models")
 @pytest.mark.parametrize("factory", RECOGNIZERS.values(), ids=RECOGNIZERS.keys())
 def test_contracts_motor_de_voz(factory: Callable[[], SpeechRecognizer]) -> None:
-    recognizer = factory()
+    recognizer = build(factory)
     text = recognizer.transcribe(SpeechSegment(Speaker.YO, tone(1.0), 0.0))
     assert isinstance(text, str)
     info = recognizer.info()
