@@ -7,7 +7,7 @@ voz real. Parakeet TDT 0.6B v3 está elegido (ADR 0002) y ya se descarga y verif
 fase 1: texto como mucho 2 s después de cada pausa, sin frases inventadas.
 
 Nivel de especificación: decisión aprobada antes de programar. onnx-asr trae código para descargar modelos de Hugging
-Face, y eso toca la red: [ADR 0011](../../../docs/adr/0011-onnx-asr-sin-descarga.md). No guarda audio: la transcripción
+Face, y eso toca la red: [ADR 0011](../../../../docs/adr/0011-onnx-asr-sin-descarga.md). No guarda audio: la transcripción
 sigue en memoria hasta que el usuario pulsa Guardar.
 
 ## What Changes
