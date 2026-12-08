@@ -6,7 +6,7 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QDateTime, QLocale, Qt, QUrl
+from PySide6.QtCore import QDateTime, QLocale, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
@@ -61,6 +61,9 @@ def ask_delete(parent: QWidget, t: Texts) -> bool:  # pragma: no cover - diálog
 
 class MeetingsDialog(QDialog):
     """Lista de las reuniones de la carpeta, de la más nueva a la más vieja."""
+
+    deleted = Signal(object)
+    """Se ha borrado un fichero: lleva su ruta (`Path`)."""
 
     def __init__(
         self,
@@ -199,6 +202,7 @@ class MeetingsDialog(QDialog):
         except OSError as exc:
             self.text.setPlainText(self._t.notice_delete_failed.format(error=type(exc).__name__))
             return
+        self.deleted.emit(summary.path)
         self.reload()
 
     def _open_selected(self) -> None:  # pragma: no cover - abre el programa del sistema

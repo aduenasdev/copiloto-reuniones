@@ -122,3 +122,23 @@ def test_settings_falso_roto() -> None:
 
 def test_settings_carpeta_documentos() -> None:
     assert toml_file.documents_folder().is_absolute()
+
+
+def test_settings_guardar_llega_al_disco_antes_de_sustituir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    order: list[str] = []
+    real_fsync, real_replace = toml_file.os.fsync, Path.replace
+
+    def fsync(fd: int) -> None:
+        order.append("fsync")
+        real_fsync(fd)
+
+    def replace(self: Path, target: Path) -> Path:
+        order.append("replace")
+        return real_replace(self, target)
+
+    monkeypatch.setattr(toml_file.os, "fsync", fsync)
+    monkeypatch.setattr(Path, "replace", replace)
+    TomlSettings(tmp_path / "config.toml").save(BASE)
+    assert order == ["fsync", "replace"]

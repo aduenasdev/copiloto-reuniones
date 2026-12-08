@@ -189,10 +189,6 @@ class ConfigDialog(QDialog):
         self.reason.setWordWrap(True)
         self.reason.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         form.wide(self.reason)
-        self.generator = QComboBox(self)
-        self.generator.addItem(t.phase_two)
-        self.generator.setEnabled(False)
-        form.field(t.generator_label, self.generator)
 
     def _build_saving(self, form: _Form, look: Look) -> None:
         t = self._t

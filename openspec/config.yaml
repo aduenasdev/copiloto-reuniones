@@ -11,7 +11,8 @@ context: |
 
   ## El proyecto
   Copiloto de reuniones para Windows: captura el micrófono («Yo») y la salida de audio («Otros»),
-  transcribe en vivo y, en la fase 2, sugiere respuestas rápidas. Funciona 100 % en local: ni el audio
+  transcribe en vivo y guarda el texto al terminar; es la versión final (resumen, respuestas rápidas y
+  separación de voces quedan fuera). Funciona 100 % en local: ni el audio
   ni el texto salen del equipo. Python 3.12 con uv, PySide6, PyAudioWPatch, Silero VAD y Parakeet v3
   (onnx-asr), en un portátil sin gráfica dedicada (Intel Core 5 120U, 16 GB). Arquitectura hexagonal
   (ADR 0005): core (dominio y puertos) ← app ← ui; adapters/<familia> implementa los puertos;
@@ -19,7 +20,7 @@ context: |
   Plan en docs/plan.md y decisiones en docs/decisiones.md y docs/adr/.
 
   ## Reglas
-  - Nada sale del equipo en ejecución. Solo la descarga explícita de modelos usará red, con su propio cambio.
+  - Nada sale del equipo en ejecución. Solo la descarga explícita de modelos usa red (ADR 0006); el .exe no la lleva (ADR 0012).
   - Sin audio en disco. La transcripción se guarda solo cuando el usuario lo pide. Los logs no llevan lo que se dijo.
   - Nivel de especificación según el riesgo: lo que toca privacidad, audio en disco, red o secretos lleva ADR y la
     aprobación de Alejandro antes de programar.

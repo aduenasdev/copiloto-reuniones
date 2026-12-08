@@ -128,8 +128,7 @@ def test_config_dialog_selectores_desde_los_puertos(kit: Kit) -> None:
     assert dialog.output.currentData() == SPEAKERS.name
     assert dialog.detector.currentText() == "Fake"
     assert dialog.recognizer_state.text() == "ready"
-    assert not dialog.generator.isEnabled()
-    assert dialog.generator.currentText() == "— phase 2 —"
+    assert not hasattr(dialog, "generator")  # sin selector de modelo de texto
     assert [dialog.language.itemText(i) for i in range(dialog.language.count())] == [
         "Like the system",
         "English",
@@ -512,3 +511,21 @@ def test_tema_fechas_con_qlocale() -> None:
 
 
 _ = (AudioDevice, DeviceKind, QDialog)
+
+
+def test_reuniones_borrar_la_reunion_abierta_la_deja_sin_guardar(kit: Kit, qtbot: QtBot) -> None:
+    kit.panel.start()
+    wait_phrases(qtbot, kit)
+    kit.panel.save()
+    assert not kit.panel.unsaved
+    kit.panel.confirm_delete = lambda: True
+    kit.panel.open_meetings()
+    dialog = kit.panel.meetings_dialog
+    assert isinstance(dialog, MeetingsDialog)
+    dialog.select(0)
+    dialog.delete_selected()
+    assert kit.files() == []
+    assert kit.panel.unsaved
+    dialog.accept()
+    kit.panel.quit()
+    assert kit.answers.asked == 1

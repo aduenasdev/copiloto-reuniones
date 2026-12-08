@@ -4,6 +4,7 @@
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas
 - Desarrolla: ADR 0001 (todo local) y la decisión 48 de `docs/decisiones.md`
+- Nota (8-dic-2026): la versión final lleva los modelos dentro del `.exe` (ADR 0012); desde el código, esta decisión sigue igual.
 
 ## Contexto
 

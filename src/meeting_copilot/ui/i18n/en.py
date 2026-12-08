@@ -50,8 +50,6 @@ TEXTS = Texts(
     refresh_devices="Search devices again",
     detector_label="Voice detector",
     recognizer_label="Speech engine",
-    generator_label="Text model",
-    phase_two="— phase 2 —",
     engine_ready="ready",
     engine_missing="missing",
     folder_label="Folder",
@@ -112,8 +110,11 @@ TEXTS = Texts(
     notice_engine_missing="There is no {engine} called «{name}»: choose another in Settings.",
     engine_detector="voice detector",
     engine_recognizer="speech engine",
-    engine_generator="text model",
     notice_model_missing="The model of «{name}» is missing. Download it with: {command}",
+    notice_model_missing_packaged=(
+        "The model of «{name}» is missing. Unzip the Copilot .zip again: the «modelos» folder"
+        " must be next to the .exe."
+    ),
     notice_settings_unreadable="The settings could not be read: using the defaults.",
     notice_settings_save_failed=(
         "The settings could not be saved ({error}): they apply until you quit."
