@@ -202,6 +202,8 @@ def build(
     tools = Tools() if tools is None else tools
     specs = list(CATALOG.values()) if specs is None else list(specs)
     source = models_root() if models is None else models
+    target = dist / f"Copiloto-de-reuniones-{version}-windows.zip"
+    target.unlink(missing_ok=True)  # si algo falla, que no quede el de una construcción anterior
     print("Comprobando los modelos…", flush=True)
     check_models(specs, source)
     work = dist.parent / "build"
@@ -218,7 +220,7 @@ def build(
     copy_models(specs, source, app)
     write_texts(app, version)
     print("Comprimiendo…", flush=True)
-    return make_zip(app, dist / f"Copiloto-de-reuniones-{version}-windows.zip")
+    return make_zip(app, target)
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - construye de verdad

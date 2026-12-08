@@ -82,10 +82,25 @@ def test_empaquetar_vuelve_a_empezar_limpio(tmp_path: Path) -> None:
     assert not stale.exists()
 
 
+def test_empaquetar_fallido_borra_el_zip_anterior(tmp_path: Path) -> None:
+    old = tmp_path / "dist" / "Copiloto-de-reuniones-9.9.9-windows.zip"
+    old.parent.mkdir()
+    old.write_bytes(b"de la vez anterior")
+    with pytest.raises(emp.PackagingError):
+        build(tmp_path, tmp_path / "vacia")
+    assert not old.exists()
+
+
+def test_empaquetar_receta_sin_librerias_que_no_se_usan() -> None:
+    recipe = emp.SPEC.read_text(encoding="utf-8")
+    for module in ("numpy.f2py", "yaml", "charset_normalizer"):
+        assert f'"{module}"' in recipe
+
+
 def test_empaquetar_modelo_que_falta(tmp_path: Path) -> None:
     with pytest.raises(emp.PackagingError, match="just modelos descargar diminuto"):
         build(tmp_path, tmp_path / "vacia")
-    assert not (tmp_path / "dist").exists()
+    assert not list((tmp_path / "dist").glob("*"))
 
 
 def test_empaquetar_hash_que_no_cuadra(tmp_path: Path) -> None:

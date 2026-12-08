@@ -16,13 +16,18 @@ from enum import Enum
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QLocale, QObject, Qt, QTimer, QUrl
+from PySide6.QtCore import QCoreApplication, QLocale, QObject, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QSystemTrayIcon, QWidget
 
 from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.app.session_setup import SessionSetup
-from meeting_copilot.core.errors import AudioDeviceError, SettingsError, SetupError
+from meeting_copilot.core.errors import (
+    AudioDeviceError,
+    EngineUnavailableError,
+    SettingsError,
+    SetupError,
+)
 from meeting_copilot.core.model import AudioLevel, Meeting, Notice, Settings, Speaker, Utterance
 from meeting_copilot.core.ports import MeetingArchive, SettingsStore
 from meeting_copilot.ui.bridge import SessionBridge
@@ -306,7 +311,7 @@ class Panel(QObject):
             for notice in exc.notices:
                 self._notice("error", notice)
             return
-        except AudioDeviceError as exc:
+        except (AudioDeviceError, EngineUnavailableError) as exc:
             self._notice("error", exc.notice)
             return
         previous, self.bridge = self.bridge, bridge
@@ -343,6 +348,9 @@ class Panel(QObject):
         if self.meeting is None or not self.meeting.session.running:
             return
         self.meeting.session.stop()
+        # Las frases de lo pendiente llegan en cola desde el hilo de trabajo: que entren ya, antes
+        # de decidir si hay algo sin guardar o de guardar.
+        QCoreApplication.sendPostedEvents()
         started = self.meeting.session.started_at
         self.meeting.stopped_at = datetime.now(started.tzinfo if started else None)
         self._clock.stop()
@@ -404,12 +412,19 @@ class Panel(QObject):
         return True
 
     def quit(self) -> None:
-        """Salir: pregunta si hay frases sin guardar, para la sesión y termina."""
+        """Salir: pregunta si hay frases sin guardar, para la sesión y termina.
+
+        Al parar, la sesión transcribe lo que quedaba: si eso trae frases nuevas y aún no se había
+        preguntado, se pregunta entonces. Cancelar deja el programa abierto con la reunión parada.
+        """
         answer = self.ask_save() if self.unsaved else None
         if answer is Answer.CANCEL:
             return
         self._halt()
-        if answer is Answer.SAVE and not self.save():
+        if answer is None and self.unsaved:
+            answer = self.ask_save()
+        if answer is Answer.CANCEL or (answer is Answer.SAVE and not self.save()):
+            self.refresh()
             return
         self._close_dialogs()
         self.tray.icon.hide()
@@ -547,8 +562,17 @@ class Panel(QObject):
             self._archive, self.settings.folder, self.look(), self.window, self.confirm_delete
         )
         dialog.finished.connect(self._meetings_done)
+        dialog.deleted.connect(self._meeting_deleted)
         self.meetings_dialog = dialog
         dialog.open()
+
+    def _meeting_deleted(self, path: object) -> None:
+        """Si se borra el fichero de la reunión abierta, vuelve a estar sin guardar."""
+        m = self.meeting
+        if m is not None and isinstance(path, Path) and m.path == path:
+            m.path = None
+            m.saved_phrases = 0
+            self.refresh()
 
     def _meetings_done(self, _result: int) -> None:
         dialog, self.meetings_dialog = self.meetings_dialog, None

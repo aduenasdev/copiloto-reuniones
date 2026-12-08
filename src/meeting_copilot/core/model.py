@@ -167,20 +167,6 @@ class EngineInfo:
     languages: tuple[str, ...] = ()
 
 
-class Role(StrEnum):
-    SYSTEM = "system"
-    USER = "user"
-    ASSISTANT = "assistant"
-
-
-@dataclass(frozen=True, slots=True)
-class ChatMessage:
-    """Un mensaje para el modelo de texto."""
-
-    role: Role
-    content: str
-
-
 class NoticeCode(StrEnum):
     """Avisos y errores que llegan a la interfaz. La interfaz pone el texto en su idioma (ADR 0008).
 
@@ -229,7 +215,6 @@ class EngineKind(StrEnum):
 
     DETECTOR = "detector"
     RECOGNIZER = "recognizer"
-    GENERATOR = "generator"
 
 
 @dataclass(frozen=True, slots=True)

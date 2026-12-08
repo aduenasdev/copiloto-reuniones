@@ -66,12 +66,18 @@ def make_panel(
     languages: tuple[str, ...] = ("en-US",),
     tray: bool = True,
     store: InMemorySettings | None = None,
+    devices: FakeAudioDevices | None = None,
 ) -> Kit:
-    setup = SessionSetup(fake_devices(), RegistryCatalog(), folder)
+    setup = SessionSetup(devices or fake_devices(), RegistryCatalog(), folder)
     store = store or InMemorySettings(settings)
     services = Services(setup, store, MarkdownArchive())
     panel = Panel(qapp, services, system_languages=list(languages), tray_available=tray)
     return Kit(panel, folder, store)
+
+
+def unfinished_voice() -> FakeAudioDevices:
+    """Voz sin pausa final en las dos fuentes: sus frases solo salen al parar la sesión."""
+    return FakeAudioDevices({MIC: [tone(0.3)], SPEAKERS: [silence(0.5), tone(0.4)]})
 
 
 def cleanup(kit: Kit) -> None:

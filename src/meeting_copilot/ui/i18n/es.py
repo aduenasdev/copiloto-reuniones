@@ -46,8 +46,6 @@ TEXTS = Texts(
     refresh_devices="Volver a buscar dispositivos",
     detector_label="Detector de voz",
     recognizer_label="Motor de voz",
-    generator_label="Modelo de texto",
-    phase_two="— fase 2 —",
     engine_ready="listo",
     engine_missing="falta",
     folder_label="Carpeta",
@@ -110,8 +108,11 @@ TEXTS = Texts(
     ),
     engine_detector="detector de voz",
     engine_recognizer="motor de voz",
-    engine_generator="modelo de texto",
     notice_model_missing="Falta el modelo de «{name}». Descárgalo con: {command}",
+    notice_model_missing_packaged=(
+        "Falta el modelo de «{name}». Vuelve a descomprimir el .zip del Copiloto: la carpeta"
+        " «modelos» tiene que estar junto al .exe."
+    ),
     notice_settings_unreadable="No se pudo leer la configuración: se usan los valores por defecto.",
     notice_settings_save_failed=(
         "No se pudo guardar la configuración ({error}): vale hasta que salgas."

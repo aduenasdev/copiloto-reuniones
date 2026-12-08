@@ -14,7 +14,6 @@ from meeting_copilot import bootstrap
 from meeting_copilot.adapters.asr.parakeet import ParakeetRecognizer
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices, FakeAudioSource
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
-from meeting_copilot.adapters.llm.fake import FakeTextGenerator
 from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelFile, ModelSpec
 from meeting_copilot.adapters.models.store import model_dir
 from meeting_copilot.adapters.vad.silero import SileroDetector
@@ -27,10 +26,19 @@ from meeting_copilot.bootstrap import (
     RegistryCatalog,
     build_audio_devices,
     build_live_session,
-    build_text_generator,
+    build_session_setup,
 )
-from meeting_copilot.core.errors import EngineUnavailableError
-from meeting_copilot.core.model import EngineKind, NoticeCode, Speaker
+from meeting_copilot.core.errors import EngineUnavailableError, SetupError
+from meeting_copilot.core.model import (
+    AudioDevice,
+    DeviceKind,
+    EngineKind,
+    NoticeCode,
+    Speaker,
+)
+
+MIC_DEVICE = AudioDevice("Micrófono", DeviceKind.MICROFONO, is_default=True)
+OUT_DEVICE = AudioDevice("Altavoces", DeviceKind.SALIDA, is_default=True)
 
 
 def test_bootstrap_sesion_con_motores_falsos() -> None:
@@ -43,7 +51,6 @@ def test_bootstrap_sesion_con_motores_falsos() -> None:
 
 def test_bootstrap_por_defecto() -> None:
     assert build_live_session([], Recorder()) is not None
-    assert isinstance(build_text_generator(), FakeTextGenerator)
 
 
 @pytest.mark.parametrize(
@@ -56,11 +63,6 @@ def test_bootstrap_por_defecto() -> None:
 def test_bootstrap_nombre_desconocido(choice: EngineChoice, kind: str) -> None:
     with pytest.raises(ValueError, match=f"{kind}.*Disponibles: fake"):
         build_live_session([], Recorder(), choice)
-
-
-def test_bootstrap_modelo_de_texto_desconocido() -> None:
-    with pytest.raises(ValueError, match="«gpt-nube»"):
-        build_text_generator(EngineChoice(llm="gpt-nube"))
 
 
 def test_bootstrap_dispositivos_de_audio() -> None:
@@ -233,3 +235,23 @@ def test_bootstrap_parakeet_segunda_reunion_sin_cargar_ni_verificar(
     assert StubParakeet.loads == 1
     assert len(verified) == 1  # los SHA-256 solo antes de cargar
     assert cast(StubParakeet, first.model).folder == small_parakeet
+
+
+def test_bootstrap_audio_real_sin_motores_falsos(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Con el audio real y sin modelos, nada de «voz de N s»: la reunión no empieza y avisa."""
+    devices = FakeAudioDevices({MIC_DEVICE: [], OUT_DEVICE: []})
+    monkeypatch.setitem(bootstrap.AUDIO_DEVICES, "wasapi", lambda: devices)  # type: ignore[arg-type]
+    setup = build_session_setup(EngineChoice(audio="wasapi"), Path("reuniones"))
+    options = setup.options()
+    assert [e.name for e in options.detectors] == ["silero"]
+    assert [e.name for e in options.recognizers] == ["parakeet-v3"]
+    settings = setup.defaults()
+    assert (settings.detector, settings.recognizer) == ("silero", "parakeet-v3")
+    with pytest.raises(SetupError) as error:
+        setup.build(settings, Recorder())
+    assert {n.code for n in error.value.notices} == {NoticeCode.MODEL_MISSING}
+
+
+def test_bootstrap_audio_falso_con_motores_falsos() -> None:
+    options = build_session_setup(EngineChoice(audio="fake"), Path("reuniones")).options()
+    assert "fake" in [e.name for e in options.recognizers]

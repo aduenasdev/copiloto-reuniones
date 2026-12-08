@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Generator, Sequence
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -10,7 +10,6 @@ from meeting_copilot.core.model import (
     AudioDevice,
     AudioFrame,
     AudioLevel,
-    ChatMessage,
     EngineInfo,
     EngineKind,
     EngineOption,
@@ -82,21 +81,6 @@ class SpeechRecognizer(Protocol):
 
     def transcribe(self, segment: SpeechSegment) -> str:
         """Texto del trozo. Puede ser vacío si no entiende nada. Bloquea mientras transcribe."""
-        ...
-
-
-class TextGenerator(Protocol):
-    """Modelo de texto local (fase 2)."""
-
-    def info(self) -> EngineInfo: ...
-
-    def stream(self, messages: Sequence[ChatMessage]) -> Generator[str, None, None]:
-        """Entrega la respuesta a trozos mientras se genera.
-
-        Para cancelar, quien consume deja de leer y llama a `close()` desde su propio hilo (un
-        generador no se puede cerrar desde otro hilo mientras espera). El adaptador libera la
-        conexión en su `finally`.
-        """
         ...
 
 
