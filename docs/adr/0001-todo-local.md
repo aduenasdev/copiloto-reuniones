@@ -3,6 +3,7 @@
 - Estado: aceptada
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas
+- Nota (8-dic-2026): la fase 2 quedó fuera del alcance; la excepción de `127.0.0.1` sigue valiendo para la tubería local de una sola instancia (ADR 0009).
 
 ## Contexto
 

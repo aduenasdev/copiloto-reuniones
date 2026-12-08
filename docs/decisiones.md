@@ -13,6 +13,15 @@ Comprobado el 6-dic-2026. Lista para decidir **antes de crear el repositorio**. 
 > - **Punto 44, interfaz:** PySide6.
 >
 > Las decisiones de fondo están en `docs/adr/`.
+>
+> **Cambios posteriores (anotados el 8-dic-2026):**
+>
+> - **Punto 14:** el repositorio solo configura Context7 (`.mcp.json`); Serena queda en la configuración del usuario.
+> - **Punto 20:** GitHub Free no protege `main` en un repositorio privado (ADR 0004); la barrera es local.
+> - **Punto 36:** la configuración es un TOML propio, sin pydantic-settings (ADR 0007).
+> - **Puntos 48 y 49:** la versión final es un `.exe` de PyInstaller en modo carpeta, con los modelos dentro (ADR 0012).
+> - **Alcance (7-dic-2026):** capturar, transcribir y guardar el texto. El resumen, las respuestas rápidas y la
+>   separación de voces quedan fuera (`docs/plan.md`).
 
 ## Punto de partida
 

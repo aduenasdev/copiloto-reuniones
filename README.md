@@ -6,7 +6,7 @@ transcripción en Markdown.
 
 ![Vista en vivo del panel, en tema oscuro: frases de Yo y de Otros con su hora y una fila «transcribiendo»](docs/img/panel-oscuro.png)
 
-<sub>La vista en vivo en tema oscuro, con motores de prueba y frases de ejemplo. También hay
+<sub>La vista en vivo en tema oscuro, con frases de ejemplo. También hay
 [tema claro](docs/img/panel-claro.png): el panel sigue al de Windows.</sub>
 
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. El `.exe` ya trae los modelos y no se conecta
@@ -15,10 +15,10 @@ guarda cuando pulsas Guardar.
 
 ## Descarga
 
-Versión 1.0.0, para Windows 10 u 11 de 64 bits:
+Versión 1.0.1, para Windows 10 u 11 de 64 bits:
 
 1. Abre [Releases](https://github.com/aduenasdev/copiloto-reuniones/releases/latest) y descarga
-   `Copiloto-de-reuniones-1.0.0-windows.zip` (unos 530 MB: lleva los modelos de voz dentro).
+   `Copiloto-de-reuniones-1.0.1-windows.zip` (unos 530 MB: lleva los modelos de voz dentro).
 2. Descomprímelo donde quieras, por ejemplo en `Documentos`.
 3. Abre `Copiloto de reuniones\Copiloto de reuniones.exe`. No hace falta instalar nada, ni Python, ni conexión.
 
@@ -40,7 +40,7 @@ El repositorio es privado: la descarga solo la ve quien tiene acceso a él.
 
 ## Estado
 
-Versión 1.0.0, final: captura los dos audios, transcribe en vivo y guarda el texto al terminar. Resumen y
+Versión 1.0.1, final: captura los dos audios, transcribe en vivo y guarda el texto al terminar. Resumen y
 respuestas rápidas quedan fuera.
 
 | Parte | Estado |
@@ -50,7 +50,7 @@ respuestas rápidas quedan fuera.
 | Captura del micrófono y de la salida con WASAPI (`just captura`) | Hecho |
 | Panel: vista en vivo, configuración, reuniones guardadas y bandeja del sistema (`just panel`) | Hecho |
 | Detector de voz Silero (corta cada frase en las pausas) | Hecho |
-| Motor de voz Parakeet v3 (texto unos 0,5 s después de cada corte) | Hecho |
+| Motor de voz Parakeet v3 (en el banco, el texto llega en menos de 1,5 s en el 95 % de los cortes) | Hecho |
 | `.exe` de Windows con los modelos dentro (`just ejecutable`) | Hecho |
 | Resumen al terminar y respuestas rápidas | Fuera de esta versión |
 
@@ -98,6 +98,10 @@ envía o no según la configuración de datos de diagnóstico de Windows ([ADR 0
 | [docs/decisiones.md](docs/decisiones.md) | Las 51 decisiones de partida y la medición de los modelos de voz |
 | [docs/adr/](docs/adr/) | Decisiones de arquitectura |
 | [docs/licencias.md](docs/licencias.md) | Licencias de modelos y librerías, y atribuciones |
-| [openspec/](openspec/) | Especificaciones vigentes y cambios en curso |
+| [openspec/](openspec/) | Especificaciones vigentes y cambios archivados |
+| [CHANGELOG.md](CHANGELOG.md) | Qué trae cada versión |
+
+Modelos: «Parakeet TDT 0.6B v3», de NVIDIA, con licencia CC-BY-4.0, en su conversión a ONNX int8 de istupakov, y
+«Silero VAD», de Silero Team, con licencia MIT ([docs/licencias.md](docs/licencias.md)).
 
 Todos los derechos reservados.
