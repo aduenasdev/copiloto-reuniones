@@ -28,7 +28,9 @@ o una cadena vacía si no entiende nada. SHALL NOT escribir el texto en ningún 
 ### Requirement: Modelo de Parakeet solo de su carpeta verificada
 `bootstrap` SHALL dar al adaptador la carpeta de Parakeet solo si está completa y cumple el SHA-256 del catálogo
 (ADR 0006). Si falta o no cumple, crear el motor SHALL lanzar `EngineUnavailableError` con `MODEL_MISSING` y la orden
-`just modelos descargar parakeet-v3`. El modelo SHALL cargarse una vez por proceso.
+`just modelos descargar parakeet-v3`. El modelo SHALL cargarse una vez por proceso. Los SHA-256 SHALL comprobarse
+antes de cargarlo; con el modelo ya cargado en el proceso, una reunión nueva SHALL reutilizarlo sin volver a
+calcularlos.
 
 #### Scenario: Sin modelo
 - **WHEN** se pide el motor `parakeet-v3` y la carpeta de modelos está vacía
@@ -40,7 +42,7 @@ o una cadena vacía si no entiende nada. SHALL NOT escribir el texto en ningún 
 
 #### Scenario: Segunda reunión
 - **WHEN** se crea el motor dos veces en el mismo proceso
-- **THEN** el modelo se carga una sola vez
+- **THEN** el modelo se carga una sola vez y los SHA-256 se calculan una sola vez
 
 ### Requirement: onnx-asr sin descarga
 onnx-asr SHALL instalarse sin extras y `huggingface_hub` SHALL NOT estar instalado (ADR 0011). Solo
