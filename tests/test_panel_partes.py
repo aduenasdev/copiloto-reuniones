@@ -27,6 +27,7 @@ from meeting_copilot.core.model import (
     ThemeChoice,
     Utterance,
 )
+from meeting_copilot.ui import single_instance
 from meeting_copilot.ui.icons import Icon, make_icon, svg
 from meeting_copilot.ui.main_window import level_fraction
 from meeting_copilot.ui.meetings_dialog import MeetingsDialog
@@ -114,6 +115,23 @@ def test_bandeja_una_sola_instancia(qapp: QApplication, qtbot: QtBot) -> None:
     third.release()
     assert channel_name("ana") != channel_name("luis")
     assert channel_name().startswith("meeting-copilot-")
+
+
+def test_bandeja_dos_copias_a_la_vez_solo_una_es_la_primera(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La primera copia ya tiene el mutex pero aún no escucha: la segunda no se queda."""
+    monkeypatch.setattr(single_instance, "SHOW_RETRY_S", 0.2)
+    name = f"meeting-copilot-test-{uuid.uuid4().hex}"
+    starting = single_instance._Mutex(name)  # pyright: ignore[reportPrivateUsage]
+    assert starting.owner
+    try:
+        assert not SingleInstance(name).claim()
+    finally:
+        starting.close()
+    alone = SingleInstance(name)
+    assert alone.claim()
+    alone.release()
 
 
 # --- configuración ---------------------------------------------------------------------------

@@ -4,6 +4,7 @@
 - Fecha: 2026-12-07
 - Decide: Alejandro Dueñas
 - Desarrolla: ADR 0001 (todo local) y ADR 0006 (la única excepción de red)
+- Nota (8-dic-2026): dos copias abiertas a la vez podían quedarse las dos, porque Windows deja varias tuberías con el mismo nombre. Desde la 1.0.2, un mutex con nombre de Windows (`CreateMutexW`, local, sin red) decide cuál es la primera; la tubería solo lleva el aviso «muéstrate».
 
 ## Contexto
 

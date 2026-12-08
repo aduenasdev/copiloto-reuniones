@@ -19,6 +19,8 @@ def fake_builder(dist: Path, work: Path, icon: Path | None) -> None:
     (app / "_internal").mkdir(parents=True)
     (app / f"{APP}.exe").write_bytes(b"MZ falso")
     (app / "_internal" / "lib.dll").write_bytes(b"dll")
+    for name in emp.METADATA:
+        (app / "_internal" / f"{name}-1.0.dist-info").mkdir()
     assert work.is_dir()
     assert icon is not None
 
@@ -135,6 +137,23 @@ def test_empaquetar_pyinstaller_sin_exe(tmp_path: Path) -> None:
 
     with pytest.raises(emp.PackagingError, match=r"\.exe"):
         build(tmp_path, models, empty_builder)
+
+
+def test_empaquetar_sin_metadatos_de_onnx_asr(tmp_path: Path) -> None:
+    models = tmp_path / "modelos-locales"
+    write_model(models)
+
+    def no_metadata(dist: Path, work: Path, icon: Path | None) -> None:
+        (dist / APP / "_internal").mkdir(parents=True)
+        (dist / APP / f"{APP}.exe").write_bytes(b"MZ falso")
+
+    with pytest.raises(emp.PackagingError, match="onnx_asr"):
+        build(tmp_path, models, no_metadata)
+    assert not list(tmp_path.rglob("*.zip"))
+
+
+def test_empaquetar_receta_con_metadatos_de_onnx_asr() -> None:
+    assert 'copy_metadata("onnx-asr")' in emp.SPEC.read_text(encoding="utf-8")
 
 
 def test_empaquetar_icono_ico() -> None:
