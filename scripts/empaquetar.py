@@ -66,6 +66,8 @@ pueden sustituir por otras de la misma versión.
 # Librerías que van dentro del `.exe` y cuyos avisos de licencia hay que conservar.
 LIBRARIES = ("PySide6_Essentials", "shiboken6", "onnxruntime", "onnx-asr", "PyAudioWPatch", "numpy")
 LICENSE_WORDS = ("LICENSE", "LICENCE", "COPYING", "NOTICE")
+METADATA = ("onnx_asr",)
+"""Librerías que leen sus metadatos al importarse: sin su `.dist-info`, el `.exe` no las carga."""
 
 README = """Copiloto de reuniones {version}
 
@@ -133,6 +135,14 @@ def pyinstaller(dist: Path, work: Path, icon: Path | None) -> None:  # pragma: n
     result = subprocess.run(command, env=env, check=False)
     if result.returncode != 0:
         msg = f"PyInstaller terminó con el código {result.returncode}."
+        raise PackagingError(msg)
+
+
+def check_metadata(app: Path, names: Sequence[str] = METADATA) -> None:
+    """Cada librería de `METADATA` tiene que llevar su `.dist-info` en `_internal`."""
+    missing = [name for name in names if not list((app / "_internal").glob(f"{name}-*.dist-info"))]
+    if missing:
+        msg = f"Al paquete le faltan los metadatos de: {', '.join(missing)}."
         raise PackagingError(msg)
 
 
@@ -216,6 +226,7 @@ def build(
     if not (app / f"{NAME}.exe").is_file():
         msg = f"PyInstaller no dejó «{NAME}.exe» en {app}."
         raise PackagingError(msg)
+    check_metadata(app)
     print("Copiando y comprobando los modelos…", flush=True)
     copy_models(specs, source, app)
     write_texts(app, version)
