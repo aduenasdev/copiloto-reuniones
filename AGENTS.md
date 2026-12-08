@@ -7,7 +7,7 @@ Léelas enteras antes de tocar nada.
 
 Herramienta de escritorio para Windows que escucha una reunión, la transcribe en vivo separando lo que dice el usuario
 («Yo», micrófono) de lo que dicen los demás («Otros», salida de audio) y la guarda en Markdown al terminar. Es la
-versión final (1.0.1): resumen, respuestas rápidas y separación de voces quedan fuera (`docs/plan.md`).
+versión final (1.0.2): resumen, respuestas rápidas y separación de voces quedan fuera (`docs/plan.md`).
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. Python 3.12, PySide6, PyAudioWPatch, Silero VAD
 y Parakeet v3 con onnx-asr. Repositorio privado `aduenasdev/copiloto-reuniones`. El plan está en `docs/plan.md`; las
 decisiones, en `docs/decisiones.md` y `docs/adr/`.

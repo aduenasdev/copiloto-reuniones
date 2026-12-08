@@ -15,10 +15,10 @@ guarda cuando pulsas Guardar.
 
 ## Descarga
 
-Versión 1.0.1, para Windows 10 u 11 de 64 bits:
+Versión 1.0.2, para Windows 10 u 11 de 64 bits:
 
 1. Abre [Releases](https://github.com/aduenasdev/copiloto-reuniones/releases/latest) y descarga
-   `Copiloto-de-reuniones-1.0.1-windows.zip` (unos 530 MB: lleva los modelos de voz dentro).
+   `Copiloto-de-reuniones-1.0.2-windows.zip` (unos 530 MB: lleva los modelos de voz dentro).
 2. Descomprímelo donde quieras, por ejemplo en `Documentos`.
 3. Abre `Copiloto de reuniones\Copiloto de reuniones.exe`. No hace falta instalar nada, ni Python, ni conexión.
 
@@ -40,7 +40,7 @@ El repositorio es privado: la descarga solo la ve quien tiene acceso a él.
 
 ## Estado
 
-Versión 1.0.1, final: captura los dos audios, transcribe en vivo y guarda el texto al terminar. Resumen y
+Versión 1.0.2, final: captura los dos audios, transcribe en vivo y guarda el texto al terminar. Resumen y
 respuestas rápidas quedan fuera.
 
 | Parte | Estado |
