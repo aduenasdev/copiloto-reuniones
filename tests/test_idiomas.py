@@ -159,8 +159,8 @@ def test_idiomas_fuente_silenciada_en_ingles() -> None:
         (Notice(NoticeCode.COMPONENT_FAILED, {"component": "x", "error": "E"}), "x ha fallado"),
         (Notice(NoticeCode.ENGINE_MISSING, {"engine": "x", "name": "y"}), "ningún x llamado «y»"),
         (
-            Notice(NoticeCode.ENGINE_MISSING, {"engine": "generator", "name": "y"}),
-            "modelo de texto",
+            Notice(NoticeCode.ENGINE_MISSING, {"engine": "recognizer", "name": "y"}),
+            "motor de voz",
         ),
     ],
 )
@@ -238,3 +238,14 @@ def test_idiomas_la_fuente_tiene_todos_los_caracteres(qapp: object, code: str) -
         if not char.isspace() and not font.supportsCharacter(ord(char))
     }
     assert not missing, sorted(missing)
+
+
+@pytest.mark.parametrize("code", sorted(LANGUAGES))
+def test_idiomas_modelo_que_falta_en_el_exe(code: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    notice = sample(NoticeCode.MODEL_MISSING)
+    assert "just" in render(LANGUAGES[code], notice)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    text = render(LANGUAGES[code], notice)
+    assert ".zip" in text
+    assert "parakeet-v3" in text
+    assert "just" not in text

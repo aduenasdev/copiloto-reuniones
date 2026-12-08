@@ -219,7 +219,6 @@ SUBPACKAGES = [
     "adapters/audio",
     "adapters/vad",
     "adapters/asr",
-    "adapters/llm",
     "adapters/storage",
     "adapters/settings",
     "adapters/models",

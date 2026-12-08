@@ -34,7 +34,6 @@ class Options:
     outputs: tuple[AudioDevice, ...]
     detectors: tuple[EngineOption, ...]
     recognizers: tuple[EngineOption, ...]
-    generators: tuple[EngineOption, ...]
 
 
 class SessionSetup:
@@ -62,7 +61,6 @@ class SessionSetup:
             outputs=tuple(d for d in found if d.kind is DeviceKind.SALIDA),
             detectors=tuple(self._catalog.engines(EngineKind.DETECTOR)),
             recognizers=tuple(self._catalog.engines(EngineKind.RECOGNIZER)),
-            generators=tuple(self._catalog.engines(EngineKind.GENERATOR)),
         )
 
     def defaults(self) -> Settings:

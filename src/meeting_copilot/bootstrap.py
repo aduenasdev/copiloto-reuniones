@@ -23,7 +23,6 @@ from meeting_copilot.adapters.asr.parakeet import (
 from meeting_copilot.adapters.asr.parakeet import missing_model as parakeet_missing
 from meeting_copilot.adapters.audio.fake import FakeAudioDevices
 from meeting_copilot.adapters.audio.wasapi import WasapiDevices
-from meeting_copilot.adapters.llm.fake import FakeTextGenerator
 from meeting_copilot.adapters.models.catalog import PARAKEET_V3, SILERO, ModelSpec
 from meeting_copilot.adapters.models.store import Status, models_root, ready_dir, status, verify
 from meeting_copilot.adapters.settings.fake import InMemorySettings
@@ -51,7 +50,6 @@ from meeting_copilot.core.ports import (
     SessionListener,
     SettingsStore,
     SpeechRecognizer,
-    TextGenerator,
     VoiceActivityDetector,
 )
 
@@ -145,9 +143,6 @@ RECOGNIZERS: Mapping[str, Callable[[], SpeechRecognizer]] = {
     "parakeet-v3": parakeet_recognizer,
     "fake": FakeSpeechRecognizer,
 }
-GENERATORS: Mapping[str, Callable[[], TextGenerator]] = {
-    "fake": FakeTextGenerator,
-}
 SETTINGS_STORES: Mapping[str, Callable[[], SettingsStore]] = {
     "toml": TomlSettings,
     "memoria": InMemorySettings,
@@ -172,6 +167,12 @@ MEETINGS_FOLDER = "Copiloto de reuniones"
 """Carpeta de las reuniones dentro de Documentos (ADR 0007)."""
 
 
+def without_fakes[T](registry: Mapping[str, Callable[[], T]]) -> dict[str, Callable[[], T]]:
+    """El registro sin los motores falsos: con audio real, un motor falso solo escribiría
+    «voz de N s» en lugar de avisar de que falta un modelo."""
+    return {name: factory for name, factory in registry.items() if name != "fake"}
+
+
 class RegistryCatalog:
     """Puerto `EngineCatalog` con los registros de este módulo. Los falsos van al final."""
 
@@ -179,13 +180,11 @@ class RegistryCatalog:
         self,
         detectors: Mapping[str, Callable[[], VoiceActivityDetector]] = DETECTORS,
         recognizers: Mapping[str, Callable[[], SpeechRecognizer]] = RECOGNIZERS,
-        generators: Mapping[str, Callable[[], TextGenerator]] = GENERATORS,
         availability: Mapping[str, Callable[[], Notice | None]] = AVAILABILITY,
     ) -> None:
         self._names: dict[EngineKind, list[str]] = {
             EngineKind.DETECTOR: list(detectors),
             EngineKind.RECOGNIZER: list(recognizers),
-            EngineKind.GENERATOR: list(generators),
         }
         self._detectors = detectors
         self._recognizers = recognizers
@@ -218,12 +217,14 @@ class RegistryCatalog:
 
 @dataclass(frozen=True, slots=True)
 class EngineChoice:
-    """Qué adaptador usar en cada puerto. Más adelante se leerá de la configuración."""
+    """Qué adaptador usar en cada puerto, fuera del panel (el panel los lee de la configuración).
+
+    Con el audio falso, el catálogo ofrece también los motores falsos; con el real, no.
+    """
 
     audio: str = "fake"
     vad: str = "fake"
     asr: str = "fake"
-    llm: str = "fake"
 
 
 def pick[T](registry: Mapping[str, Callable[[], T]], kind: str, name: str) -> Callable[[], T]:
@@ -252,17 +253,18 @@ def build_audio_devices(choice: EngineChoice | None = None) -> AudioDevices:
     return pick(AUDIO_DEVICES, "sistema de audio", choice.audio)()
 
 
-def build_text_generator(choice: EngineChoice | None = None) -> TextGenerator:
-    choice = choice or EngineChoice()
-    return pick(GENERATORS, "modelo de texto", choice.llm)()
-
-
 def build_session_setup(
     choice: EngineChoice | None = None, folder: Path | None = None
 ) -> SessionSetup:
-    """El caso de uso que prepara las reuniones, con el audio de `choice` y todos los motores."""
+    """El caso de uso que prepara las reuniones, con el audio de `choice` y sus motores."""
+    choice = choice or EngineChoice()
     default_folder = folder or documents_folder() / MEETINGS_FOLDER
-    return SessionSetup(build_audio_devices(choice), RegistryCatalog(), default_folder)
+    catalog = (
+        RegistryCatalog()
+        if choice.audio == "fake"
+        else RegistryCatalog(without_fakes(DETECTORS), without_fakes(RECOGNIZERS))
+    )
+    return SessionSetup(build_audio_devices(choice), catalog, default_folder)
 
 
 @dataclass(frozen=True, slots=True)

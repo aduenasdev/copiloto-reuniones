@@ -63,8 +63,6 @@ class Texts:
     refresh_devices: str
     detector_label: str
     recognizer_label: str
-    generator_label: str
-    phase_two: str
     engine_ready: str
     engine_missing: str
     folder_label: str
@@ -128,8 +126,8 @@ class Texts:
     notice_engine_missing: str
     engine_detector: str
     engine_recognizer: str
-    engine_generator: str
     notice_model_missing: str
+    notice_model_missing_packaged: str
     notice_settings_unreadable: str
     notice_settings_save_failed: str
     notice_save_failed: str
