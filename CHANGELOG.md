@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.0.2 (2026-12-08)
+
+- El `.exe` ya transcribe: en la 1.0.0 y la 1.0.1, al pulsar Empezar decía que faltaba el modelo de Parakeet, aunque
+  estaba. Al paquete le faltaban los metadatos de onnx-asr, que los lee al cargarse; ahora van dentro, y
+  `just ejecutable` falla si faltan.
+- Solo puede haber una copia abierta: lanzarlo dos veces a la vez (por ejemplo, con un doble clic repetido) ya no deja
+  dos programas; la segunda copia muestra la primera y se cierra.
+
 ## 1.0.1 (2026-12-08)
 
 - Salir con alguien hablando ya no pierde las últimas frases: el panel las recoge, pregunta si se guarda y las

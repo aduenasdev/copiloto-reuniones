@@ -1,6 +1,6 @@
 # Plan
 
-Estado a 2026-12-08: **versión final 1.0.1.** El alcance quedó cerrado el 7-dic-2026 (decisión de Alejandro): la
+Estado a 2026-12-08: **versión final 1.0.2.** El alcance quedó cerrado el 7-dic-2026 (decisión de Alejandro): la
 aplicación captura el micrófono y la salida, transcribe en vivo y guarda el texto al terminar. Lo hecho está en el
 código, en `openspec/specs/` y en `docs/adr/`; este fichero resume el camino y lo que queda fuera.
 
@@ -17,7 +17,8 @@ código, en `openspec/specs/` y en `docs/adr/`; este fichero resume el camino y 
 | `deteccion-de-voz` | #7 | Silero en streaming con onnxruntime y la telemetría apagada (ADR 0010) |
 | `transcripcion` | #8 | Parakeet v3 con onnx-asr sin `huggingface_hub`; latencia p95 de 0,9 a 1,4 s en el banco (ADR 0011) |
 | `ejecutable` | #9 | Versión 1.0.0: `.exe` con los modelos dentro, en GitHub Releases (ADR 0012) |
-| `revision-final` | — | Versión 1.0.1: arreglos de la revisión completa del repositorio y fuera la fase 2 |
+| `revision-final` | #10 | Versión 1.0.1: arreglos de la revisión completa del repositorio y fuera la fase 2 |
+| — | — | Versión 1.0.2: Parakeet carga en el `.exe` y una sola copia abierta, aunque se lance dos veces a la vez |
 
 ## Pendiente de comprobar a mano
 

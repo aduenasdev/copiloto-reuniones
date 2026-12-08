@@ -8,7 +8,7 @@
 import os
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 NAME = "Copiloto de reuniones"
 ROOT = Path(SPECPATH).parent  # noqa: F821 - lo define PyInstaller
@@ -37,7 +37,12 @@ HIDDEN = collect_submodules(
 a = Analysis(  # noqa: F821
     [str(ROOT / "packaging" / "lanzador.py")],
     pathex=[str(ROOT / "src")],
-    datas=[*collect_data_files("meeting_copilot"), *collect_data_files("onnx_asr")],
+    # onnx-asr lee su versión de sus metadatos al importarse: sin ellos, Parakeet no carga.
+    datas=[
+        *collect_data_files("meeting_copilot"),
+        *collect_data_files("onnx_asr"),
+        *copy_metadata("onnx-asr"),
+    ],
     hiddenimports=HIDDEN,
     excludes=EXCLUDED,
     noarchive=False,
