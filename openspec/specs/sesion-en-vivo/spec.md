@@ -14,8 +14,8 @@ trozo de voz en su propio hilo de trabajo, nunca en el de la fuente. Cada frase 
 y la transcripción SHALL quedar ordenada por el momento de inicio.
 
 #### Scenario: Yo y Otros
-- **WHEN** la fuente de Yo y la de Otros entregan trozos sintéticos con voz, generados en la prueba (el banco de
-  `tests/audio/` todavía no existe), y se para la sesión
+- **WHEN** la fuente de Yo y la de Otros entregan trozos sintéticos con voz, generados en la prueba, y se para la
+  sesión
 - **THEN** la transcripción contiene una frase de cada hablante, etiquetada con su fuente y ordenada por su inicio
 
 #### Scenario: Frase vacía
