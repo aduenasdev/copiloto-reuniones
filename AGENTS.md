@@ -6,7 +6,8 @@ Léelas enteras antes de tocar nada.
 ## Qué es
 
 Herramienta de escritorio para Windows que escucha una reunión, la transcribe en vivo separando lo que dice el usuario
-(«Yo», micrófono) de lo que dicen los demás («Otros», salida de audio) y, en la fase 2, sugiere respuestas rápidas.
+(«Yo», micrófono) de lo que dicen los demás («Otros», salida de audio) y la guarda en Markdown al terminar. Es la
+versión final (1.0.1): resumen, respuestas rápidas y separación de voces quedan fuera (`docs/plan.md`).
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. Python 3.12, PySide6, PyAudioWPatch, Silero VAD
 y Parakeet v3 con onnx-asr. Repositorio privado `aduenasdev/copiloto-reuniones`. El plan está en `docs/plan.md`; las
 decisiones, en `docs/decisiones.md` y `docs/adr/`.
@@ -62,8 +63,8 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
 
 ## Reglas no negociables
 
-- **100 % local.** La aplicación no abre conexiones fuera del equipo; con `127.0.0.1` sí puede, porque la fase 2
-  hablará con un servidor local de modelos. Los modelos se descargan solo con `just modelos descargar` (ADR 0006):
+- **100 % local.** La aplicación no abre conexiones fuera del equipo; dentro del equipo sí puede (hoy, solo la tubería
+  local de una sola instancia). El `.exe` lleva los modelos dentro y no tiene red (ADR 0012). Los modelos se descargan solo con `just modelos descargar` (ADR 0006):
   `adapters/models/download.py` es el único módulo con red, solo con `urllib.request`, solo hacia Hugging Face por
   HTTPS, con revisión fijada y SHA-256 por fichero, y solo lo importa `adapters/models/cli.py`. Las pruebas lo hacen
   cumplir (`tests/test_local_only.py`); ensanchar la excepción pide otro ADR. `PySide6.QtNetwork` cuenta como red;
@@ -92,7 +93,7 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   - `ui` conoce `app` y `core`, nunca `adapters`, y es la única que importa PySide6;
   - `bootstrap.py` es el único que lo une todo.
 
-  **Motor nuevo** (voz, detector o modelo de texto): adaptador en `adapters/<familia>/`, registro por nombre en
+  **Motor nuevo** (voz o detector): adaptador en `adapters/<familia>/`, registro por nombre en
   `bootstrap.py` y la batería de `tests/contracts/` en verde. `app` y `ui` no se tocan. Un motor de voz o un
   detector, además, se mide con `just banco` y deja su entrada en `tests/audio/umbrales.toml`, con la medición en el
   PR. Un umbral se fija con margen sobre lo medido y no se sube para que algo pase. El banco no se edita a mano: se
@@ -113,7 +114,7 @@ bloquea.
 | Secretos | Gancho `pre-commit` (gitleaks sobre lo preparado), gancho del agente (gitleaks sobre lo que va a escribir o ejecutar) y `just secrets` (historial) | Bloquea, sin mostrar el secreto |
 | Mensajes de commit | Gancho `commit-msg` (`scripts/check_commit_msg.py`) | Formato convencional y trailer `OpenSpec-Change` |
 | Órdenes prohibidas | Permisos y gancho de Claude Code (todas las herramientas, también PowerShell y MCP) | Fusionar (también por la API), forzar un push, borrar ramas remotas, desactivar los ganchos (`--no-verify`, `SKIP`, `core.hooksPath`, `prek uninstall`) y `gh repo delete`, también con opciones globales y en órdenes compuestas o anidadas |
-| Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar, o de escribir con una orden, en `justfile`, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `.claude/`, `.agents/workflows/`, `.git/hooks/`, `openspec/config.yaml` y `scripts/agent_hooks/` |
+| Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar, o de escribir con una orden, en `justfile`, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/workflows/`, `.gemini/settings.json`, `.mcp.json`, `.git/hooks/`, `openspec/config.yaml`, `scripts/check_commit_msg.py` y `scripts/agent_hooks/` |
 | Red | `pytest-socket` y `tests/test_local_only.py` | Las pruebas fallan si algo se conecta fuera o la aplicación importa librerías de red |
 
 GitHub Free no protege `main` ni bloquea secretos en un repositorio privado (ADR 0004). Por eso la última barrera es
@@ -183,7 +184,7 @@ just openspec validate --all --strict   # specs
   - Parakeet va mejor con 4 hilos (latencia p95 de 0,96 s en el banco; con 1 hilo, 5,8 s), y su primera llamada
     tarda varias veces más: el adaptador la hace al cargar;
   - más hilos empeoran Whisper (núcleos de eficiencia o calor);
-  - Silero corta con 0,65 s de retraso y gasta un 1 % del tiempo del audio, con un hilo;
+  - Silero corta con unos 0,7 s de retraso (p95 de 0,69 s en el banco) y gasta un 1 % del tiempo del audio, con un hilo;
   - mide antes de suponer.
 - **PATH:** `just` y `prek` están en `%USERPROFILE%\.local\bin` y gitleaks, en su carpeta de WinGet. Una consola
   abierta antes de instalarlos no los ve: hay que abrir otra.

@@ -2,6 +2,8 @@
 
 Comprobado el 6-dic-2026. Objetivo: una herramienta en Windows que capture el audio de una reunión (lo que dices tú y lo que dicen los otros 1-2 participantes), lo transcriba en vivo y, en una segunda fase, sugiera respuestas rápidas.
 
+> **Nota (8-dic-2026):** es el estudio de partida. El alcance final (capturar, transcribir y guardar el texto) está en [plan.md](plan.md); el resumen y las respuestas rápidas quedaron fuera.
+>
 > **Requisito del 6-dic: la herramienta funciona 100 % en local.** Groq, Gemini y cualquier otra nube quedan fuera mientras está en marcha. Las pruebas con Groq de este estudio solo validaron la captura. El motor de voz, el modelo de texto y el resto de decisiones están en [decisiones.md](decisiones.md). Los apartados 2 y 3 se conservan como estudio de partida.
 
 ## 1. Qué existe ya

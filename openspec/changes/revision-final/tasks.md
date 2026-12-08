@@ -22,6 +22,6 @@
 
 ## 5. Documentación
 
-- [ ] 5.1 Docs al día: `docs/plan.md` (versión final), ADR 0012 (modelos dentro del `.exe`), notas en `docs/decisiones.md`, README (latencia medida, pie de la captura), AGENTS.md (fase 2, ficheros protegidos), `openspec/config.yaml`, `docs/licencias.md`, `pyproject.toml` (descripción) y `CHANGELOG.md` (se comprueba leyéndolos en el PR)
+- [x] 5.1 Docs al día: `docs/plan.md` (versión final), ADR 0012 (modelos dentro del `.exe`), notas en `docs/decisiones.md`, README (latencia medida, pie de la captura), AGENTS.md (fase 2, ficheros protegidos), `openspec/config.yaml`, `docs/licencias.md`, `pyproject.toml` (descripción) y `CHANGELOG.md` (se comprueba leyéndolos en el PR)
 - [ ] 5.2 Versión 1.0.1, `.zip` construido de nuevo y una reunión de prueba con el `.exe` (se comprueba a mano)
 - [ ] 5.3 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida en el PR)
