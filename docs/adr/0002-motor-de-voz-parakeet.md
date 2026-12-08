@@ -3,6 +3,7 @@
 - Estado: aceptada
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas (todo lo recomendado en `docs/decisiones.md`, punto 42)
+- Nota (8-dic-2026): la fase 2 quedó fuera del alcance; con 4 hilos, el factor de tiempo real medido en el banco es de 0,09 a 0,18 (`tests/audio/umbrales.toml`).
 
 ## Contexto
 

@@ -11,16 +11,10 @@ from collections.abc import Callable
 import pytest
 from tests.synth import silence, tone
 
-from meeting_copilot.bootstrap import DETECTORS, GENERATORS, RECOGNIZERS
+from meeting_copilot.bootstrap import DETECTORS, RECOGNIZERS
 from meeting_copilot.core.errors import EngineUnavailableError
-from meeting_copilot.core.model import (
-    AudioFrame,
-    ChatMessage,
-    Role,
-    Speaker,
-    SpeechSegment,
-)
-from meeting_copilot.core.ports import SpeechRecognizer, TextGenerator, VoiceActivityDetector
+from meeting_copilot.core.model import AudioFrame, Speaker, SpeechSegment
+from meeting_copilot.core.ports import SpeechRecognizer, VoiceActivityDetector
 
 
 def frames(speaker: Speaker, *chunks: float) -> list[AudioFrame]:
@@ -78,18 +72,3 @@ def test_contracts_motor_de_voz(factory: Callable[[], SpeechRecognizer]) -> None
     info = recognizer.info()
     assert info.name.strip()
     assert info.license.strip()
-
-
-@pytest.mark.parametrize("factory", GENERATORS.values(), ids=GENERATORS.keys())
-def test_contracts_generador_de_texto(factory: Callable[[], TextGenerator]) -> None:
-    generator = factory()
-    messages = [
-        ChatMessage(Role.SYSTEM, "Responde en una frase."),
-        ChatMessage(Role.USER, "¿Puedes enviarme el informe?"),
-    ]
-    stream = generator.stream(messages)
-    first = next(stream)
-    assert first.strip()
-    stream.close()  # cortar a mitad no lanza nada
-    assert generator.info().name.strip()
-    assert generator.info().license.strip()

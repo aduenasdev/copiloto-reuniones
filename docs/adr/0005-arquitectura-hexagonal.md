@@ -4,6 +4,7 @@
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas (cambio `arquitectura-hexagonal`)
 - Sustituye: las capas `ui` → `app` → `audio` | `transcription` → `core` del cambio `base-del-proyecto`
+- Nota (8-dic-2026): la fase 2 quedó fuera del alcance y su puerto `TextGenerator` salió del código; las familias de adaptadores son `audio`, `vad`, `asr`, `models`, `settings` y `storage`.
 
 ## Contexto
 

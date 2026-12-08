@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable, Mapping
 
 from meeting_copilot.core.model import (
@@ -39,7 +40,6 @@ def _engine(t: Texts, p: Mapping[str, str]) -> str:
     names = {
         EngineKind.DETECTOR.value: t.engine_detector,
         EngineKind.RECOGNIZER.value: t.engine_recognizer,
-        EngineKind.GENERATOR.value: t.engine_generator,
     }
     return names.get(p.get("engine", ""), p.get("engine", ""))
 
@@ -61,6 +61,18 @@ def _failed(t: Texts, p: Mapping[str, str]) -> str:
     return text.format(name=p.get("name", ""), error=p.get("error", ""))
 
 
+def packaged() -> bool:
+    """¿Es el `.exe`? Sin `just` ni descarga: se arregla descomprimiendo otra vez el `.zip`."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def _model_missing(t: Texts, p: Mapping[str, str]) -> str:
+    name = p.get("name", "")
+    if packaged():
+        return t.notice_model_missing_packaged.format(name=name)
+    return t.notice_model_missing.format(name=name, command=p.get("command", ""))
+
+
 RENDERERS: Mapping[NoticeCode, Callable[[Texts, Mapping[str, str]], str]] = {
     NoticeCode.SOURCE_SILENT: lambda t, p: t.notice_source_silent.format(speaker=_speaker(t, p)),
     NoticeCode.COMPONENT_FAILED: lambda t, p: t.notice_component_failed.format(
@@ -72,9 +84,7 @@ RENDERERS: Mapping[NoticeCode, Callable[[Texts, Mapping[str, str]], str]] = {
     NoticeCode.ENGINE_MISSING: lambda t, p: t.notice_engine_missing.format(
         engine=_engine(t, p), name=p.get("name", "")
     ),
-    NoticeCode.MODEL_MISSING: lambda t, p: t.notice_model_missing.format(
-        name=p.get("name", ""), command=p.get("command", "")
-    ),
+    NoticeCode.MODEL_MISSING: _model_missing,
 }
 """Un texto por código. Una prueba recorre `NoticeCode` para que ninguno se quede sin texto."""
 

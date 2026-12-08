@@ -457,7 +457,7 @@ wheels = [
 
 [[package]]
 name = "meeting-copilot"
-version = "1.0.0"
+version = "1.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -490,7 +490,7 @@ requires-dist = [
     { name = "onnx-asr", specifier = ">=0.12,<0.13" },
     { name = "onnxruntime", specifier = ">=1.22,!=1.24.1,!=1.25.*,!=1.26.0,<2" },
     { name = "pyaudiowpatch", marker = "sys_platform == 'win32'", specifier = ">=0.2.12,<0.3" },
-    { name = "pyside6-essentials", specifier = ">=6.8" },
+    { name = "pyside6-essentials", specifier = ">=6.8,<7" },
 ]
 
 [package.metadata.requires-dev]

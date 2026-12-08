@@ -160,6 +160,8 @@ class TomlSettings:
         try:
             with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
                 stream.write(render(settings))
+                stream.flush()
+                os.fsync(stream.fileno())  # tras un corte de luz, el TOML no queda vacío
             Path(temporary).replace(self.path)
         except BaseException:
             with contextlib.suppress(OSError):

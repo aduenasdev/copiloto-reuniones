@@ -46,7 +46,6 @@ def catalog(**availability: Notice | None) -> RegistryCatalog:
     return RegistryCatalog(
         detectors={"fake": FakeVoiceActivityDetector},
         recognizers={"fake": FakeSpeechRecognizer, "parakeet-v3": unavailable},
-        generators={},
         availability={name: (lambda n=n: n) for name, n in availability.items()},
     )
 
@@ -73,7 +72,6 @@ def test_setup_reales_delante_y_falsos_al_final() -> None:
     options = setup().options()
     assert [e.name for e in options.recognizers] == ["parakeet-v3", "fake"]
     assert [e.label for e in options.recognizers] == ["Parakeet v3", "Fake"]
-    assert options.generators == ()
     assert [d.name for d in options.microphones] == ["Micrófono USB", "Micrófono Realtek"]
     assert setup().defaults().recognizer == "parakeet-v3"
 
@@ -86,7 +84,7 @@ def test_setup_motor_no_disponible_dice_por_que() -> None:
 
 
 def test_setup_sin_nada_que_elegir() -> None:
-    empty = SessionSetup(FakeAudioDevices({}), RegistryCatalog({}, {}, {}, {}), FOLDER)
+    empty = SessionSetup(FakeAudioDevices({}), RegistryCatalog({}, {}, {}), FOLDER)
     defaults = empty.defaults()
     assert (defaults.microphone, defaults.output, defaults.detector) == ("", "", "")
 

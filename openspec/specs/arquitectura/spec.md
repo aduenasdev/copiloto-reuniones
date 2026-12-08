@@ -25,8 +25,9 @@ SHALL recibir los adaptadores ya construidos, a través de los puertos.
 - **THEN** el contrato de capas de import-linter falla
 
 ### Requirement: Adaptadores independientes
-Cada subpaquete de `meeting_copilot.adapters` (`audio`, `vad`, `asr`, `llm` y `storage`) SHALL importar, de la
-aplicación, solo `meeting_copilot.core`. SHALL NOT importar otro subpaquete de `adapters`, ni `app`, ni `ui`.
+Cada subpaquete de `meeting_copilot.adapters` (`audio`, `vad`, `asr`, `models`, `settings` y `storage`) SHALL
+importar, de la aplicación, solo `meeting_copilot.core`. SHALL NOT importar otro subpaquete de `adapters`, ni `app`,
+ni `ui`.
 
 #### Scenario: Un adaptador importa otro
 - **WHEN** un módulo de `adapters.asr` importa `meeting_copilot.adapters.vad`
@@ -57,15 +58,12 @@ o de modelo de texto sea cambiar un nombre, no el código de `app` ni de `ui`.
 - **WHEN** se construye la sesión con un nombre que no está en el registro
 - **THEN** se lanza un error que nombra el valor pedido y los nombres disponibles
 
-### Requirement: Contrato común de cada puerto
-Cada adaptador de un puerto SHALL pasar la batería de pruebas de contrato de ese puerto en `tests/contracts/`. Un
-adaptador nuevo SHALL añadirse a la lista de esa batería en el mismo cambio que lo crea.
+### Requirement: Contrato común de los motores
+Cada adaptador de un puerto de motor (detector y motor de voz) SHALL pasar la batería de pruebas de contrato de ese
+puerto en `tests/contracts/`. Un adaptador nuevo SHALL añadirse a la lista de esa batería en el mismo cambio que lo
+crea.
 
 #### Scenario: Motor de voz
 - **WHEN** la batería de `SpeechRecognizer` se ejecuta contra un adaptador con un trozo de voz sintético de 1 s,
-  generado en la prueba (el banco de `tests/audio/` llega con el cambio `banco-de-audio`)
+  generado en la prueba
 - **THEN** devuelve un texto (`str`) e `info()` da un nombre y una licencia no vacíos
-
-#### Scenario: Generador de texto
-- **WHEN** la batería de `TextGenerator` pide una respuesta y deja de leer después del primer trozo
-- **THEN** recibe al menos un trozo de texto no vacío y cerrar el iterador no lanza ningún error

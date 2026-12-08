@@ -20,6 +20,10 @@ EXCLUDED = [
     "meeting_copilot.adapters.models.cli",
     "meeting_copilot.adapters.models.__main__",
     "huggingface_hub",
+    # Importaciones opcionales de numpy (`numpy.f2py`, `numpy.__config__`) que la aplicación no usa.
+    "numpy.f2py",
+    "yaml",
+    "charset_normalizer",
     "tkinter",
     "unittest",
     "pydoc",

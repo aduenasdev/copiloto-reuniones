@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -10,10 +11,23 @@ import pytest
 from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
-from tests.panel_kit import Kit, cleanup, kit, make_panel, wait_phrases
+from tests.panel_kit import (
+    MIC,
+    SPEAKERS,
+    Kit,
+    cleanup,
+    kit,
+    make_panel,
+    unfinished_voice,
+    wait_phrases,
+)
+from tests.synth import silence, tone
 
 from meeting_copilot.__main__ import parse
+from meeting_copilot.adapters.audio.fake import FakeAudioDevices
+from meeting_copilot.app.live_session import LiveSession
 from meeting_copilot.bootstrap import PanelChoice
+from meeting_copilot.core.errors import EngineUnavailableError
 from meeting_copilot.core.model import (
     AudioLevel,
     Notice,
@@ -232,6 +246,64 @@ def test_panel_salir_cancelar(kit: Kit, qtbot: QtBot) -> None:
     assert kit.panel.listening
 
 
+@pytest.fixture
+def talking(qapp: QApplication, qtbot: QtBot, tmp_path: Path) -> Iterator[Kit]:
+    """Panel con una reunión en marcha y voz sin terminar: 0 frases hasta que se para."""
+    made = make_panel(qapp, tmp_path / "reuniones", devices=unfinished_voice())
+    qtbot.addWidget(made.panel.window)
+    made.panel.start()
+    assert made.panel.phrases == 0
+    yield made
+    cleanup(made)
+
+
+def test_panel_salir_mientras_alguien_habla_pregunta_y_guarda(talking: Kit) -> None:
+    talking.answers.queue = [Answer.SAVE]
+    talking.panel.quit()
+    assert talking.answers.asked == 1
+    assert talking.quits == 1
+    [saved] = talking.files()
+    assert saved.read_text(encoding="utf-8").count("- **[") == 2
+
+
+def test_panel_salir_mientras_alguien_habla_y_cancelar(talking: Kit) -> None:
+    talking.panel.quit()  # Cancelar, la respuesta por defecto del kit
+    assert talking.answers.asked == 1
+    assert talking.quits == 0
+    assert not talking.panel.listening
+    assert talking.panel.phrases == 2
+    assert talking.panel.window.settings_button.isEnabled()
+    assert talking.panel.window.start_button.text() == talking.panel.t.start
+
+
+def test_panel_salir_con_guardar_fallido_queda_parado(
+    talking: Kit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    talking.answers.queue = [Answer.SAVE]
+    monkeypatch.setattr(talking.panel, "save", lambda: False)
+    talking.panel.quit()
+    assert talking.quits == 0
+    assert talking.panel.window.settings_button.isEnabled()
+
+
+def test_panel_parar_y_guardar_con_voz_sin_terminar(
+    qapp: QApplication, qtbot: QtBot, tmp_path: Path
+) -> None:
+    devices = FakeAudioDevices(
+        {MIC: [tone(0.3), silence(0.2), tone(0.3)], SPEAKERS: [silence(0.2)]}
+    )
+    made = make_panel(qapp, tmp_path / "reuniones", devices=devices)
+    try:
+        made.panel.start()
+        wait_phrases(qtbot, made, 1)
+        made.answers.queue = [Answer.SAVE]
+        made.panel.stop()
+        [saved] = made.files()
+        assert saved.read_text(encoding="utf-8").count("- **[") == 2
+    finally:
+        cleanup(made)
+
+
 def test_panel_salir_y_guardar(kit: Kit, qtbot: QtBot) -> None:
     kit.panel.start()
     wait_phrases(qtbot, kit)
@@ -428,3 +500,16 @@ def test_panel_configuracion_que_no_se_puede_guardar_avisa(
     assert kit.panel.window.notices.texts == [
         "The settings could not be saved (PermissionError): they apply until you quit."
     ]
+
+
+def test_panel_empezar_con_motor_que_falla_al_arrancar_avisa(
+    kit: Kit, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def failing_start(_session: object) -> None:
+        notice = Notice(NoticeCode.MODEL_MISSING, {"name": "Silero VAD", "command": "x"})
+        raise EngineUnavailableError("falta", notice)
+
+    monkeypatch.setattr(LiveSession, "start", failing_start)
+    kit.panel.start()
+    assert not kit.panel.listening
+    assert any("Silero VAD" in t for t in kit.panel.window.notices.texts)
