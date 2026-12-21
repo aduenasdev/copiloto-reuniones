@@ -8,5 +8,5 @@
 ## 2. Repositorio público
 
 - [x] 2.1 `LICENSE` MIT y `docs/licencias.md` con Piper y las voces (se comprueba leyéndolos en el PR)
-- [x] 2.2 README, AGENTS.md, ADR 0004, `docs/decisiones.md` y `docs/plan.md` sin «privado» y con el correo *noreply* (se comprueba con `git grep -n -i privad`)
+- [x] 2.2 README, AGENTS.md, `docs/plan.md` y la spec `barreras` dicen que el repositorio es público, y el correo de autor es el *noreply*; ADR 0004 y `docs/decisiones.md` conservan lo decidido el 6-dic con una nota fechada del cambio (se comprueba con `git grep -n -i privad`: solo quedan esas líneas históricas)
 - [x] 2.3 `just check` en verde y revisión del subagente `revisor` (se comprueba con la salida en el PR)
