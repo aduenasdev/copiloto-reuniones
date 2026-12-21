@@ -1,6 +1,6 @@
 # Licencias de modelos y proyectos de referencia
 
-Comprobado el 8-dic-2026. Antes de añadir un modelo o una librería, se anota aquí.
+Comprobado el 21-dic-2026. Antes de añadir un modelo o una librería, se anota aquí.
 
 | Componente | Uso | Licencia | Obligación |
 |---|---|---|---|
@@ -17,7 +17,9 @@ Comprobado el 8-dic-2026. Antes de añadir un modelo o una librería, se anota a
 | onnx-asr (0.12, sin extras) | Ejecución de Parakeet | MIT | Conservar el aviso de copyright. Trae una descarga de Hugging Face que no puede funcionar sin `huggingface_hub` (ADR 0011) |
 | Natively | Solo referencia | AGPL-3.0 | No copiar código |
 | jiwer | Error por palabra en el banco de audio (desarrollo) | Apache-2.0 | Conservar el aviso y la licencia |
-| Voces de Windows (Sabina y Raúl, OneCore) | Grabaciones sintéticas del banco de audio | Parte de la licencia de Windows | Solo como datos de prueba de este repositorio privado; antes de publicarlo o distribuir las grabaciones, revisar los términos de Microsoft |
+| Piper 1.9.2 (`piper-tts`) | Genera el banco de audio (`just banco-generar`, desarrollo), en su propio entorno con `uvx` | GPL-3.0-or-later | Ninguna: no se importa ni se distribuye; solo se ejecuta como programa aparte |
+| Voz `es_ES-davefx-medium` (Piper) | Grabaciones sintéticas del banco de audio | Datos CC0; ajustada desde `rdh` (CC0) | Ninguna |
+| Voz `es_MX-ald-medium` (Piper) | Grabaciones sintéticas del banco de audio | Datos Unlicense; ajustada desde `rdh` (CC0) | Ninguna |
 
 ## Redistribución en el `.exe`
 
@@ -38,4 +40,5 @@ Texto que acompaña a los modelos descargados (`just modelos`) y que va en `LICE
 
 Las revisiones exactas y los SHA-256 están en `src/meeting_copilot/adapters/models/catalog.py`.
 
-El repositorio es privado y no lleva licencia propia: todos los derechos reservados.
+El código del repositorio tiene licencia MIT (`LICENSE`). Las voces del banco se comprobaron el 21-dic-2026 en sus
+`MODEL_CARD` de `rhasspy/piper-voices` (revisión `496a42ec`).

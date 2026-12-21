@@ -10,7 +10,7 @@ código, en `openspec/specs/` y en `docs/adr/`; este fichero resume el camino y 
 |---|---|---|
 | `base-del-proyecto` | #1 | Repositorio, barreras y proceso |
 | `arquitectura-hexagonal` | #2 | Puertos, adaptadores falsos, sesión en vivo y contratos (ADR 0005) |
-| `banco-de-audio` | #3 | Banco sintético con las voces de Windows, `just banco` y umbrales en `just check` |
+| `banco-de-audio` | #3 | Banco sintético (hoy con las voces libres de Piper), `just banco` y umbrales en `just check` |
 | `descarga-de-modelos` | #4 | `just modelos descargar`, con revisión fijada y SHA-256; único módulo con red (ADR 0006) |
 | `captura` | #5 | Micrófono y salida con PyAudioWPatch en modo *callback* y remuestreo a 16 kHz mono |
 | `configuracion` | #6 | Panel PySide6, configuración, reuniones en Markdown, bandeja e idiomas (ADR 0007, 0008 y 0009) |

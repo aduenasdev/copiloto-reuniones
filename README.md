@@ -26,8 +26,6 @@ Windows SmartScreen puede avisar la primera vez, porque el `.exe` no está firma
 de todas formas». No borres ni muevas la carpeta `modelos` que va junto al `.exe`. Las licencias de los modelos y
 las librerías están en `LICENCIAS.txt`, dentro del `.zip`.
 
-El repositorio es privado: la descarga solo la ve quien tiene acceso a él.
-
 ## Uso
 
 - Pulsa **Empezar**. «Yo» es tu micrófono; «Otros», lo que suena por tus altavoces o auriculares.
@@ -102,6 +100,9 @@ envía o no según la configuración de datos de diagnóstico de Windows ([ADR 0
 | [CHANGELOG.md](CHANGELOG.md) | Qué trae cada versión |
 
 Modelos: «Parakeet TDT 0.6B v3», de NVIDIA, con licencia CC-BY-4.0, en su conversión a ONNX int8 de istupakov, y
-«Silero VAD», de Silero Team, con licencia MIT ([docs/licencias.md](docs/licencias.md)).
+«Silero VAD», de Silero Team, con licencia MIT. El banco de audio de las pruebas usa las voces libres de Piper
+«davefx» (CC0) y «ald» (Unlicense) ([docs/licencias.md](docs/licencias.md)).
 
-Todos los derechos reservados.
+## Licencia
+
+[MIT](LICENSE). Los modelos y las librerías mantienen sus propias licencias ([docs/licencias.md](docs/licencias.md)).

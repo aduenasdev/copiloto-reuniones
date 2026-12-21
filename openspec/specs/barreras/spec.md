@@ -3,7 +3,7 @@
 ## Purpose
 
 Las comprobaciones que bloquean un cambio antes de que llegue a `main`. Son iguales para personas y agentes, y fallan
-cerradas. Como el repositorio es privado, en GitHub Free y sin CI, la última barrera es local: ganchos de git,
+cerradas. Sin CI, la última barrera es local aunque GitHub proteja `main` en el repositorio público: ganchos de git,
 ganchos y permisos de Claude Code y la revisión de Alejandro (ADR 0004).
 
 Los ganchos del agente analizan órdenes y rutas como texto. Cubren comillas, heredocs, opciones globales, órdenes

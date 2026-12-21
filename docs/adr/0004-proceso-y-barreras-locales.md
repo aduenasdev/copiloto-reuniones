@@ -3,6 +3,8 @@
 - Estado: aceptada
 - Fecha: 2026-12-06
 - Decide: Alejandro Dueñas («todo lo recomendado, repo privado, CI local»)
+- Nota (21-dic-2026): el repositorio pasa a público, con licencia MIT. GitHub protege ya `main` (solo por PR) y
+  bloquea secretos al subir; lo demás de esta decisión sigue igual, también la falta de CI.
 
 ## Contexto
 

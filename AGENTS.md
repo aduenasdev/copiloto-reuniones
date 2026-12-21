@@ -9,8 +9,8 @@ Herramienta de escritorio para Windows que escucha una reunión, la transcribe e
 («Yo», micrófono) de lo que dicen los demás («Otros», salida de audio) y la guarda en Markdown al terminar. Es la
 versión final (1.0.2): resumen, respuestas rápidas y separación de voces quedan fuera (`docs/plan.md`).
 **Funciona 100 % en local:** ni el audio ni el texto salen del equipo. Python 3.12, PySide6, PyAudioWPatch, Silero VAD
-y Parakeet v3 con onnx-asr. Repositorio privado `aduenasdev/copiloto-reuniones`. El plan está en `docs/plan.md`; las
-decisiones, en `docs/decisiones.md` y `docs/adr/`.
+y Parakeet v3 con onnx-asr. Repositorio público `aduenasdev/copiloto-reuniones`, con licencia MIT. El plan está en
+`docs/plan.md`; las decisiones, en `docs/decisiones.md` y `docs/adr/`.
 
 ## Primer paso en un equipo nuevo
 
@@ -38,8 +38,8 @@ Herramientas necesarias en el PATH: `uv`, `just`, `prek`, `gitleaks` y Node (par
 3. `just openspec validate <id> --strict` en verde **antes de programar**.
 4. **Rama corta:** `feat/<id>`, `fix/<id>` o `chore/<id>`. Implementa y marca las tareas `- [x]`.
 5. **Commits convencionales en español:** `<tipo>(<ámbito>): <descripción>`, con el trailer `OpenSpec-Change: <id>`
-   (el gancho `commit-msg` lo exige en las ramas de cambio). Autor: `Alejandro Dueñas <aduenasdev@gmail.com>`, cuenta
-   de GitHub `aduenasdev`. Sin `Co-Authored-By` ni firmas de herramientas.
+   (el gancho `commit-msg` lo exige en las ramas de cambio). Autor:
+   `Alejandro Dueñas <253516461+aduenasdev@users.noreply.github.com>`, cuenta de GitHub `aduenasdev`. Sin `Co-Authored-By` ni firmas de herramientas.
 6. **Antes del PR:** `just check` en verde (el gancho `pre-push` lo repite) y revisión del subagente `revisor`. No hay
    CI: la salida de `just check` se pega en el PR.
 7. **PR a `main`** con la plantilla. El título se lee en el changelog: escríbelo para eso.
@@ -100,8 +100,8 @@ Las specs vigentes están en `openspec/specs/` (`just openspec list --specs`). A
   regenera con `just banco-generar`.
 - **Tipos estrictos** (pyright `strict`) y cobertura mínima del 90 %. No se baja un umbral ni se desactiva una regla
   para que algo pase: se arregla el código. Si de verdad hace falta, va en la propuesta y lo aprueba Alejandro.
-- **Licencias:** el código de proyectos AGPL (por ejemplo, Natively) se puede leer, pero no copiar. Las licencias de
-  los modelos están en `docs/licencias.md`.
+- **Licencias:** el código del repositorio es MIT (`LICENSE`). El código de proyectos AGPL (por ejemplo, Natively)
+  se puede leer, pero no copiar. Las licencias de los modelos y de las voces del banco están en `docs/licencias.md`.
 
 ## Barreras
 
@@ -117,8 +117,9 @@ bloquea.
 | Configuración de las barreras | Gancho de Claude Code | Pide confirmación antes de editar, o de escribir con una orden, en `justfile`, `pyproject.toml`, `uv.lock`, `.pre-commit-config.yaml`, `.importlinter`, `.gitleaks.toml`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.agents/workflows/`, `.gemini/settings.json`, `.mcp.json`, `.git/hooks/`, `openspec/config.yaml`, `scripts/check_commit_msg.py` y `scripts/agent_hooks/` |
 | Red | `pytest-socket` y `tests/test_local_only.py` | Las pruebas fallan si algo se conecta fuera o la aplicación importa librerías de red |
 
-GitHub Free no protege `main` ni bloquea secretos en un repositorio privado (ADR 0004). Por eso la última barrera es
-local y la revisión es de una persona. Antigravity no tiene ganchos: con Gemini valen los ganchos de git y `just check`.
+El repositorio es público: GitHub protege `main` (solo por PR) y bloquea secretos al subir. Sin CI, la última barrera
+sigue siendo local y la revisión es de una persona (ADR 0004). Antigravity no tiene ganchos: con Gemini valen los
+ganchos de git y `just check`.
 
 Los ganchos del agente analizan órdenes y rutas como texto: una variable o un alias pueden esconder el programa. No se
 busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice en el PR y lo decide Alejandro.
@@ -138,7 +139,7 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 | `src/meeting_copilot/adapters/settings/` · `adapters/storage/` | Configuración en TOML (`%APPDATA%`) y reuniones en Markdown, con escritura atómica (ADR 0007) |
 | `src/meeting_copilot/ui/` | Panel: `panel.py` decide, `main_window.py` y los diálogos muestran, `bridge.py` pasa los avisos entre hilos, `theme.py` tiene los colores, `i18n/` los textos, `icons/` y `fonts/` |
 | `packaging/` · `scripts/empaquetar.py` | Receta de PyInstaller y empaquetado del `.exe` con los modelos verificados en `modelos\` junto a él (spec `ejecutable`). La aplicación empaquetada busca los modelos en la variable `MEETING_COPILOT_MODELOS`, después en esa carpeta y por último en `%LOCALAPPDATA%` |
-| `scripts/banco/` | Generación del banco (voces de Windows por WinRT) y evaluación de los motores |
+| `scripts/banco/` | Generación del banco (voces libres de Piper, ejecutado con `uvx`) y evaluación de los motores |
 | `scripts/check_commit_msg.py` | Comprobador del gancho `commit-msg` |
 | `scripts/agent_hooks/` | Ganchos `PreToolUse` y `Stop` de Claude Code |
 | `justfile` | Órdenes del proyecto (`just --list`) |
@@ -157,7 +158,7 @@ busca la forma de esquivarlos. Si un gancho bloquea algo que hace falta, se dice
 just check                              # todo; termina en verde o dice qué falla
 just test -k nombre                     # una prueba
 just banco --vad fake --asr fake        # métricas de un detector y un motor con el banco de audio
-just banco-generar                      # regenera el banco (necesita las voces Sabina y Raúl)
+just banco-generar                      # regenera el banco con Piper (red la primera vez: voces davefx y ald)
 just panel                              # abre el panel; `--falso`, sin hardware y todo en memoria
 just captura                            # micrófonos y salidas; `--segundos 5` mide niveles en vivo (no guarda audio)
 just modelos                            # estado de los modelos locales; `descargar <id>|todos` (red) y `verificar`
