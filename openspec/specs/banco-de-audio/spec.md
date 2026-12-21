@@ -19,7 +19,7 @@ referencia y el hash SHA-256 del fichero. Las de tipo `sin-voz` SHALL tener la r
   `tests/audio/` fuera del manifiesto
 
 #### Scenario: Grabación cambiada
-- **WHEN** un WAV del banco cambia sin regenerar el manifiesto (por ejemplo, `limpio-sabina.wav`)
+- **WHEN** un WAV del banco cambia sin regenerar el manifiesto (por ejemplo, `limpio-davefx.wav`)
 - **THEN** `just check` falla y nombra la grabación cuyo hash no coincide
 
 ### Requirement: Casos que cubre el banco
@@ -38,17 +38,18 @@ El banco SHALL incluir, como mínimo:
 - **THEN** `just check` falla y dice qué caso falta
 
 ### Requirement: Banco reproducible
-El banco SHALL poder regenerarse con una sola orden (`just banco-generar`) a partir de las voces de Windows y de una
-mezcla con semilla fija, y la orden SHALL reescribir el manifiesto con los hashes nuevos. Las grabaciones SHALL ser
-solo voz sintética con textos inventados: el banco SHALL NOT contener audio de reuniones ni de personas reales.
+El banco SHALL poder regenerarse con una sola orden (`just banco-generar`) a partir de voces de Piper con licencia
+libre (`es_ES-davefx-medium` y `es_MX-ald-medium`) y de una mezcla con semilla fija, y la orden SHALL reescribir el
+manifiesto con los hashes nuevos. Las grabaciones SHALL ser solo voz sintética con textos inventados: el banco SHALL
+NOT contener audio de reuniones ni de personas reales.
 
 #### Scenario: Regenerar
-- **WHEN** se ejecuta `just banco-generar` en un Windows con las voces Sabina y Raúl
-- **THEN** se reescriben los WAV y `banco.toml`, y `just check` sigue en verde
+- **WHEN** se ejecuta `just banco-generar` dos veces seguidas
+- **THEN** se reescriben los WAV y `banco.toml` con los mismos hashes las dos veces, y `just check` sigue en verde
 
 #### Scenario: Falta una voz
-- **WHEN** se ejecuta `just banco-generar` en un equipo sin la voz Raúl
-- **THEN** la orden falla antes de escribir nada y dice qué voz falta
+- **WHEN** se ejecuta el generador sin el modelo de la voz `ald` descargado
+- **THEN** falla antes de escribir nada y dice qué voz falta
 
 ### Requirement: Métricas
 Para cada combinación de motores, el banco SHALL calcular:
@@ -122,7 +123,7 @@ bits, entregado en trozos de 100 ms con la hora del reloj de la sesión. Con otr
 diciendo qué formato tiene y cuál espera.
 
 #### Scenario: WAV del banco
-- **WHEN** se crea la fuente con `limpio-sabina.wav` y se arranca
+- **WHEN** se crea la fuente con `limpio-davefx.wav` y se arranca
 - **THEN** entrega trozos float32 en una dimensión, de 100 ms salvo el último, con horas seguidas desde la del reloj, y
   la suma de sus muestras es la del fichero
 
@@ -202,3 +203,15 @@ máximo de 0.
 #### Scenario: Sin modelos
 - **WHEN** se ejecuta `just check` sin Parakeet descargado
 - **THEN** la combinación se salta con el motivo y el resto de la comprobación sigue
+
+### Requirement: Voces comprobadas y fuera del proyecto
+El generador SHALL comprobar el SHA-256 del modelo y de la configuración de cada voz antes de usarla. Piper SHALL
+ejecutarse como programa aparte, fuera de las dependencias del proyecto.
+
+#### Scenario: Voz cambiada
+- **WHEN** el modelo o la configuración de una voz no coincide con su SHA-256
+- **THEN** el generador falla antes de escribir nada y dice qué fichero no coincide
+
+#### Scenario: Piper fuera de las dependencias
+- **WHEN** se revisa `uv.lock`
+- **THEN** no aparece `piper-tts`

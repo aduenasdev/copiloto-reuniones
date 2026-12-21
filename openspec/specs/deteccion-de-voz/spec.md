@@ -19,11 +19,11 @@ dentro del audio recibido. SHALL aceptar trozos de cualquier tamaño, aunque no 
 - **THEN** no devuelve ningún trozo
 
 #### Scenario: Trozos de 100 ms
-- **WHEN** el detector recibe `limpio-sabina.wav` en trozos de 100 ms (1600 muestras, que no son múltiplo de 512)
+- **WHEN** el detector recibe `limpio-davefx.wav` en trozos de 100 ms (1600 muestras, que no son múltiplo de 512)
 - **THEN** devuelve al menos un trozo, y cada uno empieza y acaba dentro de la grabación
 
 #### Scenario: Parar a mitad de frase
-- **WHEN** el detector recibe la primera mitad de `limpio-raul.wav` y después `flush`
+- **WHEN** el detector recibe la primera mitad de `limpio-ald.wav` y después `flush`
 - **THEN** `flush` devuelve la voz pendiente y un `feed` posterior empieza sin arrastrar estado
 
 ### Requirement: Cuándo corta
