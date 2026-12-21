@@ -124,7 +124,7 @@ def transcribe(model: ParakeetModel, samples: Samples) -> str:
 
 
 def test_parakeet_voz_limpia(model: ParakeetModel) -> None:
-    text = transcribe(model, read_wav(AUDIO / "limpio-sabina.wav"))
+    text = transcribe(model, read_wav(AUDIO / "limpio-davefx.wav"))
     lower = text.lower()
     assert "buenos días" in lower
     assert "proyecto" in lower
@@ -139,7 +139,7 @@ def test_parakeet_ruido_sin_excepcion(model: ParakeetModel) -> None:
 
 def test_parakeet_logs_sin_texto(model: ParakeetModel, caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.DEBUG):
-        text = transcribe(model, read_wav(AUDIO / "limpio-raul.wav"))
+        text = transcribe(model, read_wav(AUDIO / "limpio-ald.wav"))
     words = {w.strip(".,;:¿?¡!").lower() for w in text.split()} - {""}
     assert len(words) > 3
     logged = " ".join(r.getMessage().lower() for r in caplog.records)
