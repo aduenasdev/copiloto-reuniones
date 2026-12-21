@@ -20,6 +20,8 @@ Comprobado el 6-dic-2026. Lista para decidir **antes de crear el repositorio**. 
 > - **Punto 20:** GitHub Free no protege `main` en un repositorio privado (ADR 0004); la barrera es local.
 > - **Punto 36:** la configuración es un TOML propio, sin pydantic-settings (ADR 0007).
 > - **Puntos 48 y 49:** la versión final es un `.exe` de PyInstaller en modo carpeta, con los modelos dentro (ADR 0012).
+> - **Punto 19 (21-dic-2026):** el repositorio pasa a público, como portafolio, con licencia MIT. El banco de audio
+>   se regenera con voces libres de Piper y GitHub protege `main` y bloquea secretos al subir.
 > - **Alcance (7-dic-2026):** capturar, transcribir y guardar el texto. El resumen, las respuestas rápidas y la
 >   separación de voces quedan fuera (`docs/plan.md`).
 
