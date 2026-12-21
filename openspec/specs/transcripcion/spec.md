@@ -14,7 +14,7 @@ El adaptador `adapters/asr/parakeet.py` SHALL implementar el puerto `SpeechRecog
 o una cadena vacía si no entiende nada. SHALL NOT escribir el texto en ningún log.
 
 #### Scenario: Voz limpia
-- **WHEN** se transcribe `limpio-sabina.wav` del banco con el modelo descargado
+- **WHEN** se transcribe `limpio-davefx.wav` del banco con el modelo descargado
 - **THEN** el texto se parece a la referencia (WER por debajo del umbral de voz limpia)
 
 #### Scenario: Trozo sin voz entendible

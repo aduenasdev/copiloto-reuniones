@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import shutil
 import subprocess
+import wave
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
@@ -36,13 +37,13 @@ CLIPS = ev.load_manifest(AUDIO)
 
 def fake_synth(voice: str, text: str) -> Samples:
     """Tono de duración proporcional al texto; cada voz, en su frecuencia."""
-    hz = 220.0 if voice == "Sabina" else 140.0
+    hz = 220.0 if voice == "Davefx" else 140.0
     return tone(len(text) * 0.07, hz=hz)
 
 
 def missing_voice(voice: str, text: str) -> Samples:
-    if voice == "Raul":
-        msg = "No se pudo sintetizar con la voz Raul: Falta la voz Raul en Windows."
+    if voice == "Ald":
+        msg = "Falta la voz Ald (Ald.onnx): `just banco-generar` la descarga."
         raise gen.VoiceMissingError(msg)
     return fake_synth(voice, text)
 
@@ -109,13 +110,13 @@ def test_banco_integro() -> None:
 
 def test_banco_grabacion_cambiada_se_nombra(tmp_path: Path) -> None:
     shutil.copytree(AUDIO, tmp_path, dirs_exist_ok=True)
-    wav = tmp_path / "limpio-sabina.wav"
+    wav = tmp_path / "limpio-davefx.wav"
     data = bytearray(wav.read_bytes())
     data[-1] ^= 0xFF
     wav.write_bytes(bytes(data))
     (tmp_path / "huerfano.wav").write_bytes(wav.read_bytes())
     problems = ev.integrity_problems(tmp_path)
-    assert any("limpio-sabina" in p and "hash" in p for p in problems)
+    assert any("limpio-davefx" in p and "hash" in p for p in problems)
     assert any("huerfano.wav" in p for p in problems)
 
 
@@ -162,7 +163,7 @@ def test_generar_banco_con_sintesis_falsa(tmp_path: Path) -> None:
 
 
 def test_generar_falta_una_voz_no_escribe_nada(tmp_path: Path) -> None:
-    with pytest.raises(gen.VoiceMissingError, match="Raul"):
+    with pytest.raises(gen.VoiceMissingError, match="Ald"):
         gen.generate(tmp_path / "banco", missing_voice)
     assert not (tmp_path / "banco").exists()
 
@@ -186,39 +187,108 @@ def test_generar_composicion() -> None:
     assert np.max(gen.limit(loud)) == pytest.approx(0.99)
 
 
-def test_generar_sintesis_de_windows(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[list[str]] = []
+def fake_voices(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ficheros de voz falsos con sus hashes en el catálogo."""
+    voices: dict[str, gen.Voice] = {}
+    for name in ("Davefx", "Ald"):
+        model = tmp_path / f"{name}.onnx"
+        model.write_bytes(name.encode())
+        config = tmp_path / f"{name}.onnx.json"
+        config.write_bytes(b"{}")
+        voices[name] = gen.Voice(name, gen.sha256(model), gen.sha256(config))
+    monkeypatch.setattr(gen, "VOICES", voices)
+    monkeypatch.setattr(gen, "VOICES_DIR", tmp_path)
 
-    def fake_run(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
-        calls.append(args)
-        gen.write_wav(Path(args[args.index("-Out") + 1]), tone(0.3))
+
+def write_22k(path: Path, seconds: float) -> None:
+    rate = 22_050
+    t = np.arange(round(seconds * rate)) / rate
+    pcm = (np.sin(2 * np.pi * 440 * t) * 0.3 * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(rate)
+        wav.writeframes(pcm.tobytes())
+
+
+def test_generar_sintesis_con_piper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_voices(tmp_path, monkeypatch)
+    calls: list[tuple[list[str], dict[str, object]]] = []
+
+    def fake_run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        calls.append((args, kwargs))
+        write_22k(Path(args[args.index("-f") + 1]), 0.3)
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(gen.subprocess, "run", fake_run)
-    samples = gen.windows_synth("Sabina", "¿Qué tal?")
-    assert len(samples) == round(0.3 * SAMPLE_RATE)
-    assert calls[0][calls[0].index("-Voice") + 1] == "Sabina"
-    assert calls[0][calls[0].index("-Text") + 1] == "¿Qué tal?"
+    samples = gen.piper_synth("Davefx", "¿Qué tal?")
+    assert len(samples) == round(0.3 * SAMPLE_RATE)  # remuestreado de 22 050 a 16 000 Hz
+    args, kwargs = calls[0]
+    assert args[: args.index("-m")] == ["uvx", "--from", gen.PIPER, "python"]
+    assert args[args.index("-m", args.index("piper")) + 1] == str(tmp_path / "Davefx.onnx")
+    assert args[args.index("--noise-scale") + 1] == "0"
+    assert kwargs["input"] == "¿Qué tal?"
+    env = cast("dict[str, str]", kwargs["env"])
+    assert env["PYTHONUTF8"] == "1"
+    assert "VIRTUAL_ENV" not in env
 
 
-def test_generar_sintesis_de_windows_sin_la_voz(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_generar_sintesis_con_piper_a_16k(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_voices(tmp_path, monkeypatch)
+
     def fake_run(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(args, 3, "", "Falta la voz Raul en Windows.\n")
+        gen.write_wav(Path(args[args.index("-f") + 1]), tone(0.2))
+        return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(gen.subprocess, "run", fake_run)
-    with pytest.raises(gen.VoiceMissingError, match="Falta la voz Raul"):
-        gen.windows_synth("Raul", "hola")
+    samples = gen.piper_synth("Ald", "hola")  # ya a 16 kHz: no se remuestrea
+    assert np.allclose(samples, tone(0.2), atol=1 / 32768)
+
+
+def test_generar_sintesis_con_piper_falla(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    fake_voices(tmp_path, monkeypatch)
+
+    def fake_run(args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(args, 1, "", "Traceback\nOSError: modelo roto\n")
+
+    monkeypatch.setattr(gen.subprocess, "run", fake_run)
+    with pytest.raises(gen.VoiceMissingError, match="voz Ald: OSError: modelo roto"):
+        gen.piper_synth("Ald", "hola")
+
+
+def test_generar_wav_estereo_no_vale(tmp_path: Path) -> None:
+    path = tmp_path / "estereo.wav"
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(2)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        wav.writeframes(b"\0" * 8)
+    with pytest.raises(gen.VoiceMissingError, match="2 canales"):
+        gen.read_any_wav(path)
+
+
+def test_generar_voz_que_falta_o_no_coincide(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_voices(tmp_path, monkeypatch)
+    assert gen.voice_files("Ald", tmp_path) == tmp_path / "Ald.onnx"
+    (tmp_path / "Ald.onnx.json").write_bytes(b"cambiado")
+    with pytest.raises(gen.VoiceMissingError, match="no coincide con su SHA-256"):
+        gen.voice_files("Ald", tmp_path)
+    (tmp_path / "Ald.onnx").unlink()
+    with pytest.raises(gen.VoiceMissingError, match="Falta la voz Ald"):
+        gen.voice_files("Ald", tmp_path)
 
 
 def test_generar_main(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(gen, "windows_synth", fake_synth)
+    monkeypatch.setattr(gen, "piper_synth", fake_synth)
     assert gen.main([str(tmp_path)]) == 0
     assert "9 grabaciones" in capsys.readouterr().out
-    monkeypatch.setattr(gen, "windows_synth", missing_voice)
+    monkeypatch.setattr(gen, "piper_synth", missing_voice)
     assert gen.main([str(tmp_path / "otro")]) == 1
-    assert "Falta la voz Raul" in capsys.readouterr().err
+    assert "Falta la voz Ald" in capsys.readouterr().err
 
 
 # ------------------------------------------------------------------ métricas
@@ -280,7 +350,7 @@ def test_evaluar_banco_entero_con_los_falsos() -> None:
 
 def test_evaluar_orden(capsys: pytest.CaptureFixture[str]) -> None:
     assert ev.main(["--vad", "fake", "--asr", "fake"]) == 0
-    assert "limpio-sabina" in capsys.readouterr().out
+    assert "limpio-davefx" in capsys.readouterr().out
     assert ev.main(["--asr", "no-existe"]) == 2
     assert "Disponibles: fake" in capsys.readouterr().err
 
@@ -447,7 +517,7 @@ def test_banco_duplicados_y_referencia_vacia(tmp_path: Path) -> None:
 
 def test_manifiesto_escapa_las_cadenas(tmp_path: Path) -> None:
     tricky = 'dijo "hola" ' + chr(92) + " y" + chr(9) + "tabuló " + chr(127) + " fin"
-    entry = gen.Entry("x", "x.wav", "limpio", ("Sabina",), 1.0, tricky, "0")
+    entry = gen.Entry("x", "x.wav", "limpio", ("Davefx",), 1.0, tricky, "0")
     (tmp_path / "banco.toml").write_text(gen.render_manifest([entry]), encoding="utf-8")
     (clip,) = ev.load_manifest(tmp_path)
     assert clip.referencia == tricky
@@ -551,7 +621,7 @@ def test_detector_voz_en_grabaciones_sin_voz_y_sin_medir() -> None:
     empty = ev.Report("v", "fake", (ev.ClipResult(CLIPS[0], "", (), errors=1),))
     failures = ev.check_detector(empty, detector_limits())
     assert "v: trozo más largo (s) sin medir (no hay trozos)" in failures
-    assert "v: limpio-sabina no dio ningún trozo" in failures
+    assert "v: limpio-davefx no dio ningún trozo" in failures
     assert "v: 1 errores del detector o del motor" in failures
 
 

@@ -1,68 +1,68 @@
 # Generado por `just banco-generar`. No se edita a mano: se regenera.
-# Voz sintética de Windows (Sabina y Raúl, es-MX) con textos inventados; sin personas reales.
+# Voz sintética libre de Piper (davefx, es_ES, CC0; ald, es_MX, Unlicense) con textos inventados; sin personas reales.
 
 [[grabacion]]
-id = "limpio-sabina"
-fichero = "limpio-sabina.wav"
+id = "limpio-davefx"
+fichero = "limpio-davefx.wav"
 tipo = "limpio"
-voces = ["Sabina"]
-duracion = 7.93
+voces = ["Davefx"]
+duracion = 7.09
 referencia = "Buenos días a todos. Hoy revisamos el estado del proyecto y las tareas pendientes de esta semana."
-sha256 = "79fc08f1b77eb9c92113f45b6c6ca5009c4fad6f687eb52690647c5a5a4816fa"
+sha256 = "e49c778573ed733e8d005600f6a4b7182b4043737427941d3a3d7c59cd250cfc"
 
 [[grabacion]]
-id = "limpio-raul"
-fichero = "limpio-raul.wav"
+id = "limpio-ald"
+fichero = "limpio-ald.wav"
 tipo = "limpio"
-voces = ["Raul"]
-duracion = 7.50
+voces = ["Ald"]
+duracion = 7.08
 referencia = "Yo he terminado la integración con el sistema de facturación, pero faltan las pruebas de rendimiento."
-sha256 = "bdd04484216c38b28063a28398618fabde71e404e77a010d5cad2b52f6d0b099"
+sha256 = "736159cb633cb237b434cbe235b0bdef1d62f90f449fba426c7b57a902c2c614"
 
 [[grabacion]]
 id = "pausas"
 fichero = "pausas.wav"
 tipo = "limpio"
-voces = ["Sabina", "Raul"]
-duracion = 14.84
+voces = ["Davefx", "Ald"]
+duracion = 12.98
 referencia = "¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto. Propongo que lo revisemos el jueves por la tarde, cuando tengamos los datos del cliente."
-sha256 = "e62609118614fa8dba3168e54976ad28466f8ca87e99497098b2dccad658d6d0"
+sha256 = "fe6dfb9b87b03e835f82afe3d34657b67fa708c7265c07c95edd699e5dacaeee"
 
 [[grabacion]]
 id = "largo"
 fichero = "largo.wav"
 tipo = "limpio"
-voces = ["Sabina"]
-duracion = 21.42
+voces = ["Davefx"]
+duracion = 18.91
 referencia = "Buenos días a todos. Hoy revisamos el estado del proyecto y las tareas pendientes de esta semana. ¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto. De acuerdo. Entonces queda pendiente la revisión del presupuesto y la reunión con el equipo de diseño."
-sha256 = "8ca23f6213aaba0e6529ecdbb04a1c7cc1938ac712ea634f5ed25e63a279eb05"
+sha256 = "e53067aba0607164a53224561d9cf9c41610a40572961a68d75868abc0221b05"
 
 [[grabacion]]
 id = "voz-con-ruido"
 fichero = "voz-con-ruido.wav"
 tipo = "dificil"
-voces = ["Raul"]
-duracion = 6.92
+voces = ["Ald"]
+duracion = 6.28
 referencia = "Propongo que lo revisemos el jueves por la tarde, cuando tengamos los datos del cliente."
-sha256 = "a44da178665c45fb7ee425f049e0c2d18c8c8e256bec376423e6cd0a4a1d5653"
+sha256 = "956bcfefbf122f6c837deeb7b6f3f5a30b27759ea8188d9b21aa390259bf30b9"
 
 [[grabacion]]
 id = "solapado"
 fichero = "solapado.wav"
 tipo = "dificil"
-voces = ["Sabina", "Raul"]
-duracion = 13.58
+voces = ["Davefx", "Ald"]
+duracion = 11.91
 referencia = "De acuerdo. Entonces queda pendiente la revisión del presupuesto y la reunión con el equipo de diseño. Yo he terminado la integración con el sistema de facturación, pero faltan las pruebas de rendimiento."
-sha256 = "7b44b4d826c3cc650f95ffb23462ee401d5628cf29850e1d9a13dc2d71916760"
+sha256 = "1f3cea1b5f97c5447a2adb76205f7226d42410980f570958628585be0ed8a488"
 
 [[grabacion]]
 id = "voz-baja"
 fichero = "voz-baja.wav"
 tipo = "dificil"
-voces = ["Sabina"]
-duracion = 7.42
+voces = ["Davefx"]
+duracion = 6.19
 referencia = "¿Alguien tiene dudas sobre la entrega del informe? Si no, pasamos al siguiente punto."
-sha256 = "194e8e6e4784a98bc67fb52157595488b91e3beb8d53a8dfdd55d573e294783d"
+sha256 = "4922832bbdb1f3d764c40bb87fc52894a9452868a04a32b3f33d5ae2074fed81"
 
 [[grabacion]]
 id = "silencio"

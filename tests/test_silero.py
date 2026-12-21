@@ -280,7 +280,7 @@ def test_silero_silencio(model: SileroModel) -> None:
 
 
 def test_silero_trozos_de_100_ms(model: SileroModel) -> None:
-    samples = clip("limpio-sabina")
+    samples = clip("limpio-davefx")
     found = run(SileroDetector(model), samples)
     assert found
     assert all(0.0 <= start < end <= len(samples) / SAMPLE_RATE for start, end, _ in found)
@@ -305,7 +305,7 @@ def test_silero_discurso_largo(model: SileroModel) -> None:
 
 
 def test_silero_parar_a_mitad_de_frase(model: SileroModel) -> None:
-    samples = clip("limpio-raul")
+    samples = clip("limpio-ald")
     detector = SileroDetector(model)
     half = run(detector, samples[: len(samples) // 2])
     assert half
@@ -314,7 +314,7 @@ def test_silero_parar_a_mitad_de_frase(model: SileroModel) -> None:
 
 
 def test_silero_dos_fuentes_comparten_el_modelo(model: SileroModel) -> None:
-    voice, quiet = clip("limpio-sabina"), clip("ruido")
+    voice, quiet = clip("limpio-davefx"), clip("ruido")
     alone = run(SileroDetector(model), voice)
     me, others = SileroDetector(model), SileroDetector(model)
     found: list[tuple[float, float]] = []

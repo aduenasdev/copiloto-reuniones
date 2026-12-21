@@ -45,7 +45,7 @@ from meeting_copilot.core.ports import (
 AUDIO = Path(__file__).parents[1] / "audio"
 SOURCES: dict[str, Callable[[], AudioSource]] = {
     "fake": lambda: FakeAudioSource(Speaker.OTROS, [tone(0.2), silence(0.2)]),
-    "wav": lambda: WavFileSource(Speaker.YO, AUDIO / "limpio-raul.wav"),
+    "wav": lambda: WavFileSource(Speaker.YO, AUDIO / "limpio-ald.wav"),
 }
 
 
