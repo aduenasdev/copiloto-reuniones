@@ -6,7 +6,7 @@ Comprobado el 6-dic-2026. Lista para decidir **antes de crear el repositorio**. 
 >
 > - **Alcance de «100 % local» (pregunta 1):** solo la herramienta en marcha. Claude y Gemini programan desde sus nubes.
 > - **Punto 18, nombre:** `copiloto-reuniones`; el paquete de Python es `meeting_copilot` (identificadores en inglés, punto 7).
-> - **Punto 19, repositorio:** privado.
+> - **Punto 19, repositorio:** privado; público desde el 21-dic-2026 (ver la nota de abajo).
 > - **Punto 22, CI:** sin GitHub Actions. `just check` corre en el gancho `pre-push`, en el gancho de Claude Code y antes de cada PR.
 > - **Punto 23, seguridad:** con GitHub Free, un repositorio privado no tiene protección de `main` ni bloqueo de secretos al subir. Quedan las alertas de Dependabot y las barreras locales (ADR 0004).
 > - **Puntos 10 y 11, Gemini:** revisa con el *workflow* `revisar-pr` de Antigravity. Gemini CLI no se instala.
@@ -96,7 +96,7 @@ En el resto vale la recomendación salvo que digas otra cosa. Estas no tienen un
 | 26 | Formato y lint | **Ruff** | Ruff | Sustituye a Black, isort, flake8 y casi todo pylint. Con sus reglas `S` cubre también bandit |
 | 27 | Tipos | **pyright estricto** · Pyrefly (1.0 en mayo) · ty (Astral, rapidísimo) · mypy | pyright | El más maduro y el que más encuentra. Los tipos estrictos son una barrera muy útil con código escrito por un agente. ty y Pyrefly, a vigilar |
 | 28 | Pruebas | **pytest + pytest-cov** (umbral de cobertura) **+ Hypothesis** (cortador de audio y colas) **+ pytest-qt** (si la interfaz es Qt) · solo pytest | El conjunto | Hypothesis encuentra casos límite que el agente no imagina |
-| 29 | Banco de audio | **Grabaciones de prueba con su transcripción de referencia; errores por palabra con `jiwer` y latencia p50/p95, con umbrales en la CI** · sin banco | Con banco | Es la forma de comprobar que «funciona» no es solo la opinión del agente. Se graban con las voces de Windows y, con su permiso, con voces reales |
+| 29 | Banco de audio | **Grabaciones de prueba con su transcripción de referencia; errores por palabra con `jiwer` y latencia p50/p95, con umbrales en la CI** · sin banco | Con banco | Es la forma de comprobar que «funciona» no es solo la opinión del agente. Se graban con voces sintéticas libres (Piper desde el 21-dic-2026; antes, las de Windows) |
 | 30 | Barrera «100 % local» | **pytest-socket**: las pruebas fallan si algo abre una conexión de red, y los modelos se cargan sin red · sin barrera | Con barrera | El requisito principal se comprueba en cada PR y no depende de leer el código |
 | 31 | Arquitectura | **import-linter** (prohíbe, por ejemplo, que la captura importe la interfaz) + **deptry** (dependencias sin usar) · sin contratos | Con contratos | Los agentes tienden a mezclar capas; un contrato lo bloquea |
 | 32 | Ganchos de git | **prek** (compatible con `.pre-commit-config.yaml`, más rápido) · pre-commit · lefthook | prek | El mismo fichero que pre-commit; el día que haga falta se vuelve atrás |
