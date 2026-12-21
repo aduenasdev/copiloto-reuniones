@@ -51,8 +51,10 @@ banco *args:
 ejecutable *args:
     uv run --frozen python -m scripts.empaquetar {{ args }}
 
-# Regenera las grabaciones del banco con las voces de Windows (Sabina y Raúl) y reescribe banco.toml
+# Regenera las grabaciones del banco con las voces libres de Piper (davefx y ald) y reescribe banco.toml.
+# Piper (GPL-3.0, fuera de las dependencias del proyecto) descarga las voces; el script comprueba su SHA-256.
 banco-generar:
+    uvx --from piper-tts==1.9.2 python -m piper.download_voices es_ES-davefx-medium es_MX-ald-medium --data-dir build/voces-banco
     uv run --frozen python -m scripts.banco.generar
 
 # Captura: lista micrófonos y salidas; con `--segundos N` mide los niveles en vivo (no guarda audio)

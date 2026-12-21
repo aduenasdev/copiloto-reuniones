@@ -16,7 +16,7 @@ AUDIO = Path(__file__).parent / "audio"
 
 
 def test_wav_trozos_de_100_ms_con_el_reloj() -> None:
-    path = AUDIO / "limpio-sabina.wav"
+    path = AUDIO / "limpio-davefx.wav"
     source = WavFileSource(Speaker.YO, path)
     frames: list[AudioFrame] = []
     source.start(frames.append, lambda: 5.0)
